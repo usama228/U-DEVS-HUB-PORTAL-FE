@@ -11,9 +11,7 @@ import {
 import { isAuthenticated } from './store/selectors/AuthSelectors';
 /// Style
 import './assets/vendor/swiper/css/swiper-bundle.min.css';
-import "bootstrap-select/dist/css/bootstrap-select.min.css";
-import "./assets/css/style.css";
-
+import "./assets/scss/main.scss";
 
 const SignUp = lazy(() => import('./jsx/pages/Registration'));
 const Login = lazy(() => {
