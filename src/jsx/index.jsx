@@ -113,6 +113,10 @@ import Error500 from "./pages/Error500";
 import Error503 from "./pages/Error503";
 import { ThemeContext } from "../context/ThemeContext";
 
+/// Role based portal (UDevs Hub)
+import { ROLE_LIST, ROLE_MENUS } from "./layouts/nav/roleMenus";
+import { RequireRole, RoleHome, ComingSoon } from "./layouts/RoleRoutes";
+
 const Markup = () => {
   const routhPath = [
     { url: "finance", component: <Finance /> },
@@ -196,12 +200,27 @@ const Markup = () => {
         <Route path='/page-error-500' element={<Error500 />} />
         <Route path='/page-error-503' element={<Error503 />} />
         <Route path='/page-lock-screen' element={<LockScreen />} />
+        {/* After login every user lands on their own role's overview */}
+        <Route path='/' element={<RoleHome />} />
+        <Route path='/dashboard' element={<RoleHome />} />
         <Route element={<Layout1 />}>
-          <Route path='/' exact element={<Home />} />
-          <Route path='/dashboard' exact element={<Home />} />
-          <Route path='/dashboard-dark' exact element={<DashboardDark />} />         
+          <Route path='/template-dashboard' exact element={<Home />} />
+          <Route path='/dashboard-dark' exact element={<DashboardDark />} />
         </Route>
         <Route element={<Layout2 />}>
+          {/* UDevs Hub role pages: one route per sidebar item (see layouts/nav/roleMenus.jsx).
+              Replace <ComingSoon /> with the real page component when it is built. */}
+          {ROLE_LIST.map((role) => (
+            <Route key={role} element={<RequireRole role={role} />}>
+              {ROLE_MENUS[role]
+                .filter((item) => item.to)
+                .map((item) => (
+                  <Route key={item.to} path={item.to} element={<ComingSoon title={item.title} />} />
+                ))}
+            </Route>
+          ))}
+
+          {/* Template demo pages (to be removed later) */}
           {routhPath.map((data, i) => (
             <Route key={i} exact path={`/${data.url}`} element={data.component} />
           ))}

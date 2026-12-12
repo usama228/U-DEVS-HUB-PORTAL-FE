@@ -14,6 +14,16 @@ import avatar3 from "../../../assets/images/avatar/3.jpg";
 import avatar4 from "../../../assets/images/avatar/4.jpg";
 
 import { ThemeContext } from "../../../context/ThemeContext";
+import { ROLE_MENUS } from "./roleMenus";
+
+/** Title of the role menu item matching the current URL, e.g. "/student/class-timings" -> "Class timings" */
+const findRolePageTitle = (pathname) => {
+	for (const items of Object.values(ROLE_MENUS)) {
+		const match = items.find((item) => item.to && (pathname === item.to || pathname.startsWith(`${item.to}/`)));
+		if (match) return match.title;
+	}
+	return null;
+};
 
 const searchList = [
 	{ image: avatar, title: 'Benjamin' },
@@ -107,11 +117,12 @@ const Header = ({ onNote }) => {
 								className="dashboard_bar"
 								style={{ textTransform: "capitalize" }}
 							>
-								{finalName.join(" ").length === 0
+								{findRolePageTitle(window.location.pathname) ||
+									(finalName.join(" ").length === 0
 									? "Dashboard"
 									: finalName.join(" ") === "dashboard dark"
 										? "Dashboard"
-										: finalName.join(" ")}
+										: finalName.join(" "))}
 							</div>
 						</div>
 						<ul className="navbar-nav header-right">

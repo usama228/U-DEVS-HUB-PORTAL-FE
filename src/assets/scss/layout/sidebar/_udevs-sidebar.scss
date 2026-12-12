@@ -1,0 +1,89 @@
+// =====================================================================
+// UDevs Hub sidebar (matches the UI/UX design pack)
+//   - white sidebar with a thin divider under the logo
+//   - muted menu items, brand-gradient active item with white text
+//   - Font Awesome icons (the template forces 'Material Icons' on sidebar icons)
+//   - "Log out" pinned to the bottom
+//
+// Selectors start with [data-sidebar-style][data-layout] so they win over the
+// template's sidebar styles without !important.
+// =====================================================================
+
+$udevs-sb-navy: #20275D;
+$udevs-sb-ocean: #27658C;
+$udevs-sb-muted: #5B6489;
+$udevs-sb-line: #DCE6EF;
+$udevs-sb-ice: #EAF6FA;
+$udevs-sb-icon: #9FB0D4;
+$udevs-sb-gradient: linear-gradient(135deg, #272966 0%, #27658C 55%, #21A9BF 100%);
+
+// ---------- Logo area ----------
+.nav-header {
+	&::after {
+		content: '';
+		position: absolute;
+		left: 1.25rem;
+		right: 1.25rem;
+		bottom: 0;
+		border-bottom: 1px solid $udevs-sb-line;
+	}
+}
+
+// ---------- Sidebar column ----------
+.dlabnav {
+	border-right: 1px solid $udevs-sb-line;
+}
+
+[data-sidebar-style][data-layout] .dlabnav .udevs-sidebar {
+	// Column layout so the Log out block can sit at the bottom
+	display: flex;
+	flex-direction: column;
+
+	.metismenu {
+		& > li > a {
+			color: $udevs-sb-muted;
+			font-weight: 500;
+			border-radius: 0.625rem;
+
+			// Use the Font Awesome font for the icons
+			i[class*="fa-"] {
+				font-family: "Font Awesome 6 Free";
+				font-weight: 900;
+				font-size: 1rem;
+				width: 1.25rem;
+				text-align: center;
+				color: $udevs-sb-icon;
+			}
+		}
+
+		// Hover
+		& > li:hover > a,
+		& > li:focus > a {
+			background: $udevs-sb-ice;
+			color: $udevs-sb-ocean;
+
+			i[class*="fa-"] {
+				color: $udevs-sb-ocean;
+			}
+		}
+
+		// Active page: brand gradient, white text and icon
+		& > li.mm-active > a {
+			background: $udevs-sb-gradient;
+			color: #fff;
+			font-weight: 600;
+			box-shadow: none;
+
+			i[class*="fa-"] {
+				color: #fff;
+			}
+		}
+	}
+
+	// Log out pinned to the bottom
+	.udevs-sidebar-bottom {
+		margin-top: auto;
+		padding-top: 0.5rem;
+		padding-bottom: 1rem;
+	}
+}
