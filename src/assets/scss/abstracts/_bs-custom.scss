@@ -24,11 +24,11 @@ $headings-font-weight   : 600;
 
 $font-size-base     : 0.8125rem !default;
 $font-weight-base   : 400 !default;
-// $line-height-base: 1.6;
+$line-height-base   : 1.53846;
 $h1-font-size       : 2.5rem;
 $h2-font-size       : 1.75rem;
-$h3-font-size       : 1.5rem;
-$h4-font-size       : 0.9375rem;
+$h3-font-size       : 0.9375rem;
+$h4-font-size       : 1.125rem;
 $h5-font-size       : 1rem;
 $h6-font-size       : 0.938rem;
 
@@ -119,7 +119,6 @@ $aqua  : #6FD3E3;
 $ice   : #EAF6FA;
 $mist  : #F5F9FC;
 $ink   : #121638;
-$muted : #5B6489;
 $line  : #DCE6EF;
 $whatsapp-green: #25a55a;
 $brand-gradient: linear-gradient(135deg, #272966 0%, #27658C 55%, #21A9BF 100%);
