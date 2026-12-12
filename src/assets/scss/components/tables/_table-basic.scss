@@ -220,17 +220,20 @@
 		}
 	}
     thead th {
-           color: var(--primary);
+           background-color: $ice;
+           color: $navy;
 			white-space: nowrap;
 			font-size: 14px;
 			text-transform: capitalize;
-			font-weight: 500;
+			font-weight: 600;
 			padding: 11px 20.7px;
 
 		small {
-			color: #fff ;
+			color: $muted;
 		}
         @at-root [data-theme-version="dark"] & {
+            background-color: $dark_bg_lighter;
+            color: $white;
             border-color: $d-border!important;
         }
     }
@@ -427,7 +430,7 @@
 	border-top: 1px solid currentColor;
 }
 .table-striped > tbody > tr:nth-of-type(odd) > *{
-	color:#303972;
+	color:$navy;
 }
 .table{
 	tbody{

@@ -13,7 +13,7 @@ button{
 
 .btn {
 	padding: 0.688rem 1.5rem;
-    border-radius: 0.5rem;
+    border-radius: $border-radius;
     font-weight: 500;
     font-size: 1rem;
     line-height: 1.5;
@@ -67,6 +67,7 @@ button{
 .btn-outline-primary {
 	color:var(--primary);	
 	border-color:var(--primary);
+	border-width: 1.5px;
 	&:hover{
 		border-color:var(--primary-hover);	
 		background-color:var(--primary-hover);	

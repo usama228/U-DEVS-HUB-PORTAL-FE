@@ -3,16 +3,20 @@
 
 .form-control{
     background: $white;
-    color: $dark;
+    color: $navy;
 	line-height: 1.7;
-	font-size: 0.9rem;
+	font-size: $font-size-base;
 	height:3rem;
-	border-radius:$radius;
-	border-color:$border-main-color;
+	border-radius:$border-radius;
+	border-color:$line;
+	&::placeholder {
+		color: $muted;
+		opacity: 1;
+	}
     &:hover,&:focus,&.active{
         box-shadow: none;
         background: $white;
-        color: $dark;
+        color: $navy;
     }
 	&:focus{
 		border-color:var(--primary);
@@ -148,7 +152,7 @@
 .input-group-text{
     min-width: 3.125rem;
 	justify-content: center;
-	border-radius: $radius;
+	border-radius: $border-radius;
 	font-weight: 600;
     font-size: 1rem;
 	background-color:#ededed;
@@ -239,7 +243,7 @@
 .select2-container--default 
 .select2-selection--multiple
  .select2-selection__choice{
-	border-radius:$radius;
+	border-radius:$border-radius;
 }
 
 .form-file{
@@ -299,14 +303,14 @@
 	min-height: 3.75rem;
 	padding: 0.5rem 1.1rem;
     font-size: 1.09375rem;
-    border-radius: 0.5rem;
+    border-radius: $border-radius;
 	height: calc(1.5em + 1rem + 2px);
 }
 .form-control-sm{
 	min-height:2.5rem;
    padding: 0.25rem 1.1rem;
     font-size: 0.76563rem;
-    border-radius: 0.5rem;
+    border-radius: $border-radius;
 	height: calc(1.5em + 0.5rem + 2px);
 }
 .card{
