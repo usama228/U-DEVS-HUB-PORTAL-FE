@@ -295,11 +295,12 @@
             &.mm-active {
 				&>a {
 					color:$white;
-					background:var(--primary);
+					background:$brand-gradient;
 					font-weight: 600;
 					box-shadow:none;
 					i{
 						font-weight:900;
+						color:$white;
 					}
 					svg{
 						path{
@@ -308,11 +309,11 @@
 						}
 					}
 					g [fill] {
-						fill: var(--primary);
+						fill: #fff;
 					}
 					&:after{
-						border-top: 0.2125rem solid var(--primary);
-						border-left: 0.2125rem solid var(--primary);
+						border-top: 0.2125rem solid #fff;
+						border-left: 0.2125rem solid #fff;
 					}
 				}
 				@at-root [data-sidebar-style="compact"] & {

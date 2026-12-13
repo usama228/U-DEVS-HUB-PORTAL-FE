@@ -32,9 +32,9 @@
 				&.mm-active{
 
 					& > a{
-						font-weight:500;
-						background: var(--bs-body-bg);
-						color:var(--primary);
+						font-weight:600;
+						background: $brand-gradient;
+						color:$white;
 						//box-shadow: 0px 10px 20px rgba(1, 163, 255, 0.15);
 						 &:before{
 							width:0.375rem;
@@ -44,14 +44,14 @@
 						}
 						 svg{
 							path{
-								fill:var(--primary);
+								fill:$white;
 								//stroke: var(--primary);
 							}
 							
 						}
 					
 						i{
-							color:var(--primary);
+							color:$white;
 							font-weight: 900;
 						}
 					}
@@ -201,8 +201,9 @@
                         }
                     }
                     &.mm-active > a{
-						background:var(--primary);
+						background:$brand-gradient;
 						border-radius:$radius;
+						color:$white;
 						i{
 							color:$white;
 							padding:0;

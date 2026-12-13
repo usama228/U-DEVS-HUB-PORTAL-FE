@@ -759,7 +759,7 @@ tr{
 		background-color:#fcc43e;
 	}
 	.food-data{
-		background-color:#303972;
+		background-color:$navy;
 	}
 	.std-data,
 	.teach-data,
@@ -1449,7 +1449,7 @@ tr{
 		line-height: 1.5;
 		font-size: 1rem;
 		border-radius: 6px;
-		color: #303972;
+		color: $navy;
 		display: inline-flex;
 		align-items: center;
 		justify-content: space-between;

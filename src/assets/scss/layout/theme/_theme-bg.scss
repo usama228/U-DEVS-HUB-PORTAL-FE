@@ -1,7 +1,7 @@
 	:root{
 	--nav-headbg: #fff;
 	--sidebar-bg: #fff;
-	--headerbg: #E6EBEE;
+	--headerbg: #{$body-bg};
 }
 
 //background for nav header
@@ -97,7 +97,9 @@
 					}
 					
 				} 
-				.dlabnav .metismenu > li.mm-active > a,
+				.dlabnav .metismenu > li.mm-active > a{
+						background:var(--brand-gradient)!important;
+				}
 				.dlabnav .metismenu > li:hover > a{
 						background:rgba($white,0.15)!important;
 				}
@@ -166,7 +168,7 @@
 						}
 						&.mm-active{
 							&>a{
-								background:rgba($white,0.15)!important;
+								background:var(--brand-gradient)!important;
 								color:$white!important;
 								i{
 									color:$white!important;
