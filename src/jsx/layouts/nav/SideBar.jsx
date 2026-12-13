@@ -92,7 +92,7 @@ const SideBar = () => {
             return (
               <li key={item.title} className={active ? "mm-active" : ""}>
                 <Link to={item.to} className={active ? "mm-active" : ""}>
-                  <i className={item.icon}></i>
+                  <span className="udevs-menu-dot" aria-hidden="true" />
                   <span className="nav-text">{item.title}</span>
                 </Link>
               </li>
@@ -122,7 +122,7 @@ const SideBar = () => {
                 </ul>
               )}
               <Link to="#" onClick={toggleProfiles}>
-                <i className="fa-solid fa-repeat"></i>
+                <span className="udevs-menu-dot" aria-hidden="true" />
                 <span className="nav-text">
                   Switch profile <small className="udevs-profile-current">({ROLE_LABELS[role]})</small>
                 </span>
@@ -133,7 +133,7 @@ const SideBar = () => {
           {actionItems.map((item) => (
             <li key={item.title}>
               <Link to="#" onClick={(e) => handleAction(e, item.action)}>
-                <i className={item.icon}></i>
+                <span className="udevs-menu-dot" aria-hidden="true" />
                 <span className="nav-text">{item.title}</span>
               </Link>
             </li>
