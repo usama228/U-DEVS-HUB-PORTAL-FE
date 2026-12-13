@@ -1,0 +1,491 @@
+# UDevs Hub: how to build pages, use components, buttons and cards
+
+This guide is for everyone building pages in this repo.
+
+- **The design pack** (`udevs-hub-design.html`) is the reference for every screen.
+- **The demo page** shows every component working: run `npm run dev` and open `/admin/overview`
+  (file: `src/jsx/pages/admin/AdminOverview.jsx`). It is a demo only: Sana will replace it with the
+  real Admin overview, so study it before you start.
+
+---
+
+## 1. The rules (read these first)
+
+1. **Every screen already has its own page file.** You only edit **your own page file** in
+   `src/jsx/pages/<role>/`. Don't edit `src/jsx/index.jsx`, `src/App.jsx`, `roleMenus.js`,
+   `routes/paths.js` or the global SCSS. If you need a new route or menu item, ask Ayesha or Muneeb.
+2. **Don't write new CSS for things that already exist.** Use the classes and shared components below.
+   No page-level colours, fonts or one-off card styles. If you really need a new style, ask first.
+3. **Don't hardcode colours.** Use the classes (`btn-primary`, `chip-success`...) or the SCSS
+   variables (`$navy`, `$ocean`, `$cyan`, `$muted`, `$line`...).
+4. **Links:** use `Link` or `useNavigate` from React Router for every internal link. Never `<a href>`
+   (only for outside links like WhatsApp). Paths always come from `ROUTES`, never typed as text.
+5. **API calls go in `src/services/`**, never directly inside a page.
+
+---
+
+## 2. Where things go
+
+```
+src/
+├─ services/                        ← API calls (one file per area: UserService, CourseService...)
+├─ store/                           ← Redux: actions/, reducers/, selectors/
+├─ App.jsx                          ← public routes (landing, services, login, sign up) — leads only
+└─ jsx/
+   ├─ index.jsx                     ← logged-in routes — leads only
+   ├─ routes/paths.js               ← every route path (ROUTES) — leads only
+   ├─ pages/
+   │  ├─ public/                    ← Landing.jsx, Services.jsx
+   │  ├─ auth/                      ← Login.jsx, Signup.jsx
+   │  ├─ admin/                     ← AdminUsers.jsx, AdminCourses.jsx ...
+   │  ├─ hr/  instructor/  student/  customer/
+   ├─ components/
+   │  ├─ common/                    ← shared components (DataTable, StatCard...)
+   │  └─ <Folder>/                  ← parts of one page, e.g. components/AdminUsers/UserForm.jsx
+   └─ layouts/nav/                  ← sidebar, header, roleMenus.js — leads only
+```
+
+### Who owns which file
+
+| Page | Route | File | Owner |
+|---|---|---|---|
+| Landing | `/` | `pages/public/Landing.jsx` | Muneeb |
+| Services | `/services` | `pages/public/Services.jsx` | Muneeb |
+| Login | `/login` | `pages/auth/Login.jsx` | Affaq |
+| Sign up | `/signup` | `pages/auth/Signup.jsx` | Affaq |
+| Customer overview | `/customer/overview` | `pages/customer/CustomerOverview.jsx` | Vaneeza |
+| Admin overview | `/admin/overview` | `pages/admin/AdminOverview.jsx` (demo now) | Sana |
+| Admin users | `/admin/users` | `pages/admin/AdminUsers.jsx` | Sana |
+| Admin add user | `/admin/users/add` | `pages/admin/AdminAddUser.jsx` | Sana |
+| Admin courses | `/admin/courses` | `pages/admin/AdminCourses.jsx` | Taiba |
+| Admin classes | `/admin/classes` | `pages/admin/AdminClasses.jsx` | Taiba |
+| Admin enrollments | `/admin/enrollments` | `pages/admin/AdminEnrollments.jsx` | Liza |
+| Admin attendance | `/admin/attendance` | `pages/admin/AdminAttendance.jsx` | Liza |
+
+All other screens (HR, instructor, student, customer services/courses, admin recruitment, activity log,
+admin services, AI Assistant, profile) also have placeholder files and are not assigned yet.
+
+---
+
+## 3. How to build your page (step by step)
+
+Example: **Admin → Courses** (`src/jsx/pages/admin/AdminCourses.jsx`).
+
+### Step 1: Get the code and make your branch
+
+```bash
+git checkout staging
+git pull origin staging
+npm install
+git checkout -b feature/admin-courses
+npm run dev
+```
+
+Open `/admin/courses`. Use **Switch profile** in the sidebar to be the right role. You will see "Coming soon".
+
+### Step 2: Open your placeholder file
+
+It looks like this:
+
+```jsx
+const AdminCourses = () => <ComingSoon title="Courses" />;
+export default AdminCourses;
+```
+
+Replace everything in it with your real page. **Keep the file name and the `export default`.**
+The page is already connected to its route and the sidebar.
+If your page has its own parts (a form, a card list), put them in `src/jsx/components/AdminCourses/`.
+
+### Step 3: Build the screen with static data first
+
+Match the design pack exactly, using only shared components and UI kit classes:
+
+```jsx
+import { Link } from 'react-router-dom';
+import { DataTable, StatusChip } from '../../components/common';
+import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
+import { ROUTES } from '../../routes/paths';
+
+// Static data until the API is ready (matches the design)
+const COURSES = [
+    { id: 1, name: 'Full Stack Web Development', duration: '6 months', status: 'active' },
+    { id: 2, name: 'Graphics Designer', duration: '3 months', status: 'active' },
+];
+
+const AdminCourses = () => {
+    usePageHeader({
+        title: 'Courses',
+        actions: <button type="button" className="btn btn-gradient btn-sm">Add course</button>,
+    });
+
+    const columns = [
+        { key: 'name', title: 'Course' },
+        { key: 'duration', title: 'Duration' },
+        { key: 'status', title: 'Status', render: (row) => <StatusChip status={row.status} /> },
+    ];
+
+    return (
+        <div className="card">
+            <div className="card-body">
+                <DataTable columns={columns} rows={COURSES} />
+                <Link to={ROUTES.ADMIN_CLASSES} className="btn btn-outline-primary btn-sm mt-3">
+                    View classes
+                </Link>
+            </div>
+        </div>
+    );
+};
+
+export default AdminCourses;
+```
+
+### Step 4: Connect the API (when Ashas's endpoint is ready)
+
+The flow is: **service → action → reducer → selector → page**.
+
+**a) Service** — `src/services/CourseService.js` (the API call only):
+
+```js
+import axiosInstance from './AxiosInstance';
+
+export async function getCourses() {
+    const { data } = await axiosInstance.get('/courses');
+    return data;
+}
+```
+
+**b) Action** — `src/store/actions/CourseActions.js` (calls the service, sends the result to the store):
+
+```js
+import { getCourses } from '../../services/CourseService';
+
+export const COURSES_LOADING = '[courses] loading';
+export const COURSES_LOADED = '[courses] loaded';
+export const COURSES_FAILED = '[courses] failed';
+
+export const loadCourses = () => async (dispatch) => {
+    dispatch({ type: COURSES_LOADING });
+    try {
+        dispatch({ type: COURSES_LOADED, payload: await getCourses() });
+    } catch (error) {
+        dispatch({ type: COURSES_FAILED, payload: error.message });
+    }
+};
+```
+
+**c) Reducer** — `src/store/reducers/CourseReducer.js` (keeps the data):
+
+```js
+import { COURSES_LOADING, COURSES_LOADED, COURSES_FAILED } from '../actions/CourseActions';
+
+const initialState = { list: [], loading: false, error: null };
+
+export function CourseReducer(state = initialState, action) {
+    switch (action.type) {
+        case COURSES_LOADING: return { ...state, loading: true, error: null };
+        case COURSES_LOADED:  return { ...state, loading: false, list: action.payload };
+        case COURSES_FAILED:  return { ...state, loading: false, error: action.payload };
+        default:              return state;
+    }
+}
+```
+
+**d) Selectors** — `src/store/selectors/CourseSelectors.js` (how pages read the data):
+
+```js
+export const selectCourses = (state) => state.courses.list;
+export const selectCoursesLoading = (state) => state.courses.loading;
+export const selectCoursesError = (state) => state.courses.error;
+```
+
+**e) Register the reducer:** ask a lead to add `courses: CourseReducer` in `src/store/store.js`
+(leads edit that file, so there are no conflicts).
+
+**f) Use it in the page** — replace the static data:
+
+```jsx
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { loadCourses } from '../../../store/actions/CourseActions';
+import { selectCourses, selectCoursesLoading, selectCoursesError } from '../../../store/selectors/CourseSelectors';
+
+const dispatch = useDispatch();
+const courses = useSelector(selectCourses);
+const loading = useSelector(selectCoursesLoading);
+const error = useSelector(selectCoursesError);
+
+useEffect(() => { dispatch(loadCourses()); }, [dispatch]);
+
+// in the JSX:
+{error && <p className="text-danger">Could not load courses. Please try again.</p>}
+<DataTable columns={columns} rows={courses} loading={loading} emptyText="No courses yet." />
+```
+
+Every page needs a **loading**, an **empty** and an **error** state.
+
+### Step 5: Check it and open a PR
+
+1. Compare with the design slide. Check light and dark mode and a phone-width window.
+2. Run `npx eslint src/jsx/pages/admin/AdminCourses.jsx`.
+3. Push your branch and open a PR into `staging` (see section 11).
+
+---
+
+## 4. The top header (dynamic)
+
+The header shows the **page title** on the left. On the right it shows **page buttons**,
+the **role chip** and the **avatar + name** (with a Profile / Log out menu).
+
+The title is the sidebar item's name by default, so most pages need nothing.
+To change it, call `usePageHeader` at the top of your page:
+
+```jsx
+import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
+
+usePageHeader({
+    title: 'Welcome, Usama',                     // optional: default = sidebar item name
+    subtitle: 'Here is what is happening today', // optional: small grey line under the title
+    actions: (                                   // optional: buttons on the right
+        <button type="button" className="btn btn-gradient btn-sm" onClick={() => setShowAdd(true)}>
+            Add user
+        </button>
+    ),
+    showRole: true,                              // optional: hide the role chip with false
+    showUser: true,                              // optional: hide avatar + name with false
+});
+```
+
+- It resets automatically when you leave the page.
+- If the title depends on data (e.g. the user's name after loading), pass the value in the
+  second argument so the header updates: `usePageHeader({ title: \`Welcome, ${name}\` }, [name]);`
+- Use `btn-sm` for header buttons.
+
+### Header icon links (e.g. the admin Settings gear)
+
+Pages that open from an icon in the header, instead of the sidebar, are listed in
+`ROLE_HEADER_LINKS` in `src/jsx/layouts/nav/roleMenus.js` (leads only):
+
+```js
+export const ROLE_HEADER_LINKS = {
+    [ROLES.ADMIN]: [
+        { title: 'Settings', to: ROUTES.ADMIN_SETTINGS, icon: 'fa-solid fa-gear' },
+    ],
+};
+```
+
+Each link gets a round icon in the header and an item in the avatar menu.
+
+---
+
+## 5. Shared components
+
+Import them all from one place:
+
+```jsx
+import { DataTable, StatusChip, StatCard, InfoCard } from '../../components/common';
+```
+
+(The path depends on your folder. From `pages/<role>/` it is `../../components/common`.)
+
+### Cards
+
+| Component | What it is | Example |
+|---|---|---|
+| `StatCard` | Big number + label | `<StatCard value={128} label="Students" loading={loading} />` |
+| `InfoCard` | Title, text, anything below it. `accent` = ocean top border | `<InfoCard accent title="Order a service" text="Web hosting · VPS"><button className="btn btn-primary btn-sm">Browse</button></InfoCard>` |
+| `ProfileCard` | Avatar + name + email | `<ProfileCard name="Usama" email="usama@udevs.company" />` |
+| `InfoBand` | Light-blue strip with text and a button on the right | `<InfoBand title="Today · FS-01" text="5:00 to 7:00 PM"><button className="btn btn-gradient">Mark attendance</button></InfoBand>` |
+| `RingCard` | Circular % ring | `<RingCard value={86} title="Attendance" text="31 present · 3 absent" />` |
+| `BarChartCard` | Simple bar chart | `<BarChartCard title="Enrollments per month" data={[{ label: 'Jun', value: 12 }]} loading={loading} />` |
+| `ActivityCard` | List of recent events | `<ActivityCard title="Recent activity" items={[{ id: 1, text: 'Class created', time: '2h' }]} />` |
+
+Put stat cards in a grid:
+
+```jsx
+<div className="row">
+    <div className="col-xl-2 col-md-4 col-6 mb-4"><StatCard value={128} label="Students" /></div>
+    <div className="col-xl-2 col-md-4 col-6 mb-4"><StatCard value={9} label="Instructors" /></div>
+</div>
+```
+
+A plain card (when none of the above fits):
+
+```jsx
+<div className="card">
+    <div className="card-body">
+        <h3 className="mb-3">Section title</h3>
+        ...
+    </div>
+</div>
+```
+
+Add `card-accent` next to `card` to get the ocean top border.
+
+### Data
+
+| Component | Props | Example |
+|---|---|---|
+| `DataTable` | `columns`, `rows` (each row needs an `id`), `loading`, `pageSize` (10), `emptyText` | see below |
+| `StatusChip` | `status`: approved, active, present → green; pending, late → amber; interview → blue; rejected, absent → red | `<StatusChip status="pending" />` |
+| `FilterTabs` | `tabs` [{value, label, count}], `value`, `onChange` | `<FilterTabs tabs={tabs} value={tab} onChange={setTab} />` |
+| `Avatar` | `name`, `size="sm"` (optional). Shows initials | `<Avatar name="Ayesha Aslam" size="sm" />` |
+
+```jsx
+const columns = [
+    { key: 'name', title: 'Name' },
+    { key: 'email', title: 'Email' },
+    { key: 'status', title: 'Status', render: (row) => <StatusChip status={row.status} /> },
+    {
+        key: 'actions', title: '', className: 'text-end',
+        render: (row) => <button className="btn btn-outline-primary btn-sm" onClick={() => edit(row)}>Edit</button>,
+    },
+];
+
+<DataTable columns={columns} rows={users} loading={loading} pageSize={5} />
+```
+
+### Forms
+
+| Component | Props | Example |
+|---|---|---|
+| `FormField` | `name`, `label`, `type`, `placeholder`, `as="select"`. **Must be inside a Formik `<Form>`** | `<FormField name="email" label="Email" type="email" />` |
+| `UploadBox` | `label`, `file`, `onChange`, `accept` | `<UploadBox label="CNIC front" file={docs.cnicFront} onChange={(f) => setDocs({ ...docs, cnicFront: f })} />` |
+| `AttendanceToggle` | `value` (present / late / absent), `onChange` | `<AttendanceToggle value={status} onChange={setStatus} />` |
+
+A full form (Formik + Yup). The working version is the **Add user** modal in `AdminOverview.jsx`:
+
+```jsx
+import { Formik, Form } from 'formik';
+import * as Yup from 'yup';
+import { FormField } from '../../components/common';
+
+const schema = Yup.object({
+    name: Yup.string().required('Name is required'),
+    email: Yup.string().email('Enter a valid email').required('Email is required'),
+});
+
+<Formik initialValues={{ name: '', email: '' }} validationSchema={schema} onSubmit={handleSave}>
+    {({ isSubmitting }) => (
+        <Form>
+            <FormField name="name" label="Full name" />
+            <FormField name="email" label="Email" type="email" />
+            <FormField name="role" label="Role" as="select">
+                <option value="student">Student</option>
+                <option value="instructor">Instructor</option>
+            </FormField>
+            <button type="submit" className="btn btn-gradient" disabled={isSubmitting}>Save</button>
+        </Form>
+    )}
+</Formik>
+```
+
+---
+
+## 6. Buttons
+
+| Class | Use it for | Example |
+|---|---|---|
+| `btn btn-gradient` | The **main action** on a screen (one per screen) | Save, Add user, Mark attendance |
+| `btn btn-primary` | Normal actions | Browse services |
+| `btn btn-outline-primary` | Secondary actions | Cancel, Edit, Previous / Next |
+| `btn btn-whatsapp` | WhatsApp links (green) | Ask price on WhatsApp |
+| `btn-sm` | Add to any of the above for small buttons (tables, header, cards) | `btn btn-primary btn-sm` |
+
+```jsx
+<button type="button" className="btn btn-gradient">Save</button>
+<button type="button" className="btn btn-outline-primary btn-sm">Cancel</button>
+
+<a className="btn btn-whatsapp btn-sm" href="https://wa.me/923249351851" target="_blank" rel="noreferrer">
+    <i className="fa-brands fa-whatsapp me-2"></i>Ask on WhatsApp
+</a>
+```
+
+Icons: use Font Awesome 6 classes (`fa-solid fa-plus`, `fa-solid fa-pen`, `fa-brands fa-whatsapp`).
+They are already installed.
+
+---
+
+## 7. Other UI kit classes
+
+| Class | What it does |
+|---|---|
+| `chip chip-success` / `chip-warning` / `chip-info` / `chip-danger` | Small coloured label. Prefer `<StatusChip>` for statuses |
+| `tag-pill` | Small pill tag, e.g. "New" or "Developer demo" |
+| `field-box` + `field-label` | Input with the small cyan label inside (FormField does this for you) |
+| `upload-box` | Dashed upload area (UploadBox does this for you) |
+| `card-accent` | Ocean top border on a card |
+| `stat-card`, `stat-value`, `stat-label` | Stat card parts (StatCard does this for you) |
+| `seg-control` | Present / Late / Absent buttons (AttendanceToggle does this for you) |
+| `panel-gradient` | Blue gradient panel with white text (banners, posters) |
+| `panel-dashed` | Dashed placeholder panel |
+| `text-caption` | Small grey caption text |
+
+## 8. Text sizes
+
+Use the plain tags. The sizes are already set to match the design:
+
+| Tag | Use for |
+|---|---|
+| `h1` | Page title (the header does this, don't add another) |
+| `h2` | Big section heading inside a page (rare) |
+| `h3` | Card titles and section titles (most common) |
+| `p` | Normal text |
+| `small` / `.text-caption` | Captions, times, helper text |
+
+---
+
+## 9. Messages and confirmations
+
+```jsx
+import { toast } from 'react-toastify';
+import Swal from 'sweetalert2';
+
+toast.success('User added');          // small message top-right
+toast.error('Could not save');
+
+// Confirm before deleting
+const result = await Swal.fire({
+    title: 'Delete this user?',
+    text: 'This cannot be undone.',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Delete',
+});
+if (result.isConfirmed) { /* call the service */ }
+```
+
+The toast container is already in the layout. Don't add another one.
+
+---
+
+## 10. Testing as different roles
+
+In development, the sidebar has **Switch profile** above **Log out**. Click it and choose
+Admin, HR, Instructor, Student or Customer. The menu, the role chip and the allowed routes change.
+
+It only shows in `npm run dev` and only when no real login role exists.
+
+---
+
+## 11. Git workflow
+
+1. Always start from the latest `staging`: `git checkout staging` then `git pull origin staging`.
+2. Make a branch for your page: `git checkout -b feature/<page-name>` (e.g. `feature/admin-courses`).
+3. Small commits with clear names, e.g. `Add admin courses table`.
+4. Before opening the PR, bring in the latest staging: `git pull origin staging`, fix any conflicts, run the app.
+5. Push your branch and open a **PR into `staging`**. Ayesha or Muneeb reviews and merges it.
+6. Never commit straight to `staging` or `main`. Never commit `.env`, keys or passwords.
+
+---
+
+## 12. Checklist before you open a PR
+
+- [ ] The page matches the design slide (colours, radius, spacing).
+- [ ] Only classes and components from this guide. No new hardcoded colours.
+- [ ] I only changed my own page file (and its own folder in `components/`).
+- [ ] Internal links use `Link` / `useNavigate` with `ROUTES`. No `<a href>` for internal pages.
+- [ ] Static data matches the design; when the API is ready, data comes through service → action → reducer → selector.
+- [ ] Loading, empty and error states work.
+- [ ] Works in dark mode and on a phone-width window.
+- [ ] `npx eslint <your files>` shows no errors (the `react/prop-types` warning can be ignored for now).
+- [ ] No `console.log` left behind.

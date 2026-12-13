@@ -6,10 +6,10 @@ const ThemeContextProvider = (props) => {
   const body = document.querySelector("body");
   const [background, setBackground] = useState({ value: "light", label: "Light", });
   const [sidebarLayout, setSidebarLayout] = useState({ value: "vertical", label: "Vertical", });
-  const [navigationHader, setNavigationHader] = useState("color_2");
+  const [navigationHader, setNavigationHader] = useState("color_1");
   const [haderColor, setHaderColor] = useState("color_1");
   const [sideBarStyle, setSideBarStyle] = useState({ value: "full", label: "Full", });
-  const [sidebarColor, setSidebarColor] = useState("color_2");
+  const [sidebarColor, setSidebarColor] = useState("color_1");
   const [sidebarposition, setSidebarposition] = useState({ value: "fixed", label: "Fixed", });
   const [headerposition, setHeaderposition] = useState({ value: "fixed", label: "Fixed", });
   const [direction, setDirection] = useState({ value: "ltr", label: "LTR" });

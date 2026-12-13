@@ -3,8 +3,9 @@
     background-color: $bg-color;
     transition: all .5s ease-in-out;
     position: relative;
-    border: 0rem solid transparent;
+    border: 1px solid $line;
     border-radius: $radius;
+    box-shadow: none;
   
 	height: calc(100% - 30px);
 	
@@ -17,8 +18,10 @@
 
     &-body {
         padding:  1.875rem ;
+        padding: 16px;
 		@include respond('phone') {
 			padding: 1rem;
+			padding: 16px;
 		}
     }
 
@@ -48,6 +51,7 @@
         position: relative;
         background: transparent;
         padding:1.5rem 1.875rem 1.25rem;
+        padding: 16px;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -55,6 +59,7 @@
         // min-height: 4.0625rem;
 		@include respond('phone') {
 			padding: 1.25rem 1rem 1.25rem;
+			padding: 16px;
 		}
         @at-root [data-theme-version="dark"] & {
             border-color: $d-border;
@@ -74,6 +79,7 @@
         border-color: $border-main-color;
         background: transparent;
         padding: 1.25rem 1.875rem 1.25rem;
+        padding: 16px;
         @at-root [data-theme-version="dark"] & {
             border-color: $d-border;
         }

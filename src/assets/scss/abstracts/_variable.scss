@@ -2,8 +2,8 @@
 @import './bs-custom';
 
 $strong:#646c9a;
-$border: #f2f2f2;
-$shadow: 0rem 0rem 2.5rem 0rem rgba(82,63,105,0.1);
+$border: #DCE6EF;
+$shadow: 0 10px 30px rgba(27, 42, 90, 0.13);
 
 
 ///////////////
@@ -103,7 +103,7 @@ $sky: #2290FF;
 
 
 $color_pallate_1: $white;
-$color_pallate_2: $primary;
+$color_pallate_2: $navy;
 $color_pallate_3: #056468;
 $color_pallate_4: #4d06a5;
 $color_pallate_5: #dc3545;
@@ -121,8 +121,9 @@ $color_pallate_15: #4cb32b;
 //utility variables
 
 $radius-sm: 6px;	
-$radius:    0.375rem;
+$radius:    0.875rem;
 $radius-lg: 2.5rem;
+$radius-panel: 1rem;
 
 
 $loader--width: 15.625rem;

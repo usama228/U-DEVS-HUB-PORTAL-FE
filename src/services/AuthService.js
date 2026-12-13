@@ -75,9 +75,9 @@ export function runLogoutTimer(dispatch, timer, navigate) {
 export function checkAutoLogin(dispatch, navigate) {
     const tokenDetailsString = localStorage.getItem('userDetails');
     let tokenDetails = '';
+    // Not logged in: stay on the current public page (landing, services, login, sign up)
     if (!tokenDetailsString) {
-        dispatch(Logout(navigate));
-		return;
+        return;
     }
 
     tokenDetails = JSON.parse(tokenDetailsString);

@@ -1,3 +1,4 @@
+import { ROUTES } from '../../jsx/routes/paths';
 import {
     formatError,
     login,
@@ -27,7 +28,7 @@ export function signupAction(email, password, navigate) {
                 response.data.expiresIn * 1000,                
             );
             dispatch(confirmedSignupAction(response.data));
-            navigate('/dashboard');
+            navigate(ROUTES.DASHBOARD);
 			
         })
         .catch((error) => {
@@ -39,7 +40,7 @@ export function signupAction(email, password, navigate) {
 
 export function Logout(navigate) {
 	localStorage.removeItem('userDetails');
-    navigate('/login');	
+    navigate(ROUTES.LOGIN);	
     
 	return {
         type: LOGOUT_ACTION,
@@ -57,7 +58,7 @@ export function loginAction(email, password, navigate) {
                     navigate,
                 );
                dispatch(loginConfirmedAction(response.data));			              
-				navigate('/dashboard');                
+				navigate(ROUTES.DASHBOARD);                
             })
             .catch((error) => {				
                 const errorMessage = formatError(error.response.data);

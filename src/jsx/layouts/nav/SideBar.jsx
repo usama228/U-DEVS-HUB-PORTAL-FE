@@ -1,188 +1,147 @@
-/// Menu
-// import Metismenu from "metismenujs";
-import React, { useReducer, useContext, useEffect, useState } from "react";
-/// Scroll
-import {Collapse} from 'react-bootstrap';
-import { Link } from "react-router-dom";
-import {MenuList} from './Menu';
-import {useScrollPosition} from "@n8tb1t/use-scroll-position";
+import { useContext, useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { useScrollPosition } from "@n8tb1t/use-scroll-position";
 import { ThemeContext } from "../../../context/ThemeContext";
-
-
-const reducer = (previousState, updatedState) => ({
-  ...previousState,
-  ...updatedState,
-});
-
-const initialState = {
-  active : "",
-  activeSubmenu : "",
-}
+import { Logout } from "../../../store/actions/AuthActions";
+import { ROLE_MENUS, ROLE_LIST, ROLE_LABELS, roleHomePath } from "./roleMenus";
+import { useRole, useHasAuthRole, DEV_ROLE_KEY } from "./useRole";
 
 const SideBar = () => {
-//  let d = new Date();
- const {
-   iconHover,
-   sidebarposition,
-   headerposition,
-   sidebarLayout,
-   ChangeIconSidebar,
- } = useContext(ThemeContext);
+  const {
+    iconHover,
+    sidebarposition,
+    headerposition,
+    sidebarLayout,
+    ChangeIconSidebar,
+  } = useContext(ThemeContext);
 
- const [state, setState] = useReducer(reducer, initialState);	
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const role = useRole();
+  const menu = ROLE_MENUS[role] || [];
+  const pageItems = menu.filter((item) => item.to);
+  const actionItems = menu.filter((item) => item.action);
 
- useEffect(() => {
-   var btn = document.querySelector(".nav-control");
-   var aaa = document.querySelector("#main-wrapper");
-    function toggleFunc() {
-      return aaa.classList.toggle("menu-toggle");
-   }
-    btn.addEventListener("click", toggleFunc); 
- }, []);
-
-   let handleheartBlast = document.querySelector('.heart');
-   function heartBlast(){
-     return handleheartBlast.classList.toggle("heart-blast");
-   }
-
-   const [hideOnScroll, setHideOnScroll] = useState(true)
-   useScrollPosition(
-     ({ prevPos, currPos }) => {
-       const isShow = currPos.y > prevPos.y
-       if (isShow !== hideOnScroll) setHideOnScroll(isShow)
-     },
-     [hideOnScroll]
-   )
- 
-  
-  const handleMenuActive = status => {		
-      setState({active : status});			
-      if(state.active === status){				
-        setState({active : ""});
-      }   
-   }
-   const handleSubmenuActive = (status) => {		
-     setState({activeSubmenu : status})
-     if(state.activeSubmenu === status){
-       setState({activeSubmenu : ""})			
-     }    
-   }
-  /// Path
-  let path = window.location.pathname;
-  path = path.split("/");
-  path = path[path.length - 1];
-  /// Active menu
-
-     
+  // Hamburger button (in NavHader) collapses / expands the sidebar
   useEffect(() => {
-    MenuList.forEach((data) => {
-      data.content?.forEach((item) => {        
-        if(path === item.to){         
-          setState({active : data.title})          
-        }
-        item.content?.forEach(ele => {
-          if(path === ele.to){
-            setState({activeSubmenu : item.title, active : data.title})
-          }
-        })
-      })
-  })
-  },[path]);
- 
+    const btn = document.querySelector(".nav-control");
+    const wrapper = document.querySelector("#main-wrapper");
+    if (!btn || !wrapper) return undefined;
+    const toggle = () => wrapper.classList.toggle("menu-toggle");
+    btn.addEventListener("click", toggle);
+    return () => btn.removeEventListener("click", toggle);
+  }, []);
+
+  // Horizontal layout: hide sidebar on scroll (template behaviour)
+  const [hideOnScroll, setHideOnScroll] = useState(true);
+  useScrollPosition(
+    ({ prevPos, currPos }) => {
+      const isShow = currPos.y > prevPos.y;
+      if (isShow !== hideOnScroll) setHideOnScroll(isShow);
+    },
+    [hideOnScroll]
+  );
+
+  const isActive = (to) => pathname === to || pathname.startsWith(`${to}/`);
+
+  const handleAction = (event, action) => {
+    event.preventDefault();
+    if (action === "logout") {
+      dispatch(Logout(navigate));
+    }
+  };
+
+  // Switch profile (preview each role's portal until the backend sends real roles)
+  const hasAuthRole = useHasAuthRole();
+  const canSwitchProfile = import.meta.env.DEV && !hasAuthRole;
+  const [showProfiles, setShowProfiles] = useState(false);
+
+  const toggleProfiles = (event) => {
+    event.preventDefault();
+    setShowProfiles((open) => !open);
+  };
+
+  const handleSwitchProfile = (event, newRole) => {
+    event.preventDefault();
+    setShowProfiles(false);
+    localStorage.setItem(DEV_ROLE_KEY, newRole);
+    navigate(roleHomePath(newRole));
+  };
+
   return (
-      <div
-        onMouseEnter={()=>ChangeIconSidebar(true)}
-        onMouseLeave={()=>ChangeIconSidebar(false)}
-        className={`dlabnav ${iconHover} ${
-          sidebarposition.value === "fixed" &&
-          sidebarLayout.value === "horizontal" &&
-          headerposition.value === "static"
-            ? hideOnScroll > 120
-              ? "fixed"
-              : ""
+    <div
+      onMouseEnter={() => ChangeIconSidebar(true)}
+      onMouseLeave={() => ChangeIconSidebar(false)}
+      className={`dlabnav ${iconHover} ${
+        sidebarposition.value === "fixed" &&
+        sidebarLayout.value === "horizontal" &&
+        headerposition.value === "static"
+          ? hideOnScroll > 120
+            ? "fixed"
             : ""
-        }`}
-      >
-         <div className="dlabnav-scroll">           
-            <ul className="metismenu" id="menu">
-              {MenuList.map((data, index)=>{
-                let menuClass = data.classsChange;
-                  if(menuClass === "menu-title"){
-                    return(
-                      <li className={menuClass}  key={index} >{data.title}</li>
-                    )
-                  }else{
-                    return(				
-                      <li className={`${ state.active === data.title ? 'mm-active' : ''} `} key={index} >                        
-                        {data.content && data.content.length > 0 ?
-                            <>
-                              <Link to={"#"} 
-                                className="has-arrow"
-                                onClick={() => {handleMenuActive(data.title)}}
-                              >								
-                                  {data.iconStyle}
-                                  <span className="nav-text">{data.title}</span>
-                                  <span className="ms-1 badge badge-xs style-1 badge-danger">{data.update}</span>
-                              </Link>
-                              <Collapse in={state.active === data.title ? true :false}>
-                                  <ul className={`${menuClass === "mm-collapse" ? "mm-show" : ""}`}>
-                                    {data.content && data.content.map((data,index) => {									
-                                      return(	
-                                          <li key={index}
-                                            className={`${ state.activeSubmenu === data.title ? "mm-active" : ""}`}                                    
-                                          >
-                                            {data.content && data.content.length > 0 ?
-                                                <>
-                                                  <Link to={data.to} className={data.hasMenu ? 'has-arrow' : ''}
-                                                      onClick={() => { handleSubmenuActive(data.title)}}
-                                                  >
-                                                    {data.title}
-                                                  </Link>
-                                                  <Collapse in={state.activeSubmenu === data.title ? true :false}>
-                                                      <ul className={`${menuClass === "mm-collapse" ? "mm-show" : ""}`}>
-                                                        {data.content && data.content.map((data,index) => {
-                                                          return(	
-                                                           
-                                                            <li key={index}>
-                                                              <Link className={`${path === data.to ? "mm-active" : ""}`} to={data.to}>{data.title}</Link>
-                                                            </li>
-                                                            
-                                                          )
-                                                        })}
-                                                      </ul>
-                                                  </Collapse>
-                                                </>
-                                              :
-                                              <Link to={data.to} className={`${data.to === path ? 'mm-active' : ''}`} >
-                                                {data.title}
-                                              </Link>
-                                            }                                            
-                                          </li>                                        
-                                      )
-                                    })}
-                                  </ul>
-                                </Collapse>
-                            </>
-                        :
-                          <Link to={data.to} className={`${data.to === path ? 'mm-active' : ''}`}>
-                              {data.iconStyle}
-                              <span className="nav-text">{data.title}</span>
-                          </Link>
-                        }
-                        
-                      </li>	
-                    )
-                }
-              })}          
-          </ul>	
-        
-            <div className="copyright">
-              <p><strong>School Admission Dashboard</strong></p>
-              <p className="fs-12">Made with <span className="heart" onClick={heartBlast}></span> by DexignLab</p>
-            </div>
-          </div>
+          : ""
+      }`}
+    >
+      <div className="dlabnav-scroll udevs-sidebar">
+        {/* Page links */}
+        <ul className="metismenu" id="menu">
+          {pageItems.map((item) => {
+            const active = isActive(item.to);
+            return (
+              <li key={item.title} className={active ? "mm-active" : ""}>
+                <Link to={item.to} className={active ? "mm-active" : ""}>
+                  <span className="udevs-menu-dot" aria-hidden="true" />
+                  <span className="nav-text">{item.title}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+
+        {/* Bottom block: Switch profile + Log out, pinned to the bottom of the sidebar */}
+        <ul className="metismenu udevs-sidebar-bottom">
+          {/* Switch profile: only while the backend does not send a real role (development) */}
+          {canSwitchProfile && (
+            <li className={`udevs-profile-switch ${showProfiles ? "is-open" : ""}`}>
+              {showProfiles && (
+                <ul className="udevs-profile-list">
+                  {ROLE_LIST.map((r) => (
+                    <li key={r}>
+                      <Link
+                        to="#"
+                        className={r === role ? "is-current" : ""}
+                        onClick={(e) => handleSwitchProfile(e, r)}
+                      >
+                        <span>{ROLE_LABELS[r]}</span>
+                        {r === role && <i className="fa-solid fa-check"></i>}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Link to="#" onClick={toggleProfiles}>
+                <span className="udevs-menu-dot" aria-hidden="true" />
+                <span className="nav-text">
+                  Switch profile <small className="udevs-profile-current">({ROLE_LABELS[role]})</small>
+                </span>
+              </Link>
+            </li>
+          )}
+
+          {actionItems.map((item) => (
+            <li key={item.title}>
+              <Link to="#" onClick={(e) => handleAction(e, item.action)}>
+                <span className="udevs-menu-dot" aria-hidden="true" />
+                <span className="nav-text">{item.title}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
-    );
+    </div>
+  );
 };
 
 export default SideBar;

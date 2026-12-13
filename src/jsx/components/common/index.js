@@ -1,0 +1,25 @@
+// Shared UI components. Import from here:
+//   import { DataTable, StatusChip, StatCard } from '../../components/common';
+
+// Pages
+export { default as ComingSoon } from './ComingSoon';
+
+// Data display
+export { default as DataTable } from './DataTable';
+export { default as StatusChip } from './StatusChip';
+export { default as FilterTabs } from './FilterTabs';
+export { default as Avatar } from './Avatar';
+
+// Cards
+export { default as StatCard } from './StatCard';
+export { default as InfoCard } from './InfoCard';
+export { default as ProfileCard } from './ProfileCard';
+export { default as InfoBand } from './InfoBand';
+export { default as RingCard } from './RingCard';
+export { default as BarChartCard } from './BarChartCard';
+export { default as ActivityCard } from './ActivityCard';
+
+// Forms and controls
+export { default as FormField } from './FormField';
+export { default as UploadBox } from './UploadBox';
+export { default as AttendanceToggle } from './AttendanceToggle';

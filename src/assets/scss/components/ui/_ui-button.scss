@@ -12,19 +12,14 @@ button{
 
 
 .btn {
-	padding: 0.688rem 1.5rem;
-    border-radius: 0.5rem;
-    font-weight: 500;
-    font-size: 1rem;
+	padding: 9px 18px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 13px;
     line-height: 1.5;
     &:hover, &:focus, &:active, &.active{
         outline: 0!important;
     }
-	
-	@include respond('laptop') {
-		padding: 0.625rem 1rem;
-		font-size: 0.813rem;
-	}
 	&.btn-success,&.btn-secondary,&.btn-warning,&.btn-primary,&.btn-danger,&.btn-info{
 		color:$white;
 		&:hover{
@@ -65,11 +60,16 @@ button{
 	}
 }
 .btn-outline-primary {
+	background-color: $white;
 	color:var(--primary);	
 	border-color:var(--primary);
+	border-width: 1.5px;
 	&:hover{
 		border-color:var(--primary-hover);	
 		background-color:var(--primary-hover);	
+	}
+	@at-root [data-theme-version="dark"] & {
+		background-color: transparent;
 	}
 }
 .sharp {
@@ -532,8 +532,8 @@ button{
 }
 
 .btn-sm {
-    font-size: 0.813rem  !important;
-	padding: 0.579rem 1rem;
+    font-size: 11px !important;
+	padding: 5px 12px;
 }
 .btn-md {
     font-size: 0.875rem  !important;
@@ -741,6 +741,18 @@ button{
 	}
 }
 
+.btn-outline-secondary,
+.btn-outline-success,
+.btn-outline-danger,
+.btn-outline-warning,
+.btn-outline-info,
+.btn-outline-light,
+.btn-outline-dark {
+	background-color: $white;
+	@at-root [data-theme-version="dark"] & {
+		background-color: transparent;
+	}
+}
 .btn-outline-primary{
 	&:hover{
 		color:$white;

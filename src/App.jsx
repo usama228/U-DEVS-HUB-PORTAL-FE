@@ -2,7 +2,8 @@ import { lazy, Suspense, useEffect } from 'react';
 /// Components
 import Index from './jsx/index';
 import { connect, useDispatch } from 'react-redux';
-import { Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { ROUTES } from './jsx/routes/paths';
 // action
 import {
     checkAutoLogin,
@@ -11,16 +12,13 @@ import {
 import { isAuthenticated } from './store/selectors/AuthSelectors';
 /// Style
 import './assets/vendor/swiper/css/swiper-bundle.min.css';
-import "./assets/vendor/bootstrap-select/dist/css/bootstrap-select.min.css";
-import "./assets/css/style.css";
+import "./assets/scss/main.scss";
 
-
-const SignUp = lazy(() => import('./jsx/pages/Registration'));
-const Login = lazy(() => {
-    return new Promise(resolve => {
-        setTimeout(() => resolve(import('./jsx/pages/Login')), 500);
-    });
-});
+// Public pages (visitors who are not logged in)
+const Landing = lazy(() => import('./jsx/pages/public/Landing'));
+const Services = lazy(() => import('./jsx/pages/public/Services'));
+const Login = lazy(() => import('./jsx/pages/auth/Login'));
+const SignUp = lazy(() => import('./jsx/pages/auth/Signup'));
 
 function withRouter(Component) {
     function ComponentWithRouterProp(props) {
@@ -46,10 +44,14 @@ function App(props) {
         checkAutoLogin(dispatch, navigate);
     }, []);
 
+    // Not logged in: only the public pages. Any other URL goes to the login page.
     let routeblog = (
         <Routes>
-            <Route path='/login' element={<Login />} />
-            <Route path='/page-register' element={<SignUp />} />
+            <Route path={ROUTES.HOME} element={<Landing />} />
+            <Route path={ROUTES.SERVICES} element={<Services />} />
+            <Route path={ROUTES.LOGIN} element={<Login />} />
+            <Route path={ROUTES.SIGNUP} element={<SignUp />} />
+            <Route path="*" element={<Navigate to={ROUTES.LOGIN} replace />} />
         </Routes>
     );
     if (props.isAuthenticated) {
