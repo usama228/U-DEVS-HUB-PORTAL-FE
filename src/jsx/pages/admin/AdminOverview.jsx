@@ -24,14 +24,31 @@ import Swal from 'sweetalert2';
 import { toast } from 'react-toastify';
 
 import { getUsers, createUser, updateUserStatus, deleteUser } from '../../../services/UserService';
+import { getAdminOverview } from '../../../services/DashboardService';
 import {
     DataTable,
     StatusChip,
+    FilterTabs,
     StatCard,
+    InfoCard,
+    ProfileCard,
+    InfoBand,
+    RingCard,
+    BarChartCard,
+    ActivityCard,
     FormField,
     UploadBox,
     AttendanceToggle,
 } from '../../components/common';
+import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
+
+const ROLE_TABS = [
+    { value: 'all', label: 'All' },
+    { value: 'student', label: 'Students' },
+    { value: 'instructor', label: 'Instructors' },
+    { value: 'hr', label: 'HR' },
+    { value: 'customer', label: 'Customers' },
+];
 
 // ---------- Form setup (Formik + Yup) ----------
 const emptyUser = { name: '', email: '', role: 'student', course: '' };
@@ -58,28 +75,51 @@ const AdminOverview = () => {
     const [showAddUser, setShowAddUser] = useState(false);
     const [documents, setDocuments] = useState({ photo: null, cnicFront: null, cnicBack: null });
     const [attendance, setAttendance] = useState({ 1: 'present', 2: 'late', 4: 'absent' });
+    const [roleTab, setRoleTab] = useState('all');
+    const [overview, setOverview] = useState(null);
+    const [overviewLoading, setOverviewLoading] = useState(true);
 
-    // ---------- 1. Load data through the service ----------
+    // ---------- 0. Customise the top header (title, subtitle, action buttons) ----------
+    usePageHeader({
+        title: 'Welcome, Usama',
+        subtitle: '',
+        actions: (
+            <button type="button" className="btn btn-gradient btn-sm" onClick={() => setShowAddUser(true)}>
+                <i className="fa-solid fa-plus me-1" /> Add user
+            </button>
+        ),
+    });
+
+    // ---------- 1. Load data through the services ----------
     useEffect(() => {
         getUsers()
             .then(setUsers)
             .catch(() => toast.error('Could not load users'))
             .finally(() => setLoading(false));
+
+        getAdminOverview()
+            .then(setOverview)
+            .catch(() => toast.error('Could not load overview'))
+            .finally(() => setOverviewLoading(false));
     }, []);
 
     // ---------- Derived data (no extra state needed) ----------
     const filteredUsers = useMemo(() => {
         const q = search.trim().toLowerCase();
-        if (!q) return users;
-        return users.filter((u) => `${u.name} ${u.email} ${u.role}`.toLowerCase().includes(q));
-    }, [users, search]);
+        return users
+            .filter((u) => roleTab === 'all' || u.role === roleTab)
+            .filter((u) => !q || `${u.name} ${u.email} ${u.role}`.toLowerCase().includes(q));
+    }, [users, search, roleTab]);
 
-    const stats = useMemo(() => ({
-        total: users.length,
-        pending: users.filter((u) => u.status === 'pending').length,
-        students: users.filter((u) => u.role === 'student').length,
-        instructors: users.filter((u) => u.role === 'instructor').length,
-    }), [users]);
+    const roleTabs = useMemo(
+        () => ROLE_TABS.map((tab) => ({
+            ...tab,
+            count: tab.value === 'all' ? users.length : users.filter((u) => u.role === tab.value).length,
+        })),
+        [users]
+    );
+
+    const stats = overview?.stats || {};
 
     // ---------- 4. Actions: call the service, update the list, show a toast ----------
     const handleCreate = async (values, { resetForm }) => {
@@ -158,7 +198,8 @@ const AdminOverview = () => {
                 <div className="col-12">
                     <div className="card card-accent">
                         <div className="card-body">
-                            <h3 className="mb-1">Developer demo: how a page is built</h3>
+                            <span className="tag-pill">Developer demo</span>
+                            <h2 className="mt-2 mb-1">How a page is built</h2>
                             <p className="mb-3">
                                 A working example of the UDevs Hub page flow. Copy this structure for every new page.
                             </p>
@@ -173,20 +214,111 @@ const AdminOverview = () => {
                 </div>
             </div>
 
-            {/* ===== Stat cards ===== */}
+            {/* ===== CARD TYPE 1: Stat cards (all overviews) ===== */}
             <div className="row g-3 mb-4">
-                <div className="col-6 col-lg-3"><StatCard value={stats.total} label="Users" loading={loading} /></div>
-                <div className="col-6 col-lg-3"><StatCard value={stats.pending} label="Pending approval" loading={loading} /></div>
-                <div className="col-6 col-lg-3"><StatCard value={stats.students} label="Students" loading={loading} /></div>
-                <div className="col-6 col-lg-3"><StatCard value={stats.instructors} label="Instructors" loading={loading} /></div>
+                {[
+                    ['students', 'Students'],
+                    ['instructors', 'Instructors'],
+                    ['courses', 'Courses'],
+                    ['classes', 'Classes'],
+                    ['candidates', 'Candidates'],
+                    ['pending', 'Pending'],
+                ].map(([key, label]) => (
+                    <div key={key} className="col-6 col-md-4 col-xl-2">
+                        <StatCard value={stats[key]} label={label} loading={overviewLoading} />
+                    </div>
+                ))}
             </div>
 
-            {/* ===== List page flow: search + table + actions ===== */}
+            {/* ===== CARD TYPES 2 + 3: Bar chart + Activity list (Admin overview) ===== */}
+            <div className="row">
+                <div className="col-xl-8">
+                    <BarChartCard
+                        title="Enrollments per month"
+                        data={overview?.enrollmentsPerMonth}
+                        loading={overviewLoading}
+                    />
+                </div>
+                <div className="col-xl-4">
+                    <ActivityCard
+                        title="Recent activity"
+                        items={overview?.recentActivity}
+                        loading={overviewLoading}
+                    />
+                </div>
+            </div>
+
+            {/* ===== CARD TYPE 4: Info band (Instructor / Student overview) ===== */}
+            {overview?.todayClass && (
+                <InfoBand
+                    title={`Today · ${overview.todayClass.code} ${overview.todayClass.course}`}
+                    text={`${overview.todayClass.time} · ${overview.todayClass.mode} · ${overview.todayClass.students} students`}
+                >
+                    <button type="button" className="btn btn-gradient">Mark attendance</button>
+                </InfoBand>
+            )}
+
+            {/* ===== CARD TYPES 5 + 6: Profile cards + summary card (Admin → Users) ===== */}
+            <div className="row">
+                {(overview?.admins || []).map((admin) => (
+                    <div key={admin.id} className="col-md-6 col-xl-3">
+                        <ProfileCard name={admin.name} email={admin.email} />
+                    </div>
+                ))}
+                {overview?.admins && (
+                    <div className="col-md-6 col-xl-3">
+                        <div className="card">
+                            <div className="card-body d-grid" style={{ placeItems: 'center' }}>
+                                <span className="chip chip-success">{overview.admins.length} admins · full access</span>
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            {/* ===== CARD TYPES 7 + 8: Info cards with accent + Progress ring (Customer / Student overview) ===== */}
+            <div className="row">
+                <div className="col-md-6 col-xl-3">
+                    <InfoCard accent title="My course" text="Full Stack Web Development">
+                        <div className="d-flex gap-2">
+                            <StatusChip status="approved" />
+                            <span className="chip chip-info">Mon Wed Fri</span>
+                        </div>
+                    </InfoCard>
+                </div>
+                <div className="col-md-6 col-xl-3">
+                    {overview?.attendance && (
+                        <RingCard
+                            value={overview.attendance.percent}
+                            title="Attendance"
+                            text={`${overview.attendance.present} present · ${overview.attendance.absent} absent`}
+                        />
+                    )}
+                </div>
+                <div className="col-md-6 col-xl-3">
+                    <InfoCard accent title="Order a service" text="Web Hosting · Servers · Cloud Servers · VPS · Domains">
+                        <button type="button" className="btn btn-primary btn-sm">Browse services</button>
+                    </InfoCard>
+                </div>
+                <div className="col-md-6 col-xl-3">
+                    <InfoCard accent title="Need help?" text="Ask the AI Assistant or message us.">
+                        <a className="btn btn-whatsapp btn-sm" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer">
+                            WhatsApp 03249351851
+                        </a>
+                    </InfoCard>
+                </div>
+            </div>
+
+            {/* ===== List page flow: filter tabs + search + table + actions ===== */}
             <div className="row">
                 <div className="col-12">
                     <div className="card">
                         <div className="card-header border-0 d-flex flex-wrap gap-2 justify-content-between align-items-center">
-                            <h4 className="card-title mb-0">Users</h4>
+                            <div className="d-flex flex-column gap-2">
+                                <h3 className="mb-0">Users</h3>
+                                {/* CARD TYPE 9: Filter tabs (Admin → Users) */}
+                                <FilterTabs tabs={roleTabs} value={roleTab} onChange={setRoleTab} />
+                            </div>
                             <div className="d-flex gap-2">
                                 <input
                                     type="search"
@@ -214,7 +346,7 @@ const AdminOverview = () => {
                 <div className="col-xl-6">
                     <div className="card">
                         <div className="card-body">
-                            <h4 className="mb-3">Buttons</h4>
+                            <h3 className="mb-3">Buttons</h3>
                             <div className="d-flex flex-wrap gap-2 mb-4">
                                 <button type="button" className="btn btn-gradient">Enroll now</button>
                                 <button type="button" className="btn btn-primary">Save</button>
@@ -229,7 +361,7 @@ const AdminOverview = () => {
                                 </a>
                             </div>
 
-                            <h4 className="mb-3">Status chips</h4>
+                            <h3 className="mb-3">Status chips</h3>
                             <div className="d-flex flex-wrap gap-2">
                                 <StatusChip status="approved" />
                                 <StatusChip status="pending" />
@@ -244,7 +376,7 @@ const AdminOverview = () => {
                 <div className="col-xl-6">
                     <div className="card">
                         <div className="card-body">
-                            <h4 className="mb-3">Attendance control</h4>
+                            <h3 className="mb-3">Attendance control</h3>
                             {users.filter((u) => attendance[u.id]).map((u) => (
                                 <div key={u.id} className="d-flex justify-content-between align-items-center py-2 border-bottom">
                                     <strong>{u.name}</strong>
@@ -263,7 +395,7 @@ const AdminOverview = () => {
                 <div className="col-xl-4 col-md-6">
                     <div className="card card-accent">
                         <div className="card-body">
-                            <h4 className="mb-1">Graphics Designer</h4>
+                            <h3 className="mb-1">Graphics Designer</h3>
                             <p className="mb-3">Photoshop and Illustrator. 3 months · Physical + Online</p>
                             <a
                                 className="btn btn-whatsapp btn-sm"
@@ -279,13 +411,13 @@ const AdminOverview = () => {
 
                 {/* Panels */}
                 <div className="col-xl-4 col-md-6">
-                    <div className="panel-gradient p-4 mb-4" style={{ minHeight: 150 }}>
-                        <h4 className="text-white mb-1">Gradient panel</h4>
-                        <p className="text-white mb-0">One gradient moment per screen.</p>
+                    {/* Size, padding and text placement come from the UI kit */}
+                    <div className="panel-gradient mb-4">
+                        <span>Gradient panel</span>
                     </div>
                 </div>
                 <div className="col-xl-4 col-md-12">
-                    <div className="panel-dashed mb-4" style={{ minHeight: 150 }}>Course poster cut-out</div>
+                    <div className="panel-dashed mb-4">Course poster cut-out</div>
                 </div>
             </div>
 

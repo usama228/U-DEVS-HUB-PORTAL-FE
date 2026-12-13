@@ -157,3 +157,24 @@ $udevs-sb-gradient: linear-gradient(135deg, #272966 0%, #27658C 55%, #21A9BF 100
 		display: none;
 	}
 }
+
+// ---------------------------------------------------------------------
+// Menu toggle: plain three-line "bars" icon (replaces the template's dot grid)
+// ---------------------------------------------------------------------
+.nav-header .nav-control .hamburger.udevs-bars {
+	left: 0;
+	width: 22px;
+
+	.line {
+		opacity: 1;
+		width: 22px;
+		height: 2.5px;
+		margin: 4px 0;
+		background-color: $navy;
+		transform: none;
+	}
+
+	&:hover .line {
+		background-color: $ocean;
+	}
+}

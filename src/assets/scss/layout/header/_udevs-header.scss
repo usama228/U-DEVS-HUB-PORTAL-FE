@@ -1,0 +1,111 @@
+// =====================================================================
+// UDevs Hub top header (design: title left; actions, role chip, avatar + name right)
+// =====================================================================
+
+.udevs-header {
+	.udevs-header-title {
+		font-size: 19px;
+		line-height: 26px;
+		font-weight: 700;
+		color: $navy;
+		margin: 0;
+	}
+
+	.udevs-header-subtitle {
+		font-size: 12px;
+		line-height: 16px;
+		color: $muted;
+		margin: 2px 0 0;
+	}
+
+	.udevs-header-right {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.udevs-header-actions {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	// Avatar + name button (no Bootstrap caret)
+	.udevs-user-toggle {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		background: transparent;
+		border: 0;
+		padding: 4px 6px;
+		border-radius: 10px;
+
+		&::after {
+			display: none;
+		}
+
+		&:hover,
+		&:focus {
+			background: $ice;
+		}
+	}
+
+	.udevs-user-name {
+		font-size: 12px;
+		font-weight: 500;
+		color: $muted;
+	}
+
+	.udevs-user-menu {
+		border: 1px solid $line;
+		border-radius: 10px;
+		box-shadow: $shadow;
+		padding: 6px;
+
+		.dropdown-item {
+			font-size: 13px;
+			color: $muted;
+			border-radius: 8px;
+			padding: 8px 12px;
+
+			&:hover,
+			&:focus {
+				background: $ice;
+				color: $ocean;
+			}
+		}
+	}
+
+	// Phones: hide the name, keep the avatar
+	@include respond('phone-land') {
+		.udevs-user-name {
+			display: none;
+		}
+	}
+}
+
+[data-theme-version="dark"] .udevs-header {
+	.udevs-header-title {
+		color: $white;
+	}
+
+	.udevs-user-menu {
+		background: $dark-card;
+		border-color: $d-border;
+	}
+}
+
+// ---------------------------------------------------------------------
+// Light mode: the design's app screens use a white main area (header + content).
+// Cards keep their 1px $line border so they still stand out.
+// ---------------------------------------------------------------------
+[data-theme-version="light"] {
+	.header.udevs-header {
+		background: $white;
+	}
+
+	#main-wrapper,
+	.content-body {
+		background-color: $white;
+	}
+}
