@@ -1,6 +1,9 @@
 // Shared UI components. Import from here:
 //   import { DataTable, StatusChip, StatCard } from '../../components/common';
 
+// Pages
+export { default as ComingSoon } from './ComingSoon';
+
 // Data display
 export { default as DataTable } from './DataTable';
 export { default as StatusChip } from './StatusChip';

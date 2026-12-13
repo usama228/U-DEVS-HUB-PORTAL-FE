@@ -1,16 +1,24 @@
-import React, { useState } from 'react'
+/**
+ * Auth → Login (/login)
+ * Owner: Affaq
+ *
+ * Template page for now: rebuild it from the design pack (udevs-hub-design.html).
+ * Keep the file name and the default export. Do not edit src/jsx/index.jsx or App.jsx.
+ */
+import { ROUTES } from '../../routes/paths';
+import { useState } from 'react'
 import { connect, useDispatch } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom'
 import {
 	loadingToggleAction, loginAction,
-} from '../../store/actions/AuthActions';
+} from '../../../store/actions/AuthActions';
 
 // image
 
-import BgImage from "../../assets/images/bg1.png";
-import logo from "../../assets/images/logo-full.png";
-import logolight from "../../assets/images/logo-white.png";
-import pol from "../../assets/images/pol.jpg";
+import BgImage from "../../../assets/images/bg1.png";
+import logo from "../../../assets/images/logo-full.png";
+import logolight from "../../../assets/images/logo-white.png";
+import pol from "../../../assets/images/pol.jpg";
 
 function Login(props) {
 
@@ -117,7 +125,7 @@ function Login(props) {
 													</div>
 												</div>
 												<div className="mb-3">
-													<Link to="/page-register">Sign up</Link>
+													<Link to={ROUTES.SIGNUP}>Sign up</Link>
 												</div>
 											</div>
 											<div className="text-center">

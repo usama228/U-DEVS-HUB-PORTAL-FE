@@ -1,23 +1,26 @@
 # UDevs Hub: how to build pages, use components, buttons and cards
 
-This guide is for everyone building pages in this repo. The working example is the
-**Admin overview** page: `src/jsx/pages/admin/AdminOverview.jsx`.
+This guide is for everyone building pages in this repo.
 
-To see it, run `npm run dev` and open `/admin/overview`. Every component in this guide
-appears on that page. Copy from it.
+- **The design pack** (`udevs-hub-design.html`) is the reference for every screen.
+- **The demo page** shows every component working: run `npm run dev` and open `/admin/overview`
+  (file: `src/jsx/pages/admin/AdminOverview.jsx`). It is a demo only: Sana will replace it with the
+  real Admin overview, so study it before you start.
 
 ---
 
 ## 1. The rules (read these first)
 
-1. **Don't write new CSS for things that already exist.** Use the classes and components below.
-   If you need a new style, ask first. It goes in `src/assets/scss/components/` as a `_udevs-*.scss` file.
-2. **Don't hardcode colours.** Use the classes (`btn-primary`, `chip-success`...) or the SCSS
-   variables (`$navy`, `$ocean`, `$cyan`, `$muted`, `$line`...) from `abstracts/_variable.scss`.
-3. **Don't copy anything from `src/jsx/components/Dashboard`.** It is the old template dashboard,
-   kept only as a placeholder on overview pages. It will be deleted once the real overviews are built.
-4. **API calls go in `src/services/`**, never directly inside a page.
-5. **Shared components go in `src/jsx/components/common/`**. Pages go in `src/jsx/pages/<role>/`.
+1. **Every screen already has its own page file.** You only edit **your own page file** in
+   `src/jsx/pages/<role>/`. Don't edit `src/jsx/index.jsx`, `src/App.jsx`, `roleMenus.js`,
+   `routes/paths.js` or the global SCSS. If you need a new route or menu item, ask Ayesha or Muneeb.
+2. **Don't write new CSS for things that already exist.** Use the classes and shared components below.
+   No page-level colours, fonts or one-off card styles. If you really need a new style, ask first.
+3. **Don't hardcode colours.** Use the classes (`btn-primary`, `chip-success`...) or the SCSS
+   variables (`$navy`, `$ocean`, `$cyan`, `$muted`, `$line`...).
+4. **Links:** use `Link` or `useNavigate` from React Router for every internal link. Never `<a href>`
+   (only for outside links like WhatsApp). Paths always come from `ROUTES`, never typed as text.
+5. **API calls go in `src/services/`**, never directly inside a page.
 
 ---
 
@@ -25,90 +28,95 @@ appears on that page. Copy from it.
 
 ```
 src/
-├─ services/                      ← API calls (one file per area: UserService, CourseService...)
-├─ jsx/
-│  ├─ pages/
-│  │  ├─ admin/                   ← admin pages     (AdminOverview.jsx is the example)
-│  │  ├─ hr/                      ← hr pages
-│  │  ├─ instructor/              ← instructor pages
-│  │  ├─ student/                 ← student pages
-│  │  └─ customer/                ← customer pages
-│  ├─ components/common/          ← shared components (DataTable, StatCard...)
-│  ├─ layouts/nav/roleMenus.js    ← sidebar menus per role (and route paths)
-│  ├─ layouts/nav/PageHeaderContext.jsx ← usePageHeader (top header)
-│  └─ index.jsx                   ← routes
-└─ assets/scss/components/_udevs-kit.scss, _udevs-cards.scss  ← UI kit styles
+├─ services/                        ← API calls (one file per area: UserService, CourseService...)
+├─ store/                           ← Redux: actions/, reducers/, selectors/
+├─ App.jsx                          ← public routes (landing, services, login, sign up) — leads only
+└─ jsx/
+   ├─ index.jsx                     ← logged-in routes — leads only
+   ├─ routes/paths.js               ← every route path (ROUTES) — leads only
+   ├─ pages/
+   │  ├─ public/                    ← Landing.jsx, Services.jsx
+   │  ├─ auth/                      ← Login.jsx, Signup.jsx
+   │  ├─ admin/                     ← AdminUsers.jsx, AdminCourses.jsx ...
+   │  ├─ hr/  instructor/  student/  customer/
+   ├─ components/
+   │  ├─ common/                    ← shared components (DataTable, StatCard...)
+   │  └─ <Folder>/                  ← parts of one page, e.g. components/AdminUsers/UserForm.jsx
+   └─ layouts/nav/                  ← sidebar, header, roleMenus.js — leads only
 ```
+
+### Who owns which file
+
+| Page | Route | File | Owner |
+|---|---|---|---|
+| Landing | `/` | `pages/public/Landing.jsx` | Muneeb |
+| Services | `/services` | `pages/public/Services.jsx` | Muneeb |
+| Login | `/login` | `pages/auth/Login.jsx` | Affaq |
+| Sign up | `/signup` | `pages/auth/Signup.jsx` | Affaq |
+| Customer overview | `/customer/overview` | `pages/customer/CustomerOverview.jsx` | Vaneeza |
+| Admin overview | `/admin/overview` | `pages/admin/AdminOverview.jsx` (demo now) | Sana |
+| Admin users | `/admin/users` | `pages/admin/AdminUsers.jsx` | Sana |
+| Admin add user | `/admin/users/add` | `pages/admin/AdminAddUser.jsx` | Sana |
+| Admin courses | `/admin/courses` | `pages/admin/AdminCourses.jsx` | Taiba |
+| Admin classes | `/admin/classes` | `pages/admin/AdminClasses.jsx` | Taiba |
+| Admin enrollments | `/admin/enrollments` | `pages/admin/AdminEnrollments.jsx` | Liza |
+| Admin attendance | `/admin/attendance` | `pages/admin/AdminAttendance.jsx` | Liza |
+
+All other screens (HR, instructor, student, customer services/courses, admin recruitment, activity log,
+admin services, AI Assistant, profile) also have placeholder files and are not assigned yet.
 
 ---
 
-## 3. How to build a new page (step by step)
+## 3. How to build your page (step by step)
 
-Example: build **Admin → Courses**.
+Example: **Admin → Courses** (`src/jsx/pages/admin/AdminCourses.jsx`).
 
-### Step 1: The menu item already exists
+### Step 1: Get the code and make your branch
 
-Open `src/jsx/layouts/nav/roleMenus.js`. The item is already there:
-
-```js
-{ title: 'Courses', to: '/admin/courses', icon: 'fa-solid fa-book' },
+```bash
+git checkout staging
+git pull origin staging
+npm install
+git checkout -b feature/admin-courses
+npm run dev
 ```
 
-Today that route shows a "Coming soon" page. Only add a new item here if the design has a page
-that is not in the menu yet. The route is created automatically from this list.
+Open `/admin/courses`. Use **Switch profile** in the sidebar to be the right role. You will see "Coming soon".
 
-### Step 2: Create the service
+### Step 2: Open your placeholder file
 
-`src/services/CourseService.js`. Copy the pattern from `UserService.js`:
-
-```js
-import axiosInstance from './AxiosInstance';
-
-const USE_MOCK = true;          // true until the backend endpoint is ready
-
-const MOCK_COURSES = [
-    { id: 1, name: 'Full Stack Web Development', duration: '6 months', status: 'active' },
-];
-
-export async function getCourses() {
-    if (USE_MOCK) {
-        return new Promise((resolve) => setTimeout(() => resolve([...MOCK_COURSES]), 400));
-    }
-    const { data } = await axiosInstance.get('/courses');
-    return data;
-}
-```
-
-When the backend is ready, set `USE_MOCK = false`. The page does not change.
-
-### Step 3: Create the page
-
-`src/jsx/pages/admin/AdminCourses.jsx`:
+It looks like this:
 
 ```jsx
-import { useEffect, useState } from 'react';
-import { toast } from 'react-toastify';
-import { getCourses } from '../../../services/CourseService';
+const AdminCourses = () => <ComingSoon title="Courses" />;
+export default AdminCourses;
+```
+
+Replace everything in it with your real page. **Keep the file name and the `export default`.**
+The page is already connected to its route and the sidebar.
+If your page has its own parts (a form, a card list), put them in `src/jsx/components/AdminCourses/`.
+
+### Step 3: Build the screen with static data first
+
+Match the design pack exactly, using only shared components and UI kit classes:
+
+```jsx
+import { Link } from 'react-router-dom';
 import { DataTable, StatusChip } from '../../components/common';
 import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
+import { ROUTES } from '../../routes/paths';
+
+// Static data until the API is ready (matches the design)
+const COURSES = [
+    { id: 1, name: 'Full Stack Web Development', duration: '6 months', status: 'active' },
+    { id: 2, name: 'Graphics Designer', duration: '3 months', status: 'active' },
+];
 
 const AdminCourses = () => {
-    const [courses, setCourses] = useState([]);
-    const [loading, setLoading] = useState(true);
-
-    // Top header: title and buttons for this page
     usePageHeader({
         title: 'Courses',
         actions: <button type="button" className="btn btn-gradient btn-sm">Add course</button>,
     });
-
-    // Load data through the service
-    useEffect(() => {
-        getCourses()
-            .then(setCourses)
-            .catch(() => toast.error('Could not load courses'))
-            .finally(() => setLoading(false));
-    }, []);
 
     const columns = [
         { key: 'name', title: 'Course' },
@@ -119,7 +127,10 @@ const AdminCourses = () => {
     return (
         <div className="card">
             <div className="card-body">
-                <DataTable columns={columns} rows={courses} loading={loading} />
+                <DataTable columns={columns} rows={COURSES} />
+                <Link to={ROUTES.ADMIN_CLASSES} className="btn btn-outline-primary btn-sm mt-3">
+                    View classes
+                </Link>
             </div>
         </div>
     );
@@ -128,27 +139,95 @@ const AdminCourses = () => {
 export default AdminCourses;
 ```
 
-### Step 4: Connect the route
+### Step 4: Connect the API (when Ashas's endpoint is ready)
 
-In `src/jsx/index.jsx`, import the page and add one line to the `PAGES` map:
+The flow is: **service → action → reducer → selector → page**.
 
-```jsx
-import AdminCourses from "./pages/admin/AdminCourses";
+**a) Service** — `src/services/CourseService.js` (the API call only):
 
-const PAGES = {
-  '/admin/overview': <AdminOverview />,
-  '/admin/courses': <AdminCourses />,      // ← add a line like this
+```js
+import axiosInstance from './AxiosInstance';
+
+export async function getCourses() {
+    const { data } = await axiosInstance.get('/courses');
+    return data;
+}
+```
+
+**b) Action** — `src/store/actions/CourseActions.js` (calls the service, sends the result to the store):
+
+```js
+import { getCourses } from '../../services/CourseService';
+
+export const COURSES_LOADING = '[courses] loading';
+export const COURSES_LOADED = '[courses] loaded';
+export const COURSES_FAILED = '[courses] failed';
+
+export const loadCourses = () => async (dispatch) => {
+    dispatch({ type: COURSES_LOADING });
+    try {
+        dispatch({ type: COURSES_LOADED, payload: await getCourses() });
+    } catch (error) {
+        dispatch({ type: COURSES_FAILED, payload: error.message });
+    }
 };
 ```
 
-The key must be the same path as `to` in `roleMenus.js`. Menu items with no entry show "Coming soon".
-Overview pages with no entry show the old template dashboard until their real page is built.
+**c) Reducer** — `src/store/reducers/CourseReducer.js` (keeps the data):
 
-### Step 5: Check it
+```js
+import { COURSES_LOADING, COURSES_LOADED, COURSES_FAILED } from '../actions/CourseActions';
 
-1. Open the page in the browser. In the sidebar, use **Switch profile** to test as the right role.
-2. Check light and dark mode, and a phone-width window.
-3. Run `npx eslint src/jsx/pages/admin/AdminCourses.jsx`.
+const initialState = { list: [], loading: false, error: null };
+
+export function CourseReducer(state = initialState, action) {
+    switch (action.type) {
+        case COURSES_LOADING: return { ...state, loading: true, error: null };
+        case COURSES_LOADED:  return { ...state, loading: false, list: action.payload };
+        case COURSES_FAILED:  return { ...state, loading: false, error: action.payload };
+        default:              return state;
+    }
+}
+```
+
+**d) Selectors** — `src/store/selectors/CourseSelectors.js` (how pages read the data):
+
+```js
+export const selectCourses = (state) => state.courses.list;
+export const selectCoursesLoading = (state) => state.courses.loading;
+export const selectCoursesError = (state) => state.courses.error;
+```
+
+**e) Register the reducer:** ask a lead to add `courses: CourseReducer` in `src/store/store.js`
+(leads edit that file, so there are no conflicts).
+
+**f) Use it in the page** — replace the static data:
+
+```jsx
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { loadCourses } from '../../../store/actions/CourseActions';
+import { selectCourses, selectCoursesLoading, selectCoursesError } from '../../../store/selectors/CourseSelectors';
+
+const dispatch = useDispatch();
+const courses = useSelector(selectCourses);
+const loading = useSelector(selectCoursesLoading);
+const error = useSelector(selectCoursesError);
+
+useEffect(() => { dispatch(loadCourses()); }, [dispatch]);
+
+// in the JSX:
+{error && <p className="text-danger">Could not load courses. Please try again.</p>}
+<DataTable columns={columns} rows={courses} loading={loading} emptyText="No courses yet." />
+```
+
+Every page needs a **loading**, an **empty** and an **error** state.
+
+### Step 5: Check it and open a PR
+
+1. Compare with the design slide. Check light and dark mode and a phone-width window.
+2. Run `npx eslint src/jsx/pages/admin/AdminCourses.jsx`.
+3. Push your branch and open a PR into `staging` (see section 11).
 
 ---
 
@@ -184,18 +263,17 @@ usePageHeader({
 ### Header icon links (e.g. the admin Settings gear)
 
 Pages that open from an icon in the header, instead of the sidebar, are listed in
-`ROLE_HEADER_LINKS` in `src/jsx/layouts/nav/roleMenus.js`:
+`ROLE_HEADER_LINKS` in `src/jsx/layouts/nav/roleMenus.js` (leads only):
 
 ```js
 export const ROLE_HEADER_LINKS = {
     [ROLES.ADMIN]: [
-        { title: 'Settings', to: '/admin/settings', icon: 'fa-solid fa-gear' },
+        { title: 'Settings', to: ROUTES.ADMIN_SETTINGS, icon: 'fa-solid fa-gear' },
     ],
 };
 ```
 
-Each link gets a round icon in the header and an item in the avatar menu, and its route is
-created automatically. Connect the page in the `PAGES` map, the same as a sidebar page.
+Each link gets a round icon in the header and an item in the avatar menu.
 
 ---
 
@@ -391,11 +469,12 @@ It only shows in `npm run dev` and only when no real login role exists.
 
 ## 11. Git workflow
 
-1. Work on **your own branch** (`<name>-dev`). Never commit straight to `staging` or `main`.
-2. Before starting: `git pull origin staging` into your branch.
-3. Small commits with clear names, e.g. `Add admin courses page`.
-4. Push your branch and open a **PR into `staging`**. Assign it to Ayesha or Muneeb to review it.
-6. Never commit `.env`, keys or passwords.
+1. Always start from the latest `staging`: `git checkout staging` then `git pull origin staging`.
+2. Make a branch for your page: `git checkout -b feature/<page-name>` (e.g. `feature/admin-courses`).
+3. Small commits with clear names, e.g. `Add admin courses table`.
+4. Before opening the PR, bring in the latest staging: `git pull origin staging`, fix any conflicts, run the app.
+5. Push your branch and open a **PR into `staging`**. Ayesha or Muneeb reviews and merges it.
+6. Never commit straight to `staging` or `main`. Never commit `.env`, keys or passwords.
 
 ---
 
@@ -403,8 +482,10 @@ It only shows in `npm run dev` and only when no real login role exists.
 
 - [ ] The page matches the design slide (colours, radius, spacing).
 - [ ] Only classes and components from this guide. No new hardcoded colours.
-- [ ] Data comes from a service in `src/services/`, with `USE_MOCK` if the API isn't ready.
-- [ ] Loading and empty states work (`loading` prop, `emptyText`).
+- [ ] I only changed my own page file (and its own folder in `components/`).
+- [ ] Internal links use `Link` / `useNavigate` with `ROUTES`. No `<a href>` for internal pages.
+- [ ] Static data matches the design; when the API is ready, data comes through service → action → reducer → selector.
+- [ ] Loading, empty and error states work.
 - [ ] Works in dark mode and on a phone-width window.
 - [ ] `npx eslint <your files>` shows no errors (the `react/prop-types` warning can be ignored for now).
 - [ ] No `console.log` left behind.
