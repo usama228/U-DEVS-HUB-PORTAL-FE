@@ -86,4 +86,74 @@ $udevs-sb-gradient: linear-gradient(135deg, #272966 0%, #27658C 55%, #21A9BF 100
 		padding-top: 0.5rem;
 		padding-bottom: 1rem;
 	}
+
+	// ---------- Switch profile ----------
+	.udevs-profile-current {
+		font-size: 0.75rem;
+		color: $udevs-sb-icon;
+	}
+
+	.metismenu > li.udevs-profile-switch {
+		// Open: highlight the button like a hovered item
+		&.is-open > a {
+			background: $udevs-sb-ice;
+			color: $udevs-sb-ocean;
+
+			i[class*="fa-"] {
+				color: $udevs-sb-ocean;
+			}
+		}
+
+		// List of profiles, shown above the button
+		.udevs-profile-list {
+			display: block;
+			margin: 0 0 0.375rem;
+			padding: 0.375rem;
+			background: #fff;
+			border: 1px solid $udevs-sb-line;
+			border-radius: 0.625rem;
+			box-shadow: 0 10px 30px rgba(27, 42, 90, 0.13);
+
+			li {
+				margin: 0;
+			}
+
+			a {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				padding: 0.5rem 0.75rem;
+				border-radius: 0.5rem;
+				font-size: 0.8125rem;
+				color: $udevs-sb-muted;
+				background: transparent;
+
+				&:hover {
+					background: $udevs-sb-ice;
+					color: $udevs-sb-ocean;
+				}
+
+				&.is-current {
+					color: $udevs-sb-navy;
+					font-weight: 600;
+				}
+
+				i[class*="fa-"] {
+					font-family: "Font Awesome 6 Free";
+					font-weight: 900;
+					font-size: 0.75rem;
+					color: $udevs-sb-ocean;
+					margin: 0;
+				}
+			}
+		}
+	}
+}
+
+// Collapsed (icon-only) sidebar: hide the profile list and the "(Admin)" label
+.menu-toggle .dlabnav .udevs-sidebar {
+	.udevs-profile-list,
+	.udevs-profile-current {
+		display: none;
+	}
 }

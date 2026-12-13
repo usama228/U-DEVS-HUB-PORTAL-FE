@@ -4,8 +4,8 @@ import { useDispatch } from "react-redux";
 import { useScrollPosition } from "@n8tb1t/use-scroll-position";
 import { ThemeContext } from "../../../context/ThemeContext";
 import { Logout } from "../../../store/actions/AuthActions";
-import { ROLE_MENUS } from "./roleMenus";
-import { useRole } from "./useRole";
+import { ROLE_MENUS, ROLE_LIST, ROLE_LABELS, roleHomePath } from "./roleMenus";
+import { useRole, useHasAuthRole, DEV_ROLE_KEY } from "./useRole";
 
 const SideBar = () => {
   const {
@@ -53,6 +53,23 @@ const SideBar = () => {
     }
   };
 
+  // Switch profile (preview each role's portal until the backend sends real roles)
+  const hasAuthRole = useHasAuthRole();
+  const canSwitchProfile = import.meta.env.DEV && !hasAuthRole;
+  const [showProfiles, setShowProfiles] = useState(false);
+
+  const toggleProfiles = (event) => {
+    event.preventDefault();
+    setShowProfiles((open) => !open);
+  };
+
+  const handleSwitchProfile = (event, newRole) => {
+    event.preventDefault();
+    setShowProfiles(false);
+    localStorage.setItem(DEV_ROLE_KEY, newRole);
+    navigate(roleHomePath(newRole));
+  };
+
   return (
     <div
       onMouseEnter={() => ChangeIconSidebar(true)}
@@ -83,8 +100,36 @@ const SideBar = () => {
           })}
         </ul>
 
-        {/* Actions (Log out), pinned to the bottom of the sidebar */}
+        {/* Bottom block: Switch profile + Log out, pinned to the bottom of the sidebar */}
         <ul className="metismenu udevs-sidebar-bottom">
+          {/* Switch profile: only while the backend does not send a real role (development) */}
+          {canSwitchProfile && (
+            <li className={`udevs-profile-switch ${showProfiles ? "is-open" : ""}`}>
+              {showProfiles && (
+                <ul className="udevs-profile-list">
+                  {ROLE_LIST.map((r) => (
+                    <li key={r}>
+                      <Link
+                        to="#"
+                        className={r === role ? "is-current" : ""}
+                        onClick={(e) => handleSwitchProfile(e, r)}
+                      >
+                        <span>{ROLE_LABELS[r]}</span>
+                        {r === role && <i className="fa-solid fa-check"></i>}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Link to="#" onClick={toggleProfiles}>
+                <i className="fa-solid fa-repeat"></i>
+                <span className="nav-text">
+                  Switch profile <small className="udevs-profile-current">({ROLE_LABELS[role]})</small>
+                </span>
+              </Link>
+            </li>
+          )}
+
           {actionItems.map((item) => (
             <li key={item.title}>
               <Link to="#" onClick={(e) => handleAction(e, item.action)}>

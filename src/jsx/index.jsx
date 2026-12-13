@@ -116,6 +116,11 @@ import { ThemeContext } from "../context/ThemeContext";
 /// Role based portal (UDevs Hub)
 import { ROLE_LIST, ROLE_MENUS } from "./layouts/nav/roleMenus";
 import { RequireRole, RoleHome, ComingSoon } from "./layouts/RoleRoutes";
+import AdminOverview from "./pages/admin/AdminOverview";
+
+/// Toast notifications (used by pages: toast.success(...), toast.error(...))
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const Markup = () => {
   const routhPath = [
@@ -215,7 +220,16 @@ const Markup = () => {
               {ROLE_MENUS[role]
                 .filter((item) => item.to)
                 .map((item) => (
-                  <Route key={item.to} path={item.to} element={<ComingSoon title={item.title} />} />
+                  <Route
+                    key={item.to}
+                    path={item.to}
+                    element={
+                      // Admin overview = developer demo page; other overviews show the template dashboard for now
+                      item.to === '/admin/overview' ? <AdminOverview />
+                        : item.to.endsWith('/overview') ? <Home />
+                        : <ComingSoon title={item.title} />
+                    }
+                  />
                 ))}
             </Route>
           ))}
@@ -277,6 +291,7 @@ function Layout2() {
         </div>
       </div>
       <Footer changeFooter="out-footer style-2" />
+      <ToastContainer position="top-right" autoClose={3000} newestOnTop />
     </div>
 
   )

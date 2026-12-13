@@ -23,6 +23,9 @@ export const resolveRole = (authRole) =>
     (import.meta.env.DEV ? normalize(localStorage.getItem(DEV_ROLE_KEY)) : null) ||
     ROLES.ADMIN;
 
+/** True when the role comes from the real logged-in user (backend), not the dev fallback. */
+export const useHasAuthRole = () => Boolean(normalize(useSelector((state) => state.auth.auth.role)));
+
 export const useRole = () => {
     const authRole = useSelector((state) => state.auth.auth.role);
     // Re-render on navigation so a changed role is picked up.
