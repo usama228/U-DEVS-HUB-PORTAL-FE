@@ -1,13 +1,21 @@
-import React, { useState } from "react";
+/**
+ * Auth → Sign up (/signup)
+ * Owner: Affaq
+ *
+ * Template page for now: rebuild it from the design pack (udevs-hub-design.html).
+ * Keep the file name and the default export. Do not edit src/jsx/index.jsx or App.jsx.
+ */
+import { ROUTES } from '../../routes/paths';
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import { connect, useDispatch } from 'react-redux';
 import {
   loadingToggleAction,
   signupAction,
-} from '../../store/actions/AuthActions';
+} from '../../../store/actions/AuthActions';
 // image
-import logo from "../../assets/images/logo-full.png";
+import logo from "../../../assets/images/logo-full.png";
 
 function Register(props) {
   const [email, setEmail] = useState('');
@@ -54,7 +62,7 @@ function Register(props) {
                 <div className="col-xl-12">
                   <div className="auth-form">
                     <div className="text-center mb-3">
-                      <Link to="/login">
+                      <Link to={ROUTES.LOGIN}>
                         <img src={logo} alt="" />
                       </Link>
                     </div>
@@ -119,7 +127,7 @@ function Register(props) {
                     <div className="new-account mt-3">
                       <p className="">
                         Already have an account?{" "}
-                        <Link className="text-primary" to="/login">
+                        <Link className="text-primary" to={ROUTES.LOGIN}>
                           Sign in
                         </Link>
                       </p>

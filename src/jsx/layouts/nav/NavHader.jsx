@@ -1,3 +1,4 @@
+import { ROUTES } from "../../routes/paths";
 /// React router dom
 import { Link } from "react-router-dom";
 import { useDispatch , useSelector} from "react-redux";
@@ -13,7 +14,7 @@ const NavHader = () => {
   };
   return (
     <div className="nav-header">
-      <Link to="/dashboard" className="brand-logo">
+      <Link to={ROUTES.DASHBOARD} className="brand-logo">
           {/* Icon only: shown alone when the sidebar is collapsed */}
           <img className="logo-abbr" src={logoMark} alt="UDevs" style={{ height: 40, width: "auto" }} />
           {/* Wordmark: hidden when the sidebar is collapsed */}
