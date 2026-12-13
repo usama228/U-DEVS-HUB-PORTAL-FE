@@ -5,29 +5,29 @@ $ignore-warning             : true;
 // Custom class not bootstrap
 $fn:'HelveticaNeue'; // fn = font normal 
 $fm:'HelveticaNeueMed'; // fm = font Medium 
-$border-radius: 0.5rem;
+$border-radius: 0.625rem;
 // Body
-$body-bg   : #E6EBEE;
-$body-color: #A098AE;
-$headings-color: #303972;
-$b-color: #DDDDDD;
-$main-color:#303972;
-$bg-color:#ffffff;
-$body-text: #A098AE;
-$border-light: #D5DFE7;
-$border-main-color:#dddddd;
+$body-bg   : #F5F9FC;     // Background (mist)
+$body-color: #5B6489;     // Body text (muted), never lighter than this on white
+$headings-color: #20275D; // Navy
+$b-color: #DCE6EF;
+$main-color: #20275D;     // Navy
+$bg-color: #ffffff;
+$body-text: #5B6489;
+$border-light: #DCE6EF;   // Line
+$border-main-color: #DCE6EF;
 
 // Typography
 $font-family-base: 'Poppins', sans-serif;
 $headings-font-weight   : 600;
 // $headings-font-family:        $fm;
 
-$font-size-base     : 0.875rem !default;
+$font-size-base     : 0.8125rem !default;
 $font-weight-base   : 400 !default;
-// $line-height-base: 1.6;
-$h1-font-size       : 2.25rem;
-$h2-font-size       : 1.875rem;
-$h3-font-size       : 1.5rem;
+$line-height-base   : 1.53846;
+$h1-font-size       : 2.5rem;
+$h2-font-size       : 1.75rem;
+$h3-font-size       : 0.9375rem;
 $h4-font-size       : 1.125rem;
 $h5-font-size       : 1rem;
 $h6-font-size       : 0.938rem;
@@ -77,8 +77,8 @@ $grays: map-merge((
   $grays);
 
 
-$muted     : #89879f;
-$text-muted: #89879f;
+$muted     : #5B6489;
+$text-muted: #5B6489;
 $mine-shaft: #262626;
 $ebony-clay: #232833;
 
@@ -102,14 +102,26 @@ $colors: map-merge((
 
 
   
-$primary  : #4D44B5 !default;
-$secondary: #FB7D5B !default;
-$success  : #1EBA62 !default;
-$info     : #00ADA3 !default;
-$warning  : #FCC43E !default;
-$danger   : #fd5353 !default;
-$light    : #ebebf9 !default;
-$dark     : #303972;
+$primary  : #27658C !default; // Ocean: buttons, links, active states
+$secondary: #21A9BF !default; // Cyan: accents only
+$success  : #1FA67A !default;
+$info     : #21A9BF !default;
+$warning  : #F2A93B !default;
+$danger   : #E5566D !default;
+$light    : #EAF6FA !default; // Ice: chips, table headers, panels
+$dark     : #20275D;          // Navy
+
+$navy  : #20275D;
+$indigo: #272966;
+$ocean : #27658C;
+$cyan  : #21A9BF;
+$aqua  : #6FD3E3;
+$ice   : #EAF6FA;
+$mist  : #F5F9FC;
+$ink   : #121638;
+$line  : #DCE6EF;
+$whatsapp-green: #25a55a;
+$brand-gradient: linear-gradient(135deg, #272966 0%, #27658C 55%, #21A9BF 100%);
 
 
 :root{
@@ -137,9 +149,18 @@ $dark     : #303972;
 	--rgba-secondary-9: #{rgba($secondary, 0.9)};
 	--font-family-base: #{$font-family-base};
 	--font-family-title: #{$font-family-base};
-	--font-family-base: #{$font-family-base};
-	--font-family-title: #{$font-family-base};
-	 --title: #{$headings-color}; 
+	--title: #{$headings-color};
+	--navy: #{$navy};
+	--indigo: #{$indigo};
+	--ocean: #{$ocean};
+	--cyan: #{$cyan};
+	--aqua: #{$aqua};
+	--ice: #{$ice};
+	--mist: #{$mist};
+	--ink: #{$ink};
+	--muted: #{$muted};
+	--line: #{$line};
+	--brand-gradient: #{$brand-gradient};
 }
 
 
@@ -167,7 +188,7 @@ $grid-gutter-width: 30px;
 $dropdown-lik-color: $body-color;
 
 
-$border-color  : #EEEEEE;
+$border-color  : #DCE6EF;
 $headings-color:#3d4465 !default;
 $rounded :  0.625rem ;
 
