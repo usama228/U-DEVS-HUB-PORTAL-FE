@@ -4,7 +4,8 @@
  * Every role has its own list. Each item:
  *   title  - text shown in the sidebar
  *   to     - route path (also registered as a route in jsx/index.jsx)
- *   icon   - Font Awesome 6 class (bundled locally in assets/icons/fontawesome)
+ *   icon   - Font Awesome 6 class. Not shown in the sidebar for now: the design uses the same
+ *            small square for every item. Kept so icons can be switched on later.
  *   action - instead of `to`, a special action handled by the sidebar ("logout")
  *
  * To add a menu item: add it to the role's list below. The route is created

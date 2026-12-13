@@ -178,3 +178,43 @@ $udevs-sb-gradient: linear-gradient(135deg, #272966 0%, #27658C 55%, #21A9BF 100
 		background-color: $ocean;
 	}
 }
+
+// ---------------------------------------------------------------------
+// Menu marker from the design: the same small rounded square for every item
+// (light blue-grey; ocean on hover; white on the active gradient item)
+// ---------------------------------------------------------------------
+[data-sidebar-style][data-layout] .dlabnav .udevs-sidebar .metismenu > li > a {
+	display: flex;
+	align-items: center;
+
+	.udevs-menu-dot {
+		flex: none;
+		display: inline-block;
+		width: 12px;
+		height: 12px;
+		border-radius: 4px;
+		background: #b9c8e4;
+		margin-right: 0.75rem;
+		transition: background 0.2s ease;
+	}
+}
+
+[data-sidebar-style][data-layout] .dlabnav .udevs-sidebar .metismenu {
+	& > li:hover > a .udevs-menu-dot,
+	& > li.is-open > a .udevs-menu-dot {
+		background: $udevs-sb-ocean;
+	}
+
+	& > li.mm-active > a .udevs-menu-dot {
+		background: #fff;
+	}
+}
+
+// Collapsed sidebar: only the square is shown, centred
+.menu-toggle .dlabnav .udevs-sidebar .metismenu > li > a {
+	justify-content: center;
+
+	.udevs-menu-dot {
+		margin-right: 0;
+	}
+}
