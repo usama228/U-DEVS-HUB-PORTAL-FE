@@ -91,5 +91,21 @@ export const ROLE_MENUS = {
     ],
 };
 
+/**
+ * Pages a role can open from the top header (icon buttons next to the avatar)
+ * instead of the sidebar. They get a route like menu items do.
+ *   title - page title and tooltip
+ *   to    - route path
+ *   icon  - Font Awesome 6 class shown in the header
+ */
+export const ROLE_HEADER_LINKS = {
+    [ROLES.ADMIN]: [
+        { title: 'Settings', to: '/admin/settings', icon: 'fa-solid fa-gear' },
+    ],
+};
+
+/** Every routed page of a role: sidebar items + header links. */
+export const rolePages = (role) => [...(ROLE_MENUS[role] || []), ...(ROLE_HEADER_LINKS[role] || [])].filter((item) => item.to);
+
 /** Where each role lands after login. */
 export const roleHomePath = (role) => `/${role}/overview`;

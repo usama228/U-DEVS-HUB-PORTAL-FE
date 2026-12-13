@@ -181,6 +181,22 @@ usePageHeader({
   second argument so the header updates: `usePageHeader({ title: \`Welcome, ${name}\` }, [name]);`
 - Use `btn-sm` for header buttons.
 
+### Header icon links (e.g. the admin Settings gear)
+
+Pages that open from an icon in the header, instead of the sidebar, are listed in
+`ROLE_HEADER_LINKS` in `src/jsx/layouts/nav/roleMenus.js`:
+
+```js
+export const ROLE_HEADER_LINKS = {
+    [ROLES.ADMIN]: [
+        { title: 'Settings', to: '/admin/settings', icon: 'fa-solid fa-gear' },
+    ],
+};
+```
+
+Each link gets a round icon in the header and an item in the avatar menu, and its route is
+created automatically. Connect the page in the `PAGES` map, the same as a sidebar page.
+
 ---
 
 ## 5. Shared components
@@ -378,8 +394,7 @@ It only shows in `npm run dev` and only when no real login role exists.
 1. Work on **your own branch** (`<name>-dev`). Never commit straight to `staging` or `main`.
 2. Before starting: `git pull origin staging` into your branch.
 3. Small commits with clear names, e.g. `Add admin courses page`.
-4. Push your branch and open a **PR into `staging`**. Ayesha reviews it.
-5. `staging` → `main` is done by the team lead only.
+4. Push your branch and open a **PR into `staging`**. Assign it to Ayesha or Muneeb to review it.
 6. Never commit `.env`, keys or passwords.
 
 ---

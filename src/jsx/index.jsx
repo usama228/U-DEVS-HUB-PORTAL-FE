@@ -16,10 +16,11 @@ import Error403 from "./pages/Error403";
 import Error404 from "./pages/Error404";
 import Error500 from "./pages/Error500";
 /// Role based portal (UDevs Hub)
-import { ROLE_LIST, ROLE_MENUS } from "./layouts/nav/roleMenus";
+import { ROLE_LIST, rolePages } from "./layouts/nav/roleMenus";
 import { RequireRole, RoleHome, ComingSoon } from "./layouts/RoleRoutes";
 import { PageHeaderProvider } from "./layouts/nav/PageHeaderContext";
 import AdminOverview from "./pages/admin/AdminOverview";
+import AdminSettings from "./pages/admin/AdminSettings";
 /// Toast notifications (used by pages: toast.success(...), toast.error(...))
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -31,6 +32,7 @@ import "react-toastify/dist/ReactToastify.css";
  */
 const PAGES = {
   '/admin/overview': <AdminOverview />,
+  '/admin/settings': <AdminSettings />,
 };
 
 /** Page for one sidebar item: the built page, the template dashboard for overviews, or Coming soon. */
@@ -51,14 +53,12 @@ const Markup = () => {
         <Route path='/' element={<RoleHome />} />
         <Route path='/dashboard' element={<RoleHome />} />
         <Route element={<MainLayout />}>
-          {/* One route per sidebar item (see layouts/nav/roleMenus.js) */}
+          {/* One route per sidebar item and header link (see layouts/nav/roleMenus.js) */}
           {ROLE_LIST.map((role) => (
             <Route key={role} element={<RequireRole role={role} />}>
-              {ROLE_MENUS[role]
-                .filter((item) => item.to)
-                .map((item) => (
-                  <Route key={item.to} path={item.to} element={pageFor(item)} />
-                ))}
+              {rolePages(role).map((item) => (
+                <Route key={item.to} path={item.to} element={pageFor(item)} />
+              ))}
             </Route>
           ))}
         </Route>

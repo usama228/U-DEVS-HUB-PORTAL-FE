@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Dropdown } from "react-bootstrap";
 
 import { Logout } from "../../../store/actions/AuthActions";
-import { ROLE_MENUS, ROLE_LABELS } from "./roleMenus";
+import { ROLE_MENUS, ROLE_LABELS, ROLE_HEADER_LINKS, rolePages } from "./roleMenus";
 import { useRole } from "./useRole";
 import { usePageHeaderConfig } from "./PageHeaderContext";
 import Avatar from "../../components/common/Avatar";
@@ -18,10 +18,10 @@ import Avatar from "../../components/common/Avatar";
  *   usePageHeader({ title: 'Users', subtitle: '...', actions: <button ...>Add user</button> });
  */
 
-/** Sidebar item matching the current URL, e.g. "/student/class-timings" -> { title: "Class timings", ... } */
+/** Sidebar item or header link matching the current URL, e.g. "/student/class-timings" -> { title: "Class timings", ... } */
 const findMenuItem = (pathname) => {
-	for (const items of Object.values(ROLE_MENUS)) {
-		const match = items.find((item) => item.to && (pathname === item.to || pathname.startsWith(`${item.to}/`)));
+	for (const role of Object.keys(ROLE_MENUS)) {
+		const match = rolePages(role).find((item) => pathname === item.to || pathname.startsWith(`${item.to}/`));
 		if (match) return match;
 	}
 	return null;
@@ -59,6 +59,7 @@ const Header = () => {
 	const showRole = config.showRole ?? true;
 	const showUser = config.showUser ?? true;
 	const profileItem = (ROLE_MENUS[role] || []).find((item) => item.to?.endsWith("/profile"));
+	const headerLinks = ROLE_HEADER_LINKS[role] || [];
 
 	return (
 		<div className={`header udevs-header ${headerFix ? "sticky" : ""}`}>
@@ -75,6 +76,19 @@ const Header = () => {
 						<div className="udevs-header-right">
 							{config.actions && <div className="udevs-header-actions">{config.actions}</div>}
 
+							{/* Icon links for this role, e.g. admin Settings (see ROLE_HEADER_LINKS in roleMenus.js) */}
+							{headerLinks.map((link) => (
+								<Link
+									key={link.to}
+									to={link.to}
+									className={`udevs-header-icon ${pathname.startsWith(link.to) ? "is-active" : ""}`}
+									title={link.title}
+									aria-label={link.title}
+								>
+									<i className={link.icon} />
+								</Link>
+							))}
+
 							{showRole && <span className="chip chip-info">{ROLE_LABELS[role] || role}</span>}
 
 							{showUser && (
@@ -89,6 +103,11 @@ const Header = () => {
 												<i className="fa-solid fa-user me-2" /> Profile
 											</Dropdown.Item>
 										)}
+										{headerLinks.map((link) => (
+											<Dropdown.Item key={link.to} as={Link} to={link.to}>
+												<i className={`${link.icon} me-2`} /> {link.title}
+											</Dropdown.Item>
+										))}
 										<Dropdown.Item as="button" onClick={() => dispatch(Logout(navigate))}>
 											<i className="fa-solid fa-right-from-bracket me-2" /> Log out
 										</Dropdown.Item>

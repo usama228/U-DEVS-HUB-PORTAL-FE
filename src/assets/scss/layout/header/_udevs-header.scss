@@ -30,6 +30,34 @@
 		gap: 8px;
 	}
 
+	// Round icon link (e.g. admin Settings gear)
+	.udevs-header-icon {
+		width: 36px;
+		height: 36px;
+		border-radius: 50%;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		color: $muted;
+		font-size: 16px;
+		border: 1px solid $line;
+		background: $white;
+		transition: all 0.2s ease;
+
+		&:hover,
+		&:focus {
+			color: $ocean;
+			background: $ice;
+			border-color: $ice;
+		}
+
+		&.is-active {
+			color: $white;
+			background: $ocean;
+			border-color: $ocean;
+		}
+	}
+
 	// Avatar + name button (no Bootstrap caret)
 	.udevs-user-toggle {
 		display: flex;
@@ -87,6 +115,11 @@
 [data-theme-version="dark"] .udevs-header {
 	.udevs-header-title {
 		color: $white;
+	}
+
+	.udevs-header-icon:not(.is-active) {
+		background: transparent;
+		border-color: $d-border;
 	}
 
 	.udevs-user-menu {
