@@ -1,4 +1,4 @@
-import React from "react";
+import { ROUTES } from "../routes/paths";
 import { Link } from "react-router-dom";
 import bgImg  from "../../assets/images/student-bg.jpg";
 import Student  from "../../assets/images/svg/student.svg";
@@ -13,7 +13,7 @@ const Error403 = () => {
                      <h1 className="error-text text-primary">403</h1>
                      <h4>Forbidden Error!</h4>
                      <p>You do not have permission to view this resource.</p>
-                     <Link className="btn btn-primary" to="/dashboard">Back to Home</Link>
+                     <Link className="btn btn-primary" to={ROUTES.DASHBOARD}>Back to Home</Link>
                   </div>
                </div>
                <div className="col-lg-6 col-sm-12">
