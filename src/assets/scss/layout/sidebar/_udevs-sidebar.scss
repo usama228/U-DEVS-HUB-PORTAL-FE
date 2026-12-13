@@ -1,0 +1,180 @@
+// =====================================================================
+// UDevs Hub sidebar (matches the UI/UX design pack)
+//   - white sidebar with a thin divider under the logo
+//   - muted menu items, brand-gradient active item with white text
+//   - Font Awesome icons (the template forces 'Material Icons' on sidebar icons)
+//   - "Log out" pinned to the bottom
+//
+// Selectors start with [data-sidebar-style][data-layout] so they win over the
+// template's sidebar styles without !important.
+// =====================================================================
+
+$udevs-sb-navy: #20275D;
+$udevs-sb-ocean: #27658C;
+$udevs-sb-muted: #5B6489;
+$udevs-sb-line: #DCE6EF;
+$udevs-sb-ice: #EAF6FA;
+$udevs-sb-icon: #9FB0D4;
+$udevs-sb-gradient: linear-gradient(135deg, #272966 0%, #27658C 55%, #21A9BF 100%);
+
+// ---------- Logo area ----------
+.nav-header {
+	&::after {
+		content: '';
+		position: absolute;
+		left: 1.25rem;
+		right: 1.25rem;
+		bottom: 0;
+		border-bottom: 1px solid $udevs-sb-line;
+	}
+}
+
+// ---------- Sidebar column ----------
+.dlabnav {
+	border-right: 1px solid $udevs-sb-line;
+}
+
+[data-sidebar-style][data-layout] .dlabnav .udevs-sidebar {
+	// Column layout so the Log out block can sit at the bottom
+	display: flex;
+	flex-direction: column;
+
+	.metismenu {
+		& > li > a {
+			color: $udevs-sb-muted;
+			font-weight: 500;
+			border-radius: 0.625rem;
+
+			// Use the Font Awesome font for the icons
+			i[class*="fa-"] {
+				font-family: "Font Awesome 6 Free";
+				font-weight: 900;
+				font-size: 1rem;
+				width: 1.25rem;
+				text-align: center;
+				color: $udevs-sb-icon;
+			}
+		}
+
+		// Hover
+		& > li:hover > a,
+		& > li:focus > a {
+			background: $udevs-sb-ice;
+			color: $udevs-sb-ocean;
+
+			i[class*="fa-"] {
+				color: $udevs-sb-ocean;
+			}
+		}
+
+		// Active page: brand gradient, white text and icon
+		& > li.mm-active > a {
+			background: $udevs-sb-gradient;
+			color: #fff;
+			font-weight: 600;
+			box-shadow: none;
+
+			i[class*="fa-"] {
+				color: #fff;
+			}
+		}
+	}
+
+	// Log out pinned to the bottom
+	.udevs-sidebar-bottom {
+		margin-top: auto;
+		padding-top: 0.5rem;
+		padding-bottom: 1rem;
+	}
+
+	// ---------- Switch profile ----------
+	.udevs-profile-current {
+		font-size: 0.75rem;
+		color: $udevs-sb-icon;
+	}
+
+	.metismenu > li.udevs-profile-switch {
+		// Open: highlight the button like a hovered item
+		&.is-open > a {
+			background: $udevs-sb-ice;
+			color: $udevs-sb-ocean;
+
+			i[class*="fa-"] {
+				color: $udevs-sb-ocean;
+			}
+		}
+
+		// List of profiles, shown above the button
+		.udevs-profile-list {
+			display: block;
+			margin: 0 0 0.375rem;
+			padding: 0.375rem;
+			background: #fff;
+			border: 1px solid $udevs-sb-line;
+			border-radius: 0.625rem;
+			box-shadow: 0 10px 30px rgba(27, 42, 90, 0.13);
+
+			li {
+				margin: 0;
+			}
+
+			a {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				padding: 0.5rem 0.75rem;
+				border-radius: 0.5rem;
+				font-size: 0.8125rem;
+				color: $udevs-sb-muted;
+				background: transparent;
+
+				&:hover {
+					background: $udevs-sb-ice;
+					color: $udevs-sb-ocean;
+				}
+
+				&.is-current {
+					color: $udevs-sb-navy;
+					font-weight: 600;
+				}
+
+				i[class*="fa-"] {
+					font-family: "Font Awesome 6 Free";
+					font-weight: 900;
+					font-size: 0.75rem;
+					color: $udevs-sb-ocean;
+					margin: 0;
+				}
+			}
+		}
+	}
+}
+
+// Collapsed (icon-only) sidebar: hide the profile list and the "(Admin)" label
+.menu-toggle .dlabnav .udevs-sidebar {
+	.udevs-profile-list,
+	.udevs-profile-current {
+		display: none;
+	}
+}
+
+// ---------------------------------------------------------------------
+// Menu toggle: plain three-line "bars" icon (replaces the template's dot grid)
+// ---------------------------------------------------------------------
+.nav-header .nav-control .hamburger.udevs-bars {
+	left: 0;
+	width: 22px;
+
+	.line {
+		opacity: 1;
+		width: 22px;
+		height: 2.5px;
+		margin: 4px 0;
+		background-color: $navy;
+		transform: none;
+	}
+
+	&:hover .line {
+		background-color: $ocean;
+	}
+}
