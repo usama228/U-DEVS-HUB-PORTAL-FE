@@ -9,10 +9,10 @@ import udevsLogo from "../../../assets/images/udevs-logo.png";
 import "./Auth.css";
 
 function Login(props) {
-	const [email, setEmail] = useState('');
+	const [email, setEmail] = useState('demo@example.com');
 	let errorsObj = { email: '', password: '' };
 	const [errors, setErrors] = useState(errorsObj);
-	const [password, setPassword] = useState('');
+	const [password, setPassword] = useState('123456');
 	const [role, setRole] = useState('Student');
 
 	const dispatch = useDispatch();
