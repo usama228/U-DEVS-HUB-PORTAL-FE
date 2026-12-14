@@ -5,11 +5,7 @@ const Footer = (props) => {
     <div className={`footer ${props.changeFooter}`}>
       <div className="copyright">
         <p>
-          Copyright © Designed &amp; Developed by{" "}
-          <a href="http://dexignlab.com/" target="_blank" rel="noreferrer">
-            DexignLab
-          </a>{" "}
-          {d.getFullYear()}
+          Copyright © {d.getFullYear()} U DEVS PVT LTD. All rights reserved.
         </p>
       </div>
     </div>
