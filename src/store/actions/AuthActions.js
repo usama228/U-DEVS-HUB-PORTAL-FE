@@ -1,5 +1,6 @@
 import { ROUTES } from '../../jsx/routes/paths';
 import {
+    clearLogoutTimer,
     formatError,
     login,
     runLogoutTimer,
@@ -41,6 +42,7 @@ export function signupAction(user, navigate) {
 }
 
 export function Logout(navigate) {
+    clearLogoutTimer();
 	localStorage.removeItem('userDetails');
     localStorage.removeItem('devRole');
     navigate(ROUTES.LOGIN);	
