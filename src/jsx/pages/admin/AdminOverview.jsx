@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import "./AdminOverview.css";
 
@@ -20,10 +21,34 @@ const activity = [
 ];
 
 const initialStudents = [
-  { id: 1, name: "Ayesha Khan", course: "Full Stack", cls: "FS-01", status: "pending" },
-  { id: 2, name: "Ali Raza", course: "Graphics Designer", cls: "GD-02", status: "pending" },
-  { id: 3, name: "Hira Noor", course: "Ecommerce", cls: "EC-01", status: "approved" },
-  { id: 4, name: "Zain Ahmed", course: "AI Content", cls: "AI-01", status: "approved" },
+  {
+    id: 1,
+    name: "Ayesha Khan",
+    course: "Full Stack",
+    cls: "FS-01",
+    status: "pending",
+  },
+  {
+    id: 2,
+    name: "Ali Raza",
+    course: "Graphics Designer",
+    cls: "GD-02",
+    status: "pending",
+  },
+  {
+    id: 3,
+    name: "Hira Noor",
+    course: "Ecommerce",
+    cls: "EC-01",
+    status: "approved",
+  },
+  {
+    id: 4,
+    name: "Zain Ahmed",
+    course: "AI Content",
+    cls: "AI-01",
+    status: "approved",
+  },
 ];
 
 export default function AdminOverview() {
@@ -31,21 +56,16 @@ export default function AdminOverview() {
 
   const approve = (id) => {
     setStudents((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, status: "approved" } : s))
+      prev.map((s) =>
+        s.id === id ? { ...s, status: "approved" } : s
+      )
     );
   };
 
   return (
     <div className="ud-app">
-      <header className="ud-topbar">
-        <h1>Welcome, Usama</h1>
-        <div className="ud-user">
-          <span className="ud-role">admin</span>
-          <div className="ud-avatar"></div>
-          Usama
-        </div>
-      </header>
 
+      {/* Statistics */}
       <section className="ud-stats">
         {stats.map((s) => (
           <div className="ud-stat" key={s.label}>
@@ -55,25 +75,35 @@ export default function AdminOverview() {
         ))}
       </section>
 
+      {/* Charts and Recent Activity */}
       <section className="ud-row">
+
         <div className="ud-card">
           <h2>Enrollments per month</h2>
+
           <div className="ud-bars">
             {bars.map((h, i) => (
-              <div key={i} style={{ height: `${h}%` }}></div>
+              <div
+                key={i}
+                style={{ height: `${h}%` }}
+              ></div>
             ))}
           </div>
         </div>
+
         <div className="ud-card ud-activity">
           <h2>Recent activity</h2>
+
           <ul>
             {activity.map((a) => (
               <li key={a}>{a}</li>
             ))}
           </ul>
         </div>
+
       </section>
 
+      {/* Students Table */}
       <section className="ud-table-wrap">
         <table>
           <thead>
@@ -85,18 +115,26 @@ export default function AdminOverview() {
               <th></th>
             </tr>
           </thead>
+
           <tbody>
             {students.map((s) => (
               <tr key={s.id}>
                 <td>{s.name}</td>
                 <td>{s.course}</td>
                 <td>{s.cls}</td>
+
                 <td>
-                  <span className={`ud-badge ${s.status}`}>{s.status}</span>
+                  <span className={`ud-badge ${s.status}`}>
+                    {s.status}
+                  </span>
                 </td>
+
                 <td>
                   {s.status === "pending" && (
-                    <button className="ud-btn" onClick={() => approve(s.id)}>
+                    <button
+                      className="ud-btn"
+                      onClick={() => approve(s.id)}
+                    >
                       Approve
                     </button>
                   )}
@@ -106,6 +144,7 @@ export default function AdminOverview() {
           </tbody>
         </table>
       </section>
+
     </div>
   );
 }
