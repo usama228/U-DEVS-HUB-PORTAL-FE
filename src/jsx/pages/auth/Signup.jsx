@@ -16,7 +16,13 @@ function Register(props) {
   const [phone, setPhone] = useState('');
   const [businessName, setBusinessName] = useState('');
   const [preference, setPreference] = useState('Both');
-  let errorsObj = { email: '', password: '', confirmPassword: '' };
+  const errorsObj = {
+    fullName: '',
+    email: '',
+    phone: '',
+    password: '',
+    confirmPassword: '',
+  };
   const [errors, setErrors] = useState(errorsObj);
 
   const dispatch = useDispatch();
@@ -25,12 +31,23 @@ function Register(props) {
     e.preventDefault();
     let error = false;
     const errorObj = { ...errorsObj };
-    if (email === '') {
-      errorObj.email = 'Email is Required';
+    if (!fullName.trim()) {
+      errorObj.fullName = 'Full name is required';
       error = true;
     }
-    if (password === '') {
-      errorObj.password = 'Password is Required';
+    if (!email.trim()) {
+      errorObj.email = 'Email is required';
+      error = true;
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      errorObj.email = 'Enter a valid email address';
+      error = true;
+    }
+    if (!phone.trim()) {
+      errorObj.phone = 'Phone number is required';
+      error = true;
+    }
+    if (password.length < 6) {
+      errorObj.password = 'Password must be at least 6 characters';
       error = true;
     }
     if (confirmPassword === '' || confirmPassword !== password) {
@@ -40,7 +57,14 @@ function Register(props) {
     setErrors(errorObj);
     if (error) return;
     dispatch(loadingToggleAction(true));
-    dispatch(signupAction(email, password, navigate));
+    dispatch(signupAction({
+      name: fullName.trim(),
+      email: email.trim(),
+      phone: phone.trim(),
+      businessName: businessName.trim(),
+      preference,
+      password,
+    }, navigate));
   }
   return (
     <main className="auth-page signup-page">
@@ -65,33 +89,47 @@ function Register(props) {
         {props.successMessage && <div className="auth-message">{props.successMessage}</div>}
         <form onSubmit={onSignUp} noValidate>
           <div className="signup-grid">
-            <label className="auth-field">
-              <span className="auth-field-label">Full name</span>
-              <input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Ayesha Khan" />
-            </label>
-            <label className="auth-field">
-              <span className="auth-field-label">Email</span>
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ayesha@gmail.com" />
-            </label>
-            {errors.email && <span className="auth-error">{errors.email}</span>}
-            <label className="auth-field">
-              <span className="auth-field-label">Phone number</span>
-              <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0324 9351851" />
-            </label>
-            <label className="auth-field">
-              <span className="auth-field-label">Business name (optional)</span>
-              <input type="text" value={businessName} onChange={(e) => setBusinessName(e.target.value)} placeholder="Ayesha Store" />
-            </label>
-            <label className="auth-field">
-              <span className="auth-field-label">Password</span>
-              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
-            </label>
-            {errors.password && <span className="auth-error">{errors.password}</span>}
-            <label className="auth-field">
-              <span className="auth-field-label">Confirm password</span>
-              <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="••••••••" />
-            </label>
-            {errors.confirmPassword && <span className="auth-error">{errors.confirmPassword}</span>}
+            <div className="signup-field-group">
+              <label className="auth-field">
+                <span className="auth-field-label">Full name</span>
+                <input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Ayesha Khan" />
+              </label>
+              {errors.fullName && <span className="auth-error">{errors.fullName}</span>}
+            </div>
+            <div className="signup-field-group">
+              <label className="auth-field">
+                <span className="auth-field-label">Email</span>
+                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ayesha@gmail.com" />
+              </label>
+              {errors.email && <span className="auth-error">{errors.email}</span>}
+            </div>
+            <div className="signup-field-group">
+              <label className="auth-field">
+                <span className="auth-field-label">Phone number</span>
+                <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0324 9351851" />
+              </label>
+              {errors.phone && <span className="auth-error">{errors.phone}</span>}
+            </div>
+            <div className="signup-field-group">
+              <label className="auth-field">
+                <span className="auth-field-label">Business name (optional)</span>
+                <input type="text" value={businessName} onChange={(e) => setBusinessName(e.target.value)} placeholder="Ayesha Store" />
+              </label>
+            </div>
+            <div className="signup-field-group">
+              <label className="auth-field">
+                <span className="auth-field-label">Password</span>
+                <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
+              </label>
+              {errors.password && <span className="auth-error">{errors.password}</span>}
+            </div>
+            <div className="signup-field-group">
+              <label className="auth-field">
+                <span className="auth-field-label">Confirm password</span>
+                <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="••••••••" />
+              </label>
+              {errors.confirmPassword && <span className="auth-error">{errors.confirmPassword}</span>}
+            </div>
           </div>
           <div className="signup-info">
             Looking for a student, instructor or HR account? These are created by the UDevs admin. Contact us on WhatsApp 03249351851.

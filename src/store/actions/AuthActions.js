@@ -17,22 +17,24 @@ export const LOGOUT_ACTION = '[Logout action] logout action';
 export const NAVTOGGLE = 'NAVTOGGLE';
 
 
-export function signupAction(email, password, navigate) {
+export function signupAction(user, navigate) {
 	
     return (dispatch) => {
-        signUp(email, password)
+        signUp(user)
         .then((response) => {
             saveTokenInLocalStorage(response.data);
             runLogoutTimer(
                 dispatch,
-                response.data.expiresIn * 1000,                
+                response.data.expiresIn * 1000,
+                navigate,
             );
             dispatch(confirmedSignupAction(response.data));
             navigate(ROUTES.DASHBOARD);
 			
         })
         .catch((error) => {
-            const errorMessage = formatError(error.response.data);
+            dispatch(loadingToggleAction(false));
+            const errorMessage = formatError(error.response && error.response.data);
             dispatch(signupFailedAction(errorMessage));
         });
     };
@@ -40,6 +42,7 @@ export function signupAction(email, password, navigate) {
 
 export function Logout(navigate) {
 	localStorage.removeItem('userDetails');
+    localStorage.removeItem('devRole');
     navigate(ROUTES.LOGIN);	
     
 	return {
@@ -47,9 +50,9 @@ export function Logout(navigate) {
     };
 }
 
-export function loginAction(email, password, navigate) {
+export function loginAction(email, password, role, navigate) {
     return (dispatch) => {
-         login(email, password)
+         login(email, password, role)
             .then((response) => { 
                 saveTokenInLocalStorage(response.data);
                 runLogoutTimer(
@@ -61,7 +64,8 @@ export function loginAction(email, password, navigate) {
 				navigate(ROUTES.DASHBOARD);                
             })
             .catch((error) => {				
-                const errorMessage = formatError(error.response.data);
+                dispatch(loadingToggleAction(false));
+                const errorMessage = formatError(error.response && error.response.data);
                 dispatch(loginFailedAction(errorMessage));
             });
     };
