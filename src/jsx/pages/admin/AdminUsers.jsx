@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -18,6 +17,14 @@ const ROLE_TABS = [
     { value: 'student', label: 'Students' },
     { value: 'hr', label: 'HR' },
 ];
+
+// Role pill colors (inline styles, so they don't depend on Bootstrap version)
+const ROLE_COLORS = {
+    admin: { bg: '#e8eaf6', fg: '#283593' },
+    instructor: { bg: '#e0f2f1', fg: '#00695c' },
+    student: { bg: '#e6f3f8', fg: '#1a6a8a' },
+    hr: { bg: '#fff3e0', fg: '#e65100' },
+};
 
 const roleLabel = (role) => (role || '').toLowerCase();
 
@@ -51,6 +58,30 @@ const Avatar = ({ name, size = 40 }) => (
         {initialOf(name)}
     </span>
 );
+
+const RolePill = ({ role }) => {
+    const label = roleLabel(role);
+    const c = ROLE_COLORS[label] || ROLE_COLORS.student;
+
+    if (!label) return '—';
+
+    return (
+        <span
+            style={{
+                display: 'inline-block',
+                padding: '4px 14px',
+                borderRadius: '999px',
+                backgroundColor: c.bg,
+                color: c.fg,
+                fontSize: '12px',
+                fontWeight: 600,
+                lineHeight: 1.5,
+            }}
+        >
+            {label}
+        </span>
+    );
+};
 
 const AdminUsers = () => {
     const navigate = useNavigate();
@@ -163,11 +194,7 @@ const AdminUsers = () => {
         {
             key: 'role',
             title: 'Role',
-            render: (u) => (
-                <span className="badge rounded-pill bg-info-subtle text-info-emphasis px-3 py-2">
-                    {roleLabel(u.role)}
-                </span>
-            ),
+            render: (u) => <RolePill role={u.role} />,
         },
         {
             key: 'email',
@@ -299,7 +326,7 @@ const AdminUsers = () => {
                                 display: 'inline-block',
                             }}
                         >
-                            3 admins - full access
+                            {admins.length} admins - full access
                         </span>
 
                     </div>
