@@ -163,13 +163,20 @@ $udevs-sb-gradient: linear-gradient(135deg, #272966 0%, #27658C 55%, #21A9BF 100
 // ---------------------------------------------------------------------
 .nav-header .nav-control .hamburger.udevs-bars {
 	left: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	align-items: stretch;
 	width: 22px;
+	height: 18px;
 
 	.line {
+		display: block;
 		opacity: 1;
-		width: 22px;
-		height: 2.5px;
-		margin: 4px 0;
+		flex: 0 0 2px;
+		width: 100%;
+		height: 2px;
+		margin: 0;
 		background-color: $navy;
 		transform: none;
 	}

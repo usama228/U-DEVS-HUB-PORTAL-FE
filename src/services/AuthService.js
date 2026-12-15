@@ -1,14 +1,17 @@
-import axios from 'axios';
 import {
     loginConfirmedAction,
     Logout,
 } from '../store/actions/AuthActions';
 
-const USE_MOCK = true;
+export const USE_MOCK =
+    import.meta.env.DEV && import.meta.env.VITE_USE_MOCK_AUTH !== 'false';
 const MOCK_USERS_KEY = 'mockUsers';
 const delay = (ms = 500) => new Promise((resolve) => setTimeout(resolve, ms));
+let logoutTimer;
 
-export const DEMO_LOGIN = { email: 'demo@example.com', password: '123456' };
+export const DEMO_LOGIN = USE_MOCK
+    ? { email: 'demo@example.com', password: '123456' }
+    : { email: '', password: '' };
 
 function createAuthError(message) {
     return { response: { data: { error: { message } } } };
@@ -39,11 +42,7 @@ function createAuthResponse(email, name, role) {
 
 export async function signUp({ name, email, phone, businessName, preference, password }) {
     if (!USE_MOCK) {
-        // TODO: backend
-        return axios.post(
-            `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=AIzaSyD3RPAp3nuETDn9OQimqn_YF6zdzqWITII`,
-            { email, password, returnSecureToken: true },
-        );
+        throw createAuthError('AUTH_NOT_CONFIGURED');
     }
 
     await delay();
@@ -71,11 +70,7 @@ export async function signUp({ name, email, phone, businessName, preference, pas
 
 export async function login(email, password, role) {
     if (!USE_MOCK) {
-        // TODO: backend
-        return axios.post(
-            `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=AIzaSyD3RPAp3nuETDn9OQimqn_YF6zdzqWITII`,
-            { email, password, returnSecureToken: true },
-        );
+        throw createAuthError('AUTH_NOT_CONFIGURED');
     }
 
     await delay();
@@ -115,6 +110,8 @@ export function formatError(errorResponse) {
             return 'Wrong email or password';
         case 'USER_DISABLED':
             return 'User Disabled';
+        case 'AUTH_NOT_CONFIGURED':
+            return 'Authentication service is not configured.';
         default:
             return errorCode || 'Something went wrong. Please try again.';
     }
@@ -127,8 +124,17 @@ export function saveTokenInLocalStorage(tokenDetails) {
     localStorage.setItem('userDetails', JSON.stringify(tokenDetails));
 }
 
+export function clearLogoutTimer() {
+    if (logoutTimer !== undefined) {
+        clearTimeout(logoutTimer);
+        logoutTimer = undefined;
+    }
+}
+
 export function runLogoutTimer(dispatch, timer, navigate) {
-    setTimeout(() => {
+    clearLogoutTimer();
+    logoutTimer = setTimeout(() => {
+        logoutTimer = undefined;
         dispatch(Logout(navigate));
     }, timer);
 }
