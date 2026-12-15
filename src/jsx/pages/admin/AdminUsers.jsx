@@ -1,13 +1,220 @@
-import ComingSoon from '../../components/common/ComingSoon';
 
-/**
- * Admin → Users  (/admin/users)
- * Owner: Sana
- *
- * PLACEHOLDER: replace everything in this file with the real page from the design pack
- * (udevs-hub-design.html). Keep the file name and the default export.
- * Do not edit src/jsx/index.jsx or roleMenus.js: this page is already connected.
- */
-const AdminUsers = () => <ComingSoon title="Users" />;
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+
+import { getUsers } from '../../../services/UserService';
+import { DataTable, FilterTabs } from '../../components/common';
+import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
+
+// TODO: replace these with the constants from paths.js (open it and copy the
+// names, do not edit that file). These strings are only here so the page works today.
+const ADD_USER_PATH = '/admin/users/add';
+const EDIT_USER_PATH = (id) => `/admin/users/${id}/edit`;
+const USER_DOCUMENTS_PATH = (id) => `/admin/users/${id}/documents`;
+
+const ROLE_TABS = [
+    { value: 'all', label: 'All' },
+    { value: 'admin', label: 'Admins' },
+    { value: 'instructor', label: 'Instructors' },
+    { value: 'student', label: 'Students' },
+    { value: 'hr', label: 'HR' },
+];
+
+// Lowercase role pill text, same as the design ("student", "instructor")
+const roleLabel = (role) => (role || '').toLowerCase();
+
+// "2025-10-20" -> "Joined 20 Oct"
+const joinedText = (date) => {
+    if (!date) return '';
+    const d = new Date(date);
+    if (Number.isNaN(d.getTime())) return '';
+    return `Joined ${d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}`;
+};
+
+const initialOf = (name) => (name || '?').trim().charAt(0).toUpperCase();
+
+const Avatar = ({ name, size = 40 }) => (
+    <span
+        className="d-inline-flex align-items-center justify-content-center text-white fw-bold flex-shrink-0 rounded-circle"
+        style={{ width: size, height: size, background: 'linear-gradient(135deg,#1b2f6b,#1fa3b8)' }}
+    >
+        {initialOf(name)}
+    </span>
+);
+
+const AdminUsers = () => {
+    const navigate = useNavigate();
+
+    // ---------- State ----------
+    const [users, setUsers] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(false);
+    const [search, setSearch] = useState('');
+    const [roleTab, setRoleTab] = useState('all');
+
+    // ---------- Header (title + Add user button) ----------
+    usePageHeader({
+        title: 'Users',
+        subtitle: 'All accounts with contact details and documents. Only admins add students, instructors and HR.',
+        actions: (
+            <button type="button" className="btn btn-gradient btn-sm" onClick={() => navigate(ADD_USER_PATH)}>
+                <i className="fa-solid fa-plus me-1" /> Add user
+            </button>
+        ),
+    });
+
+    // ---------- Load data ----------
+    const loadUsers = useCallback(() => {
+        setLoading(true);
+        setError(false);
+        getUsers()
+            .then(setUsers)
+            .catch(() => {
+                setError(true);
+                toast.error('Could not load users');
+            })
+            .finally(() => setLoading(false));
+    }, []);
+
+    useEffect(() => {
+        loadUsers();
+    }, [loadUsers]);
+
+    // ---------- Derived data ----------
+    const admins = useMemo(() => users.filter((u) => u.role === 'admin'), [users]);
+
+    const filteredUsers = useMemo(() => {
+        const q = search.trim().toLowerCase();
+        return users
+            .filter((u) => roleTab === 'all' || u.role === roleTab)
+            .filter((u) => !q || `${u.name} ${u.email} ${u.role}`.toLowerCase().includes(q));
+    }, [users, search, roleTab]);
+
+    const roleTabs = useMemo(
+        () =>
+            ROLE_TABS.map((tab) => ({
+                ...tab,
+                count: tab.value === 'all' ? users.length : users.filter((u) => u.role === tab.value).length,
+            })),
+        [users]
+    );
+
+    // ---------- Table columns ----------
+    const columns = [
+        {
+            key: 'name',
+            title: 'Name',
+            render: (u) => (
+                <div className="d-flex align-items-center gap-2">
+                    <Avatar name={u.name} />
+                    <div>
+                        <strong className="d-block">{u.name}</strong>
+                        <small className="text-caption">{joinedText(u.createdAt || u.joinedAt)}</small>
+                    </div>
+                </div>
+            ),
+        },
+        {
+            key: 'role',
+            title: 'Role',
+            render: (u) => <span className="badge rounded-pill bg-info-subtle text-info-emphasis px-3 py-2">{roleLabel(u.role)}</span>,
+        },
+        { key: 'email', title: 'Email' },
+        { key: 'phone', title: 'Phone' },
+        { key: 'guardian', title: 'Guardian', render: (u) => u.guardian || '—' },
+        { key: 'cnic', title: 'CNIC', render: (u) => u.cnic || '—' },
+        {
+            key: 'linkedin',
+            title: 'LinkedIn',
+            render: (u) =>
+                u.linkedin ? (
+                    <a href={u.linkedin} target="_blank" rel="noreferrer">
+                        Open
+                    </a>
+                ) : (
+                    '—'
+                ),
+        },
+        {
+            key: 'documents',
+            title: 'Documents',
+            render: (u) => (
+                <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => navigate(USER_DOCUMENTS_PATH(u.id))}>
+                    View
+                </button>
+            ),
+        },
+        {
+            key: 'actions',
+            title: '',
+            className: 'text-end',
+            render: (u) => (
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate(EDIT_USER_PATH(u.id))}>
+                    Edit
+                </button>
+            ),
+        },
+    ];
+
+    return (
+        <div className="row">
+            {/* ---------- Admin cards ---------- */}
+            {admins.slice(0, 3).map((a) => (
+                <div className="col-12 col-md-6 col-xl-3 mb-3" key={a.id}>
+                    <div className="card h-100" style={{ borderTop: '4px solid #245a85' }}>
+                        <div className="card-body d-flex align-items-center gap-3">
+                            <Avatar name={a.name} size={52} />
+                            <div className="min-w-0">
+                                <strong className="d-block fs-5">{a.name}</strong>
+                                <small className="text-caption text-break">{a.email}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            ))}
+            {admins.length > 0 && (
+                <div className="col-12 col-md-6 col-xl-3 mb-3">
+                    <div className="card h-100">
+                        <div className="card-body d-flex align-items-center justify-content-center">
+                            <span className="badge rounded-pill bg-success-subtle text-success-emphasis px-3 py-2">
+                                {admins.length} {admins.length === 1 ? 'admin' : 'admins'} · full access
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* ---------- Users table ---------- */}
+            <div className="col-12">
+                <div className="card">
+                    <div className="card-header border-0 d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                        <FilterTabs tabs={roleTabs} value={roleTab} onChange={setRoleTab} />
+                        <input
+                            type="search"
+                            className="form-control"
+                            placeholder="Search name, email or role"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            style={{ maxWidth: 260 }}
+                        />
+                    </div>
+                    <div className="card-body pt-0">
+                        {error ? (
+                            <div className="text-center py-4">
+                                <p className="mb-3">Users could not be loaded. Check your connection and try again.</p>
+                                <button type="button" className="btn btn-primary btn-sm" onClick={loadUsers}>
+                                    Try again
+                                </button>
+                            </div>
+                        ) : (
+                            <DataTable columns={columns} rows={filteredUsers} loading={loading} pageSize={10} />
+                        )}
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
 
 export default AdminUsers;

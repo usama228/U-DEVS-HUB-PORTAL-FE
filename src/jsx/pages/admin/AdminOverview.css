@@ -1,0 +1,68 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
+
+.ud-app {
+  --blue: #2a5f8f;
+  --teal: #23a2b9;
+  --ink: #14214f;
+  --muted: #6b7280;
+  --line: #e3edf5;
+  --soft: #eaf4fa;
+  --pending-bg: #fdf0d5;
+  --pending-tx: #b7791f;
+  --ok-bg: #dff5ea;
+  --ok-tx: #1f7a4d;
+  --grad: linear-gradient(135deg, #1e2a6b 0%, #2a6a9a 60%, #23a2b9 100%);
+
+  font-family: "Poppins", system-ui, sans-serif;
+  color: var(--ink);
+  padding: 14px 30px 30px;
+  min-width: 0;
+}
+.ud-app * { box-sizing: border-box; }
+
+.ud-topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+.ud-topbar h1 { font-size: 28px; font-weight: 700; margin: 0; }
+.ud-user { display: flex; align-items: center; gap: 15px; font-size: 15px; color: var(--blue); }
+.ud-role { background: var(--soft); font-weight: 500; padding: 8px 16px; border-radius: 999px; }
+.ud-avatar { width: 46px; height: 46px; border-radius: 50%; background: var(--grad); }
+
+.ud-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 30px; margin-bottom: 22px; }
+.ud-stat { border: 1px solid var(--line); border-radius: 22px; padding: 22px 18px 24px; }
+.ud-stat b { display: block; font-size: 36px; line-height: 1.1; color: var(--blue); font-weight: 700; }
+.ud-stat span { display: block; margin-top: 22px; font-size: 16px; color: var(--muted); }
+
+.ud-row { display: grid; grid-template-columns: minmax(0, 1fr) 480px; gap: 30px; margin-bottom: 22px; }
+.ud-card { border: 1px solid var(--line); border-radius: 26px; padding: 24px; }
+.ud-card h2 { font-size: 24px; font-weight: 600; margin: 0; }
+
+.ud-bars { display: flex; align-items: flex-end; gap: 14px; height: 200px; margin-top: 20px; }
+.ud-bars div { flex: 1; border-radius: 12px 12px 0 0; background: var(--grad); }
+
+.ud-activity ul { list-style: none; margin: 14px 0 0; padding: 0; }
+.ud-activity li { font-size: 19px; color: var(--muted); line-height: 30px; }
+
+.ud-table-wrap { border: 1px solid var(--line); border-radius: 26px; padding: 10px; overflow-x: auto; }
+.ud-table-wrap table { width: 100%; border-collapse: collapse; min-width: 640px; }
+.ud-table-wrap th { background: var(--soft); text-align: left; font-weight: 600; font-size: 17px; padding: 14px 12px; }
+.ud-table-wrap td { padding: 16px 12px; font-size: 17px; border-bottom: 1px solid var(--line); }
+.ud-table-wrap tr:last-child td { border-bottom: 0; }
+
+.ud-badge { display: inline-block; padding: 6px 15px; border-radius: 999px; font-weight: 600; font-size: 16px; }
+.ud-badge.pending { background: var(--pending-bg); color: var(--pending-tx); }
+.ud-badge.approved { background: var(--ok-bg); color: var(--ok-tx); }
+
+.ud-btn {
+  background: #2a6190; color: #fff; border: 0; cursor: pointer;
+  font: 600 16px "Poppins", sans-serif; padding: 10px 18px; border-radius: 12px;
+}
+.ud-btn:hover { background: #224f75; }
+.ud-btn:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+@media (max-width: 1100px) {
+  .ud-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .ud-row { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .ud-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ud-app { padding: 14px 16px 24px; }
+}
