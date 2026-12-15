@@ -158,7 +158,8 @@ function MainLayout() {
   return (
     <div id="main-wrapper" className={`show ${sidebariconHover ? "iconhover-toggle" : ""} ${sideMenu ? "menu-toggle" : ""}`}>
       <Nav />
-      <div className="content-body" style={{ minHeight: window.screen.height + 20 }}>
+      {/* Fill the visible window; 4.25rem leaves room for the footer so it shows without scrolling */}
+      <div className="content-body" style={{ minHeight: 'calc(100vh - 4.25rem)' }}>
         <div className="container-fluid">
           <Outlet />
         </div>

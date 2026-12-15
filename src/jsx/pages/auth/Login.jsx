@@ -5,15 +5,16 @@ import { Link, useNavigate } from 'react-router-dom'
 import {
 	loadingToggleAction, loginAction,
 } from '../../../store/actions/AuthActions';
+import { DEMO_LOGIN } from '../../../services/AuthService';
 import udevsLogo from "../../../assets/images/udevs-logo.png";
 import "./Auth.css";
 
 function Login(props) {
-	const [email, setEmail] = useState('');
+	const [email, setEmail] = useState(DEMO_LOGIN.email);
 	let errorsObj = { email: '', password: '' };
 	const [errors, setErrors] = useState(errorsObj);
-	const [password, setPassword] = useState('');
-	const [role, setRole] = useState('Student');
+	const [password, setPassword] = useState(DEMO_LOGIN.password);
+	const [role, setRole] = useState('Admin');
 
 	const dispatch = useDispatch();
 	const navigate = useNavigate()
@@ -34,7 +35,7 @@ function Login(props) {
 			return;
 		}
 		dispatch(loadingToggleAction(true));
-		dispatch(loginAction(email, password, navigate));
+		dispatch(loginAction(email, password, role.toLowerCase(), navigate));
 	}
 
 	return (
@@ -59,6 +60,7 @@ function Login(props) {
 							</button>
 						))}
 					</div>
+					<p className="auth-subtitle">Demo login for testing. Pick a role to open its dashboard.</p>
 					{props.errorMessage && <div className="auth-message">{props.errorMessage}</div>}
 					{props.successMessage && <div className="auth-message">{props.successMessage}</div>}
 					<form onSubmit={onLogin} noValidate>
@@ -82,7 +84,9 @@ function Login(props) {
 							/>
 						</label>
 						{errors.password && <span className="auth-error">{errors.password}</span>}
-						<button type="submit" className="auth-submit">Log in</button>
+						<button type="submit" className="auth-submit" disabled={props.showLoading}>
+							{props.showLoading ? 'Logging in…' : 'Log in'}
+						</button>
 					</form>
 					<p className="auth-bottom-link">
 						New here? <Link to={ROUTES.SIGNUP}>Create an account</Link> to order services or courses
