@@ -7,7 +7,6 @@ import {
 } from '../../../store/actions/AuthActions';
 import { DEMO_LOGIN, USE_MOCK } from '../../../services/AuthService';
 import udevsLogo from "../../../assets/images/udevs-logo.png";
-import './Login.css';
 
 const ROLES = ['Student', 'Instructor', 'HR', 'Admin', 'Customer'];
 
