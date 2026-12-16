@@ -3,12 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
 import { getUsers } from '../../../services/UserService';
-import { DataTable, FilterTabs } from '../../components/common';
+import { Avatar, DataTable, FilterTabs, ProfileCard } from '../../components/common';
 import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
-
-const ADD_USER_PATH = '/admin/users/add';
-const EDIT_USER_PATH = (id) => `/admin/users/${id}/edit`;
-const USER_DOCUMENTS_PATH = (id) => `/admin/users/${id}/documents`;
+import { ROUTES } from '../../routes/paths';
 
 const ROLE_TABS = [
     { value: 'all', label: 'All' },
@@ -18,12 +15,12 @@ const ROLE_TABS = [
     { value: 'hr', label: 'HR' },
 ];
 
-// Role pill colors (inline styles, so they don't depend on Bootstrap version)
-const ROLE_COLORS = {
-    admin: { bg: '#e8eaf6', fg: '#283593' },
-    instructor: { bg: '#e0f2f1', fg: '#00695c' },
-    student: { bg: '#e6f3f8', fg: '#1a6a8a' },
-    hr: { bg: '#fff3e0', fg: '#e65100' },
+// Role label colours come from the UI kit chip classes (no hard-coded colours)
+const ROLE_CHIP = {
+    admin: 'chip chip-info',
+    instructor: 'chip chip-success',
+    hr: 'chip chip-warning',
+    student: 'tag-pill',
 };
 
 const roleLabel = (role) => (role || '').toLowerCase();
@@ -35,72 +32,32 @@ const joinedText = (date) => {
 
     if (Number.isNaN(d.getTime())) return '';
 
-    const formattedDate = d.toLocaleDateString('en-GB', {
-        day: '2-digit',
-        month: 'short',
-    });
-
-    return 'Joined ' + formattedDate;
+    return `Joined ${d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}`;
 };
 
-const initialOf = (name) =>
-    (name || '?').trim().charAt(0).toUpperCase();
-
-const Avatar = ({ name, size = 40 }) => (
-    <span
-        className="d-inline-flex align-items-center justify-content-center text-white fw-bold flex-shrink-0 rounded-circle"
-        style={{
-            width: size,
-            height: size,
-            background: 'linear-gradient(135deg,#1b2f6b,#1fa3b8)',
-        }}
-    >
-        {initialOf(name)}
-    </span>
-);
-
-const RolePill = ({ role }) => {
+const RoleChip = ({ role }) => {
     const label = roleLabel(role);
-    const c = ROLE_COLORS[label] || ROLE_COLORS.student;
 
     if (!label) return '—';
 
-    return (
-        <span
-            style={{
-                display: 'inline-block',
-                padding: '4px 14px',
-                borderRadius: '999px',
-                backgroundColor: c.bg,
-                color: c.fg,
-                fontSize: '12px',
-                fontWeight: 600,
-                lineHeight: 1.5,
-            }}
-        >
-            {label}
-        </span>
-    );
+    return <span className={ROLE_CHIP[label] || ROLE_CHIP.student}>{label}</span>;
 };
 
 const AdminUsers = () => {
     const navigate = useNavigate();
 
-    // State
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
-    const [search, setSearch] = useState('');
     const [roleTab, setRoleTab] = useState('all');
 
-    // Page Header
     usePageHeader({
         title: 'Users',
         actions: (
             <button
                 type="button"
                 className="btn btn-gradient btn-sm"
-                onClick={() => navigate(ADD_USER_PATH)}
+                onClick={() => navigate(ROUTES.ADMIN_USERS_ADD)}
             >
                 <i className="fa-solid fa-plus me-1" />
                 Add user
@@ -108,52 +65,30 @@ const AdminUsers = () => {
         ),
     });
 
-    // Load Users
     const loadUsers = useCallback(() => {
         setLoading(true);
         setError(false);
 
         getUsers()
-            .then((data) => {
-                setUsers(data);
-            })
+            .then(setUsers)
             .catch(() => {
                 setError(true);
                 toast.error('Could not load users');
             })
-            .finally(() => {
-                setLoading(false);
-            });
+            .finally(() => setLoading(false));
     }, []);
 
     useEffect(() => {
         loadUsers();
     }, [loadUsers]);
 
-    // Admins
-    const admins = useMemo(
-        () => users.filter((u) => u.role === 'admin'),
-        [users]
+    const admins = useMemo(() => users.filter((u) => u.role === 'admin'), [users]);
+
+    const filteredUsers = useMemo(
+        () => users.filter((u) => roleTab === 'all' || u.role === roleTab),
+        [users, roleTab]
     );
 
-    // Search and Filter
-    const filteredUsers = useMemo(() => {
-        const q = search.trim().toLowerCase();
-
-        return users
-            .filter(
-                (u) => roleTab === 'all' || u.role === roleTab
-            )
-            .filter(
-                (u) =>
-                    !q ||
-                    `${u.name} ${u.email} ${u.role}`
-                        .toLowerCase()
-                        .includes(q)
-            );
-    }, [users, search, roleTab]);
-
-    // Filter Counts
     const roleTabs = useMemo(
         () =>
             ROLE_TABS.map((tab) => ({
@@ -161,69 +96,36 @@ const AdminUsers = () => {
                 count:
                     tab.value === 'all'
                         ? users.length
-                        : users.filter(
-                              (u) => u.role === tab.value
-                          ).length,
+                        : users.filter((u) => u.role === tab.value).length,
             })),
         [users]
     );
 
-    // Table Columns
     const columns = [
         {
             key: 'name',
             title: 'Name',
             render: (u) => (
                 <div className="d-flex align-items-center gap-2">
-                    <Avatar name={u.name} />
-
+                    <Avatar name={u.name} size="sm" />
                     <div>
-                        <strong className="d-block">
-                            {u.name}
-                        </strong>
-
-                        <small className="text-caption">
-                            {joinedText(
-                                u.createdAt || u.joinedAt
-                            )}
-                        </small>
+                        <strong className="d-block">{u.name}</strong>
+                        <small className="text-caption">{joinedText(u.createdAt || u.joinedAt)}</small>
                     </div>
                 </div>
             ),
         },
-        {
-            key: 'role',
-            title: 'Role',
-            render: (u) => <RolePill role={u.role} />,
-        },
-        {
-            key: 'email',
-            title: 'Email',
-        },
-        {
-            key: 'phone',
-            title: 'Phone',
-        },
-        {
-            key: 'guardian',
-            title: 'Guardian',
-            render: (u) => u.guardian || '—',
-        },
-        {
-            key: 'cnic',
-            title: 'CNIC',
-            render: (u) => u.cnic || '—',
-        },
+        { key: 'role', title: 'Role', render: (u) => <RoleChip role={u.role} /> },
+        { key: 'email', title: 'Email' },
+        { key: 'phone', title: 'Phone' },
+        { key: 'guardian', title: 'Guardian', render: (u) => u.guardian || '—' },
+        { key: 'cnic', title: 'CNIC', render: (u) => u.cnic || '—' },
         {
             key: 'linkedin',
             title: 'LinkedIn',
             render: (u) =>
                 u.linkedin ? (
-                    <a
-                        href={u.linkedin}
-                        target="_blank"
-                        rel="noreferrer"
-                    >
+                    <a href={u.linkedin} target="_blank" rel="noreferrer">
                         Open
                     </a>
                 ) : (
@@ -237,9 +139,7 @@ const AdminUsers = () => {
                 <button
                     type="button"
                     className="btn btn-outline-primary btn-sm"
-                    onClick={() =>
-                        navigate(USER_DOCUMENTS_PATH(u.id))
-                    }
+                    onClick={() => navigate(`${ROUTES.ADMIN_USERS}/${u.id}/documents`)}
                 >
                     View
                 </button>
@@ -253,9 +153,7 @@ const AdminUsers = () => {
                 <button
                     type="button"
                     className="btn btn-primary btn-sm"
-                    onClick={() =>
-                        navigate(EDIT_USER_PATH(u.id))
-                    }
+                    onClick={() => navigate(`${ROUTES.ADMIN_USERS}/${u.id}/edit`)}
                 >
                     Edit
                 </button>
@@ -265,119 +163,44 @@ const AdminUsers = () => {
 
     return (
         <div className="row">
-
-            {/* First Three Admin Cards */}
+            {/* First three admins */}
             {admins.slice(0, 3).map((a) => (
-                <div
-                    className="col-12 col-md-6 col-xl-3 mb-3"
-                    key={a.id}
-                >
-                    <div
-                        className="card h-100"
-                        style={{
-                            borderTop: '4px solid #36778a',
-                            borderRadius: '14px',
-                        }}
-                    >
-                        <div className="card-body d-flex align-items-center gap-3">
-
-                            <Avatar
-                                name={a.name}
-                                size={52}
-                            />
-
-                            <div className="min-w-0">
-                                <strong className="d-block fs-5">
-                                    {a.name}
-                                </strong>
-
-                                <small className="text-caption text-break">
-                                    {a.email}
-                                </small>
-                            </div>
-
-                        </div>
-                    </div>
+                <div className="col-12 col-md-6 col-xl-3 mb-0" key={a.id}>
+                    <ProfileCard name={a.name} email={a.email} />
                 </div>
             ))}
 
-            {/* Fourth Box - Admin Full Access */}
-            <div className="col-12 col-md-6 col-xl-3 mb-3">
-                <div
-                    className="card h-100"
-                    style={{
-                        minHeight: '108px',
-                        borderRadius: '14px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                    }}
-                >
-                    <div className="card-body d-flex align-items-center justify-content-center">
-
-                        <span
-                            style={{
-                                backgroundColor: '#e5f5ed',
-                                color: '#26845b',
-                                padding: '7px 14px',
-                                borderRadius: '30px',
-                                fontSize: '12px',
-                                fontWeight: '600',
-                                display: 'inline-block',
-                            }}
-                        >
-                            {admins.length} admins - full access
+            {/* Admin count: centered chip, same card height as the admin cards */}
+            <div className="col-12 col-md-6 col-xl-3 mb-0">
+                <div className="card">
+                    <div className="card-body position-relative d-flex align-items-center">
+                        {/* Invisible avatar keeps the height identical to the ProfileCards */}
+                        <span className="invisible">
+                            <Avatar name="Admins" />
                         </span>
-
+                        <span className="chip chip-success position-absolute top-50 start-50 translate-middle text-nowrap">
+                            {admins.length} admins · full access
+                        </span>
                     </div>
                 </div>
             </div>
 
-            {/* Users Table */}
+            {/* Users table */}
             <div className="col-12">
                 <div className="card">
-
-                    {/* Filters and Search */}
-                    <div className="card-header border-0 d-flex flex-wrap gap-2 justify-content-between align-items-center">
-
-                        <FilterTabs
-                            tabs={roleTabs}
-                            value={roleTab}
-                            onChange={setRoleTab}
-                        />
-
-                        <input
-                            type="search"
-                            className="form-control"
-                            placeholder="Search name, email or role"
-                            value={search}
-                            onChange={(e) =>
-                                setSearch(e.target.value)
-                            }
-                            style={{ maxWidth: 260 }}
-                        />
-
+                    <div className="card-header border-0">
+                        <FilterTabs tabs={roleTabs} value={roleTab} onChange={setRoleTab} />
                     </div>
 
-                    {/* Table Content */}
                     <div className="card-body pt-0">
-
                         {error ? (
                             <div className="text-center py-4">
-
-                                <p className="mb-3">
-                                    Users could not be loaded.
-                                    Check your connection and try again.
+                                <p className="text-danger mb-3">
+                                    Could not load users. Check your connection and try again.
                                 </p>
-
-                                <button
-                                    type="button"
-                                    className="btn btn-primary btn-sm"
-                                    onClick={loadUsers}
-                                >
+                                <button type="button" className="btn btn-primary btn-sm" onClick={loadUsers}>
                                     Try again
                                 </button>
-
                             </div>
                         ) : (
                             <DataTable
@@ -385,13 +208,12 @@ const AdminUsers = () => {
                                 rows={filteredUsers}
                                 loading={loading}
                                 pageSize={10}
+                                emptyText="No users found."
                             />
                         )}
-
                     </div>
                 </div>
             </div>
-
         </div>
     );
 };

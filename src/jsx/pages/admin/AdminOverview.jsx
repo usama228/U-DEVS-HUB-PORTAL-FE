@@ -1,150 +1,116 @@
+import { useState } from 'react';
 
-import { useState } from "react";
-import "./AdminOverview.css";
+import { BarChartCard, DataTable, StatCard, StatusChip } from '../../components/common';
 
-const stats = [
-  { value: 128, label: "Students" },
-  { value: 9, label: "Instructors" },
-  { value: 4, label: "Courses" },
-  { value: 12, label: "Classes" },
-  { value: 23, label: "Candidates" },
-  { value: 14, label: "Pending" },
+// Static data until the API is ready (matches the design)
+const STATS = [
+    { value: 128, label: 'Students' },
+    { value: 9, label: 'Instructors' },
+    { value: 4, label: 'Courses' },
+    { value: 12, label: 'Classes' },
+    { value: 23, label: 'Candidates' },
+    { value: 14, label: 'Pending' },
 ];
 
-const bars = [40, 55, 48, 72, 62, 88, 100];
-
-const activity = [
-  "HR added candidate Sana R.",
-  "Hamza moved to Interview",
-  "Class FS-01 created",
-  "Ayesha enrolled in Full Stack",
+const ENROLLMENTS = [
+    { label: 'Jun', value: 50 },
+    { label: 'Jul', value: 60 },
+    { label: 'Aug', value: 50 },
+    { label: 'Sep', value: 74 },
+    { label: 'Oct', value: 64 },
+    { label: 'Nov', value: 90},
+    { label: 'Dec', value: 100 },
 ];
 
-const initialStudents = [
-  {
-    id: 1,
-    name: "Ayesha Khan",
-    course: "Full Stack",
-    cls: "FS-01",
-    status: "pending",
-  },
-  {
-    id: 2,
-    name: "Ali Raza",
-    course: "Graphics Designer",
-    cls: "GD-02",
-    status: "pending",
-  },
-  {
-    id: 3,
-    name: "Hira Noor",
-    course: "Ecommerce",
-    cls: "EC-01",
-    status: "approved",
-  },
-  {
-    id: 4,
-    name: "Zain Ahmed",
-    course: "AI Content",
-    cls: "AI-01",
-    status: "approved",
-  },
+const ACTIVITY = [
+    { id: 1, text: 'HR added candidate Sana R.' },
+    { id: 2, text: 'Hamza moved to Interview' },
+    { id: 3, text: 'Class FS-01 created' },
+    { id: 4, text: 'Ayesha enrolled in Full Stack' },
 ];
 
-export default function AdminOverview() {
-  const [students, setStudents] = useState(initialStudents);
+const INITIAL_STUDENTS = [
+    { id: 1, name: 'Ayesha Khan', course: 'Full Stack', cls: 'FS-01', status: 'pending' },
+    { id: 2, name: 'Ali Raza', course: 'Graphics Designer', cls: 'GD-02', status: 'pending' },
+    { id: 3, name: 'Hira Noor', course: 'Ecommerce', cls: 'EC-01', status: 'approved' },
+    { id: 4, name: 'Zain Ahmed', course: 'AI Content', cls: 'AI-01', status: 'approved' },
+];
 
-  const approve = (id) => {
-    setStudents((prev) =>
-      prev.map((s) =>
-        s.id === id ? { ...s, status: "approved" } : s
-      )
-    );
-  };
+const AdminOverview = () => {
+    const [students, setStudents] = useState(INITIAL_STUDENTS);
 
-  return (
-    <div className="ud-app">
+    const approve = (id) => {
+        setStudents((prev) => prev.map((s) => (s.id === id ? { ...s, status: 'approved' } : s)));
+    };
 
-      {/* Statistics */}
-      <section className="ud-stats">
-        {stats.map((s) => (
-          <div className="ud-stat" key={s.label}>
-            <b>{s.value}</b>
-            <span>{s.label}</span>
-          </div>
-        ))}
-      </section>
-
-      {/* Charts and Recent Activity */}
-      <section className="ud-row">
-
-        <div className="ud-card">
-          <h2>Enrollments per month</h2>
-
-          <div className="ud-bars">
-            {bars.map((h, i) => (
-              <div
-                key={i}
-                style={{ height: `${h}%` }}
-              ></div>
-            ))}
-          </div>
-        </div>
-
-        <div className="ud-card ud-activity">
-          <h2>Recent activity</h2>
-
-          <ul>
-            {activity.map((a) => (
-              <li key={a}>{a}</li>
-            ))}
-          </ul>
-        </div>
-
-      </section>
-
-      {/* Students Table */}
-      <section className="ud-table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Student</th>
-              <th>Course</th>
-              <th>Class</th>
-              <th>Status</th>
-              <th></th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {students.map((s) => (
-              <tr key={s.id}>
-                <td>{s.name}</td>
-                <td>{s.course}</td>
-                <td>{s.cls}</td>
-
-                <td>
-                  <span className={`ud-badge ${s.status}`}>
-                    {s.status}
-                  </span>
-                </td>
-
-                <td>
-                  {s.status === "pending" && (
+    const columns = [
+        { key: 'name', title: 'Student' },
+        { key: 'course', title: 'Course' },
+        { key: 'cls', title: 'Class' },
+        { key: 'status', title: 'Status', render: (row) => <StatusChip status={row.status} /> },
+        {
+            key: 'actions',
+            title: '',
+            className: 'text-end',
+            render: (row) =>
+                row.status === 'pending' && (
                     <button
-                      className="ud-btn"
-                      onClick={() => approve(s.id)}
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        onClick={() => approve(row.id)}
                     >
-                      Approve
+                        Approve
                     </button>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+                ),
+        },
+    ];
 
-    </div>
-  );
-}
+    return (
+        <>
+            {/* Statistics */}
+            <div className="row">
+                {STATS.map((s) => (
+                    <div className="col-xl-2 col-md-4 col-6 mb-4" key={s.label}>
+                        <StatCard value={s.value} label={s.label} />
+                    </div>
+                ))}
+            </div>
+
+            {/* Chart and recent activity */}
+            <div className="row">
+                <div className="col-lg-8 mb-2">
+                    <BarChartCard title="Enrollments per month" data={ENROLLMENTS} height={320} />
+                </div>
+                <div className="col-lg-4 mb-2">
+                    <div className="card h-100">
+                        <div className="card-body">
+                            <h3 className="mb-3">Recent activity</h3>
+                            <ul className="list-unstyled mb-0">
+                                {ACTIVITY.map((item) => (
+                                    <li key={item.id} className="mb-3">
+                                        {item.text}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Students table */}
+            <div className="card">
+                <div className="card-body">
+                    <h3 className="mb-3">Students</h3>
+                    <DataTable
+                        columns={columns}
+                        rows={students}
+                        pageSize={5}
+                        emptyText="No students yet."
+                    />
+                </div>
+            </div>
+        </>
+    );
+};
+
+export default AdminOverview;

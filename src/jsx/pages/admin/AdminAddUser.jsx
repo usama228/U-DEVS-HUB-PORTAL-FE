@@ -1,367 +1,247 @@
-import { useState } from 'react';
+
+import { Formik, Form } from 'formik';
+import * as Yup from 'yup';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
+
+import { createUser } from '../../../services/UserService';
+import { FilterTabs, FormField, UploadBox } from '../../components/common';
 import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
+import { ROUTES } from '../../routes/paths';
 
-// Design colors
-const TEAL = '#25a3b6';
-const NAVY = '#1f2f66';
-const TEXT = '#2b3a4a';
-const BORDER = '#dfe8ee';
-
-const ROLES = [
+const ROLE_TABS = [
     { value: 'student', label: 'Student' },
     { value: 'instructor', label: 'Instructor' },
     { value: 'hr', label: 'HR' },
 ];
 
-// Field box: label on top, value below, all inside one rounded border
-const boxStyle = {
-    border: `1.5px solid ${BORDER}`,
-    borderRadius: '16px',
-    background: '#fff',
-    padding: '14px 20px 16px',
-    minHeight: '82px',
+const INITIAL_VALUES = {
+    role: 'student',
+    name: '',
+    email: '',
+    phone: '',
+    guardian: '',
+    linkedin: '',
+    cnic: '',
+    password: '',
+    photo: null,
+    cnicFront: null,
+    cnicBack: null,
 };
 
-const labelStyle = {
-    display: 'block',
-    fontSize: '13px',
-    fontWeight: '600',
-    color: TEAL,
-    marginBottom: '4px',
-    lineHeight: 1.3,
-};
+const PHONE_REGEX = /^03\d{2}\s?\d{7}$/;
+const CNIC_REGEX = /^\d{5}-\d{7}-\d$/;
 
-const inputStyle = {
-    fontSize: '16px',
-    color: TEXT,
-    background: 'transparent',
-    lineHeight: 1.4,
-    height: 'auto',
-};
+const schema = Yup.object({
+    name: Yup.string()
+        .trim()
+        .required('Full name is required'),
 
-// Defined outside AddUser so inputs keep focus while typing
-const Field = ({
-    label,
-    name,
-    value,
-    onChange,
-    type = 'text',
-    placeholder = '',
-    required = false,
-    autoComplete = 'off',
-}) => (
-    <div style={boxStyle}>
-        <label htmlFor={name} style={labelStyle}>
-            {label}
-        </label>
+    email: Yup.string()
+        .email('Enter a valid email')
+        .required('Email is required'),
 
-        <input
-            id={name}
-            type={type}
-            name={name}
-            className="form-control border-0 p-0 shadow-none"
-            placeholder={placeholder}
-            style={inputStyle}
-            value={value}
-            onChange={onChange}
-            required={required}
-            autoComplete={autoComplete}
-        />
-    </div>
-);
+    phone: Yup.string()
+        .matches(PHONE_REGEX, 'Use the format 03XX XXXXXXX')
+        .required('Phone number is required'),
 
-const UploadBox = ({ title, field, file, onChange }) => (
-    <label
-        className="d-flex align-items-center justify-content-center text-center w-100"
-        style={{
-            minHeight: '96px',
-            border: `2px dashed ${TEAL}`,
-            borderRadius: '16px',
-            background: '#eaf5fa',
-            color: '#3d566b',
-            fontSize: '16px',
-            cursor: 'pointer',
-            padding: '12px',
-        }}
-    >
-        <span>{file?.name || title}</span>
+    guardian: Yup.string()
+        .matches(
+            PHONE_REGEX,
+            'Use the format 03XX XXXXXXX',
+            { excludeEmptyString: true }
+        ),
 
-        <input
-            type="file"
-            accept="image/*"
-            hidden
-            onChange={(e) => onChange(e, field)}
-        />
-    </label>
-);
+    linkedin: Yup.string()
+        .matches(
+            /^$|linkedin\.com/i,
+            'Enter a LinkedIn profile link'
+        ),
 
-const AddUser = () => {
+    cnic: Yup.string()
+        .matches(CNIC_REGEX, 'Use the format 35202-0000000-0')
+        .required('CNIC number is required'),
+
+    password: Yup.string()
+        .min(8, 'Use at least 8 characters')
+        .required('Temporary password is required'),
+});
+
+const AdminAddUser = () => {
     const navigate = useNavigate();
-
-    const [role, setRole] = useState('student');
-
-    const [formData, setFormData] = useState({
-        name: '',
-        email: '',
-        phone: '',
-        guardian: '',
-        linkedin: '',
-        cnic: '',
-        password: '',
-    });
-
-    const [files, setFiles] = useState({
-        photo: null,
-        cnicFront: null,
-        cnicBack: null,
-    });
 
     usePageHeader({
         title: 'Add user',
     });
 
-    // Input Change
-    const handleChange = (e) => {
-        const { name, value } = e.target;
+    const handleSave = async (values, { setSubmitting }) => {
+        try {
+            await createUser(values);
 
-        setFormData((prev) => ({
-            ...prev,
-            [name]: value,
-        }));
-    };
+            toast.success('User added');
 
-    // File Change
-    const handleFileChange = (e, field) => {
-        const file = e.target.files?.[0] || null;
-
-        setFiles((prev) => ({
-            ...prev,
-            [field]: file,
-        }));
-    };
-
-    // Submit Form
-    const handleSubmit = (e) => {
-        e.preventDefault();
-
-        // Connect your existing create-user API here.
-        // The backend endpoint and service method are
-        // not available in the supplied code.
-
-        toast.info('Form is ready. Connect the Create User API to save the account.');
+            navigate(ROUTES.ADMIN_USERS);
+        } catch (error) {
+            toast.error('Could not save the user. Please try again.');
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     return (
-        <div className="container-fluid px-0">
+        <div className="card">
+            <div className="card-body">
 
-            {/* Main Form Card */}
-            <div
-                className="card"
-                style={{
-                    borderRadius: '24px',
-                    border: `1px solid ${BORDER}`,
-                    boxShadow: 'none',
-                    maxWidth: '100%',
-                }}
-            >
+                <Formik
+                    initialValues={INITIAL_VALUES}
+                    validationSchema={schema}
+                    onSubmit={handleSave}
+                >
+                    {({ values, setFieldValue, isSubmitting }) => (
+                        <Form>
 
-                <div className="card-body p-3 p-md-4">
-
-                    <form onSubmit={handleSubmit} autoComplete="off">
-
-                        {/* Role Tabs */}
-                        <div className="d-flex gap-2 mb-3 flex-wrap">
-
-                            {ROLES.map((item) => {
-                                const active = role === item.value;
-
-                                return (
-                                    <button
-                                        key={item.value}
-                                        type="button"
-                                        onClick={() => setRole(item.value)}
-                                        className="btn"
-                                        style={{
-                                            borderRadius: '999px',
-                                            padding: '7px 16px',
-                                            fontSize: '14px',
-                                            fontWeight: '700',
-                                            lineHeight: 1.3,
-                                            color: NAVY,
-                                            background: active ? '#e3f1f6' : '#fff',
-                                            border: active
-                                                ? '1px solid #d3e7ee'
-                                                : `1px solid ${BORDER}`,
-                                        }}
-                                    >
-                                        {item.label}
-                                    </button>
-                                );
-                            })}
-
-                        </div>
-
-                        {/* Form Fields */}
-                        <div className="row gx-4 gy-3">
-
-                            <div className="col-md-6">
-                                <Field
-                                    label="Full name"
-                                    name="name"
-                                    placeholder="Enter full name"
-                                    value={formData.name}
-                                    onChange={handleChange}
-                                    required
+                            {/* User Role Tabs */}
+                            <div className="mb-3">
+                                <FilterTabs
+                                    tabs={ROLE_TABS}
+                                    value={values.role}
+                                    onChange={(role) =>
+                                        setFieldValue('role', role)
+                                    }
                                 />
                             </div>
 
-                            <div className="col-md-6">
-                                <Field
-                                    label="Email"
-                                    name="email"
-                                    type="email"
-                                    placeholder="Enter email address"
-                                    value={formData.email}
-                                    onChange={handleChange}
-                                    required
-                                />
+                            {/* User Information */}
+                            <div className="row g-3">
+
+                                <div className="col-md-6">
+                                    <FormField
+                                        name="name"
+                                        label="Full name"
+                                        placeholder="Enter full name"
+                                    />
+                                </div>
+
+                                <div className="col-md-6">
+                                    <FormField
+                                        name="email"
+                                        label="Email"
+                                        type="email"
+                                        placeholder="Enter email address"
+                                    />
+                                </div>
+
+                                <div className="col-md-6">
+                                    <FormField
+                                        name="phone"
+                                        label="Phone number"
+                                        type="tel"
+                                        placeholder="03XX XXXXXXX"
+                                    />
+                                </div>
+
+                                <div className="col-md-6">
+                                    <FormField
+                                        name="guardian"
+                                        label="Guardian phone number"
+                                        type="tel"
+                                        placeholder="03XX XXXXXXX"
+                                    />
+                                </div>
+
+                                <div className="col-md-6">
+                                    <FormField
+                                        name="linkedin"
+                                        label="LinkedIn profile link"
+                                        placeholder="linkedin.com/in/username"
+                                    />
+                                </div>
+
+                                <div className="col-md-6">
+                                    <FormField
+                                        name="cnic"
+                                        label="CNIC number"
+                                        placeholder="35202-0000000-0"
+                                    />
+                                </div>
+
+                                <div className="col-12">
+                                    <FormField
+                                        name="password"
+                                        label="Temporary password"
+                                        type="password"
+                                        placeholder="Enter temporary password"
+                                    />
+                                </div>
+
+                                {/* Upload Documents */}
+                                <div className="col-md-4">
+                                    <UploadBox
+                                        label="Upload photo"
+                                        file={values.photo}
+                                        accept="image/*"
+                                        onChange={(file) =>
+                                            setFieldValue('photo', file)
+                                        }
+                                    />
+                                </div>
+
+                                <div className="col-md-4">
+                                    <UploadBox
+                                        label="CNIC front"
+                                        file={values.cnicFront}
+                                        accept="image/*"
+                                        onChange={(file) =>
+                                            setFieldValue('cnicFront', file)
+                                        }
+                                    />
+                                </div>
+
+                                <div className="col-md-4">
+                                    <UploadBox
+                                        label="CNIC back"
+                                        file={values.cnicBack}
+                                        accept="image/*"
+                                        onChange={(file) =>
+                                            setFieldValue('cnicBack', file)
+                                        }
+                                    />
+                                </div>
+
                             </div>
 
-                            <div className="col-md-6">
-                                <Field
-                                    label="Phone number"
-                                    name="phone"
-                                    type="tel"
-                                    placeholder="03XX XXXXXXX"
-                                    value={formData.phone}
-                                    onChange={handleChange}
-                                    required
-                                />
+                            {/* Form Actions */}
+                            <div className="d-flex justify-content-end gap-3 mt-4">
+
+                                <button
+                                    type="button"
+                                    className="btn btn-outline-primary"
+                                    onClick={() =>
+                                        navigate(ROUTES.ADMIN_USERS)
+                                    }
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    className="btn btn-gradient"
+                                    disabled={isSubmitting}
+                                >
+                                    {isSubmitting
+                                        ? 'Creating...'
+                                        : 'Create account'}
+                                </button>
+
                             </div>
 
-                            <div className="col-md-6">
-                                <Field
-                                    label="Guardian phone number"
-                                    name="guardian"
-                                    type="tel"
-                                    placeholder="03XX XXXXXXX"
-                                    value={formData.guardian}
-                                    onChange={handleChange}
-                                />
-                            </div>
+                        </Form>
+                    )}
+                </Formik>
 
-                            <div className="col-md-6">
-                                <Field
-                                    label="LinkedIn profile link"
-                                    name="linkedin"
-                                    type="url"
-                                    placeholder="linkedin.com/in/username"
-                                    value={formData.linkedin}
-                                    onChange={handleChange}
-                                />
-                            </div>
-
-                            <div className="col-md-6">
-                                <Field
-                                    label="CNIC number"
-                                    name="cnic"
-                                    placeholder="35202-0000000-0"
-                                    value={formData.cnic}
-                                    onChange={handleChange}
-                                    required
-                                />
-                            </div>
-
-                            <div className="col-12">
-                                <Field
-                                    label="Temporary password"
-                                    name="password"
-                                    type="password"
-                                    placeholder="Enter temporary password"
-                                    value={formData.password}
-                                    onChange={handleChange}
-                                    required
-                                    autoComplete="new-password"
-                                />
-                            </div>
-
-                            {/* Upload Files */}
-                            <div className="col-md-4 d-flex">
-                                <UploadBox
-                                    title="Upload photo"
-                                    field="photo"
-                                    file={files.photo}
-                                    onChange={handleFileChange}
-                                />
-                            </div>
-
-                            <div className="col-md-4 d-flex">
-                                <UploadBox
-                                    title="CNIC front"
-                                    field="cnicFront"
-                                    file={files.cnicFront}
-                                    onChange={handleFileChange}
-                                />
-                            </div>
-
-                            <div className="col-md-4 d-flex">
-                                <UploadBox
-                                    title="CNIC back"
-                                    field="cnicBack"
-                                    file={files.cnicBack}
-                                    onChange={handleFileChange}
-                                />
-                            </div>
-
-                        </div>
-
-                        {/* Buttons */}
-                        <div className="d-flex justify-content-end gap-3 mt-3">
-
-                            <button
-                                type="button"
-                                className="btn"
-                                style={{
-                                    borderRadius: '16px',
-                                    padding: '12px 24px',
-                                    fontSize: '15px',
-                                    fontWeight: '700',
-                                    color: NAVY,
-                                    background: '#fff',
-                                    border: `2px solid ${NAVY}`,
-                                }}
-                                onClick={() => navigate('/admin/users')}
-                            >
-                                Cancel
-                            </button>
-
-                            <button
-                                type="submit"
-                                className="btn"
-                                style={{
-                                    borderRadius: '16px',
-                                    padding: '12px 24px',
-                                    fontSize: '15px',
-                                    fontWeight: '700',
-                                    color: '#fff',
-                                    background: `linear-gradient(135deg, ${NAVY}, #1e4a8a)`,
-                                    border: '2px solid transparent',
-                                }}
-                            >
-                                Create account
-                            </button>
-
-                        </div>
-
-                    </form>
-
-                </div>
             </div>
-
         </div>
     );
 };
 
-export default AddUser;
+export default AdminAddUser;
