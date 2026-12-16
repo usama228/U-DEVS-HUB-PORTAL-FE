@@ -7,6 +7,9 @@ import {
 } from '../../../store/actions/AuthActions';
 import { DEMO_LOGIN, USE_MOCK } from '../../../services/AuthService';
 import udevsLogo from "../../../assets/images/udevs-logo.png";
+import './Login.css';
+
+const ROLES = ['Student', 'Instructor', 'HR', 'Admin', 'Customer'];
 
 function Login(props) {
 	const [email, setEmail] = useState(DEMO_LOGIN.email);
@@ -38,67 +41,69 @@ function Login(props) {
 	}
 
 	return (
-		<main className="container-fluid p-0">
-			<div className="row g-0 min-vh-100">
-				<section className="col-md-6 d-flex flex-column justify-content-end p-5 bg-primary text-white position-relative">
-					<img className="d-none d-md-block position-absolute top-0 start-0 m-5 bg-white rounded p-2" src={udevsLogo} alt="UDevs" width="120" />
-					<img className="d-md-none align-self-start mb-5 bg-white rounded p-2" src={udevsLogo} alt="UDevs" width="120" />
-					<h1 className="fs-2 fw-bold text-white">Welcome back to UDevs<br />Hub</h1>
-					<p className="fs-5 text-white">Classes, attendance and recruitment in one place.</p>
-				</section>
-				<section className="col-md-6 d-flex align-items-center justify-content-center p-4">
-					<div className="container">
-						<h2 className="h2 fw-bold mb-3">Log in</h2>
-						<p className="text-muted mb-4">Use the email you registered with.</p>
-						<div className="btn-group flex-wrap mb-4" role="group" aria-label="Account type">
-							{['Student', 'Instructor', 'HR', 'Admin', 'Customer'].map((item) => (
-								<button
-									type="button"
-									key={item}
-									className={`btn btn-sm ${role === item ? 'btn-primary' : 'btn-outline-primary'}`}
-									onClick={() => setRole(item)}
-								>
-									{item}
-								</button>
-							))}
-						</div>
-						{props.errorMessage && <div className="alert alert-danger" role="alert">{props.errorMessage}</div>}
-						{props.successMessage && <div className="alert alert-success" role="status">{props.successMessage}</div>}
-						<form onSubmit={onLogin} noValidate>
-							<div className="mb-3">
-								<label className="form-label" htmlFor="login-email">Email</label>
-								<input
-									id="login-email"
-									className="form-control"
-									type="email"
-									value={email}
-									onChange={(e) => setEmail(e.target.value)}
-									placeholder="you@udevs.company"
-								/>
-								{errors.email && <span className="text-danger small">{errors.email}</span>}
-							</div>
-							<div className="mb-3">
-								<label className="form-label" htmlFor="login-password">Password</label>
-								<input
-									id="login-password"
-									className="form-control"
-									type="password"
-									value={password}
-									onChange={(e) => setPassword(e.target.value)}
-									placeholder="Password"
-								/>
-								{errors.password && <span className="text-danger small">{errors.password}</span>}
-							</div>
-							<button type="submit" className="btn btn-primary w-100" disabled={props.showLoading}>
-								{props.showLoading ? 'Logging in…' : 'Log in'}
-							</button>
-						</form>
-						<p className="text-center text-muted mt-4">
-							New here? <Link to={ROUTES.SIGNUP}>Create an account</Link> to order services or courses
-						</p>
+		<main className="udevs-login-page">
+			<section className="udevs-login-left">
+				<div className="udevs-login-logo-box">
+					<img src={udevsLogo} alt="UDevs" />
+				</div>
+				<div className="udevs-login-welcome">
+					<h1>Welcome back to UDevs<br />Hub</h1>
+					<p>Classes, attendance and recruitment in one place.</p>
+				</div>
+			</section>
+			<section className="udevs-login-right">
+				<div className="udevs-login-form-wrap">
+					<div className="udevs-login-mobile-logo">
+						<img src={udevsLogo} alt="UDevs" />
 					</div>
-				</section>
-			</div>
+					<h2>Log in</h2>
+					<p className="udevs-login-subtitle">Use the email you registered with.</p>
+					<div className="udevs-role-group" role="group" aria-label="Account type">
+						{ROLES.map((item) => (
+							<button
+								type="button"
+								key={item}
+								className={`udevs-role-pill ${role === item ? 'active' : ''}`}
+								onClick={() => setRole(item)}
+							>
+								{item}
+							</button>
+						))}
+					</div>
+					{props.errorMessage && <div className="udevs-login-alert udevs-login-alert-error" role="alert">{props.errorMessage}</div>}
+					{props.successMessage && <div className="udevs-login-alert udevs-login-alert-success" role="status">{props.successMessage}</div>}
+					<form onSubmit={onLogin} noValidate>
+						<div className="udevs-field">
+							<label htmlFor="login-email">Email</label>
+							<input
+								id="login-email"
+								type="email"
+								value={email}
+								onChange={(e) => setEmail(e.target.value)}
+								placeholder="you@udevs.company"
+							/>
+							{errors.email && <span className="udevs-field-error">{errors.email}</span>}
+						</div>
+						<div className="udevs-field">
+							<label htmlFor="login-password">Password</label>
+							<input
+								id="login-password"
+								type="password"
+								value={password}
+								onChange={(e) => setPassword(e.target.value)}
+								placeholder="Password"
+							/>
+							{errors.password && <span className="udevs-field-error">{errors.password}</span>}
+						</div>
+						<button type="submit" className="udevs-login-submit" disabled={props.showLoading}>
+							{props.showLoading ? 'Logging in…' : 'Log in'}
+						</button>
+					</form>
+					<p className="udevs-login-footer">
+						New here? <Link to={ROUTES.SIGNUP}>Create an account</Link> to order services or courses
+					</p>
+				</div>
+			</section>
 		</main>
 	);
 };
