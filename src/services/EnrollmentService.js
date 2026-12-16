@@ -1,69 +1,70 @@
 /**
- * EnrollmentService: every API call for "enrollments" lives here.
- *
- * TEMPORARY MOCK: added so the app runs while the real file is missing
- * from PR #23. Replace it with the owner's version when it is pushed.
- *
- * Same pattern as UserService: USE_MOCK = true returns fake data with a short
- * delay. When the backend endpoint exists, set USE_MOCK = false.
+ * EnrollmentService: enrollment data and mutations for the admin workflow.
+ * The mock rows are representative examples; counts mirror the design totals.
  */
 import axiosInstance from './AxiosInstance';
 
 const USE_MOCK = true;
+const delay = (ms = 300) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// ---------- Mock data (remove when the backend is connected) ----------
 let mockEnrollments = [
-    { id: 1, student: 'Hamza Sheikh', phone: '0312 4567890', course: 'Full Stack', classCode: 'FS-01', status: 'pending' },
-    { id: 2, student: 'Fatima Malik', phone: '0321 7654321', course: 'Graphics Designer', classCode: 'GD-02', status: 'pending' },
-    { id: 3, student: 'Bilal Butt', phone: '0333 1122334', course: 'Ecommerce', classCode: 'EC-01', status: 'approved' },
-    { id: 4, student: 'Noor Chaudhry', phone: '0345 9988776', course: 'AI Content', classCode: 'AI-01', status: 'approved' },
-    { id: 5, student: 'Saad Qureshi', phone: '0300 5566778', course: 'Full Stack', classCode: 'FS-01', status: 'rejected' },
-    { id: 6, student: 'Maryam Mirza', phone: '0311 2233445', course: 'Graphics Designer', classCode: 'GD-02', status: 'pending' },
+    { id: 1, student: 'Ayesha Khan', phone: '0324 9351851', course: 'Full Stack', classCode: 'FS-01', status: 'pending' },
+    { id: 2, student: 'Ali Raza', phone: '0333 7654321', course: 'Graphics Designer', classCode: 'GD-02', status: 'pending' },
+    { id: 3, student: 'Hira Noor', phone: '0345 1112223', course: 'Ecommerce', classCode: 'EC-01', status: 'pending' },
+    { id: 4, student: 'Zain Ahmed', phone: '0300 9998887', course: 'AI Content', classCode: 'AI-01', status: 'pending' },
+    { id: 5, student: 'Fatima Iqbal', phone: '0301 5556677', course: 'Graphics Designer', classCode: 'GD-02', status: 'approved' },
+    { id: 6, student: 'Sara Malik', phone: '0302 4445566', course: 'Full Stack', classCode: 'FS-01', status: 'approved' },
+    { id: 7, student: 'Usman Tariq', phone: '0303 7778899', course: 'Ecommerce', classCode: 'EC-01', status: 'rejected' },
 ];
 
-const delay = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms));
+let mockCounts = { all: 86, pending: 14, approved: 68, rejected: 4 };
 
-const countByStatus = (list) => ({
-    all: list.length,
-    pending: list.filter((e) => e.status === 'pending').length,
-    approved: list.filter((e) => e.status === 'approved').length,
-    rejected: list.filter((e) => e.status === 'rejected').length,
-});
-
-// ---------- Service functions ----------
-
-/** Returns { enrollments, counts }. */
-export const getEnrollmentData = async () => {
+export async function getEnrollmentData() {
     if (USE_MOCK) {
         await delay();
-        return { enrollments: [...mockEnrollments], counts: countByStatus(mockEnrollments) };
+        return {
+            enrollments: mockEnrollments.map((enrollment) => ({ ...enrollment })),
+            counts: { ...mockCounts },
+        };
     }
+
     const { data } = await axiosInstance.get('/enrollments');
     return data;
-};
+}
 
-/** Creates a pending enrollment and returns it. */
-export const createEnrollment = async (values) => {
+export async function createEnrollment(enrollment) {
     if (USE_MOCK) {
         await delay();
-        const created = { id: Date.now(), status: 'pending', ...values };
+        const created = { ...enrollment, id: Date.now(), status: 'pending' };
         mockEnrollments = [created, ...mockEnrollments];
-        return created;
+        mockCounts = { ...mockCounts, all: mockCounts.all + 1, pending: mockCounts.pending + 1 };
+        return { ...created };
     }
-    const { data } = await axiosInstance.post('/enrollments', values);
-    return data;
-};
 
-/** Updates fields (status, classCode, ...) and returns the updated enrollment. */
-export const updateEnrollment = async (id, changes) => {
+    const { data } = await axiosInstance.post('/enrollments', enrollment);
+    return data;
+}
+
+export async function updateEnrollment(id, changes) {
     if (USE_MOCK) {
         await delay();
-        const current = mockEnrollments.find((e) => e.id === id);
-        if (!current) throw new Error('Enrollment not found');
-        const updated = { ...current, ...changes };
-        mockEnrollments = mockEnrollments.map((e) => (e.id === id ? updated : e));
-        return updated;
+        const existing = mockEnrollments.find((enrollment) => enrollment.id === id);
+        if (!existing) {
+            throw new Error(`Enrollment ${id} was not found.`);
+        }
+
+        const updated = { ...existing, ...changes };
+        mockEnrollments = mockEnrollments.map((enrollment) => enrollment.id === id ? updated : enrollment);
+        if (changes.status && changes.status !== existing.status) {
+            mockCounts = {
+                ...mockCounts,
+                [existing.status]: mockCounts[existing.status] - 1,
+                [changes.status]: mockCounts[changes.status] + 1,
+            };
+        }
+        return { ...updated };
     }
+
     const { data } = await axiosInstance.patch(`/enrollments/${id}`, changes);
     return data;
-};
+}
