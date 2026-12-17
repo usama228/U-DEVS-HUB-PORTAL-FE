@@ -153,18 +153,15 @@
 	margin: 0;
 	padding: 0;
 
+	// Design: plain lines of muted text, no dividers
 	li {
 		display: flex;
 		justify-content: space-between;
 		gap: 10px;
-		padding: 7px 0;
-		border-bottom: 1px solid $line;
-		font-size: 12px;
+		padding: 2px 0;
+		font-size: 13px;
+		line-height: 1.55;
 		color: $muted;
-
-		&:last-child {
-			border-bottom: 0;
-		}
 
 		small {
 			flex: none;

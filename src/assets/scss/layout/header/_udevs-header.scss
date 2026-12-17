@@ -1,5 +1,5 @@
 // =====================================================================
-// UDevs Hub top header (design: title left; actions, role chip, avatar + name right)
+// UDevs Hub top header: title left; actions, icon links, avatar + user name
 // =====================================================================
 
 .udevs-header {
@@ -22,13 +22,6 @@
 		display: flex;
 		align-items: center;
 		gap: 12px;
-
-		// Role chip is a little larger here than in tables
-		.chip {
-			font-size: 12px;
-			line-height: 18px;
-			padding: 5px 14px;
-		}
 	}
 
 	.udevs-header-actions {
@@ -94,7 +87,7 @@
 
 	.udevs-user-name {
 		font-size: 14px;
-		line-height: 20px;
+		line-height: 18px;
 		font-weight: 600;
 		color: $navy;
 		white-space: nowrap;
@@ -192,5 +185,187 @@
 	> .row:last-child > [class*="col"],
 	> .card:last-child {
 		margin-bottom: 0 !important;
+	}
+}
+
+// ---------------------------------------------------------------------
+// Small screens (below 1024px): the sidebar collapses to the 5rem logo mark.
+// The template puts the menu icon past that edge and starts the title at
+// 3.75rem, so logo, menu icon and title overlapped. Fix: one fixed spot for
+// the menu icon, and the title starts after it.
+// ---------------------------------------------------------------------
+@include custommq($max: 63.9375rem) {
+	.nav-header .nav-control {
+		top: 50%;
+		transform: translateY(-50%);
+		right: -3rem;
+		width: 2.5rem;
+		height: 2.5rem;
+	}
+
+	.header.udevs-header .header-content {
+		padding-left: 9rem;
+		padding-right: 1rem;
+	}
+
+	.udevs-header {
+		.header-left {
+			min-width: 0;
+			flex: 1 1 auto;
+			margin-right: 0.75rem;
+
+			> div {
+				min-width: 0;
+			}
+		}
+
+		.udevs-header-title {
+			font-size: 18px;
+			line-height: 24px;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		.udevs-header-right {
+			flex-shrink: 0;
+			gap: 8px;
+		}
+	}
+}
+
+@include respond('phone-land') {
+	.udevs-header {
+		.udevs-header-title {
+			font-size: 16px;
+		}
+
+		.udevs-header-subtitle {
+			display: none;
+		}
+	}
+}
+
+// ---------------------------------------------------------------------
+// Tablets and up: logo area and header share one height (5rem) and centre
+// their content. The template made the logo area 6.5rem and let the header
+// shrink to its content between 1200px and 1400px, so the title, menu icon
+// and logo sat at different heights.
+// ---------------------------------------------------------------------
+@include custommq($min: 48rem) {
+	#main-wrapper .nav-header {
+		height: 5rem;
+	}
+
+	#main-wrapper .nav-header .nav-control {
+		top: 50%;
+		transform: translateY(-50%);
+	}
+
+	#main-wrapper .header.udevs-header {
+		height: 5rem;
+
+		.header-content {
+			height: 100%;
+		}
+	}
+}
+
+// ---------------------------------------------------------------------
+// Phones (below 768px): two-row header
+//   row 1 (56px): menu icon left · logo centred · settings + avatar right
+//   row 2 (36px): page title, centred
+// #main-wrapper makes these win over the template's sidebar-width rules.
+// ---------------------------------------------------------------------
+$udevs-phone-row: 56px;
+$udevs-phone-header: 92px;
+
+@include respond('phone-land') {
+	// Logo strip spans the full width; only the logo and menu icon take clicks,
+	// so the settings and avatar buttons underneath still work.
+	#main-wrapper .nav-header {
+		width: 100%;
+		height: $udevs-phone-row;
+		border-right: 0;
+		background: transparent;
+		pointer-events: none;
+		z-index: 6;
+
+		&::after {
+			display: none;
+		}
+
+		.brand-logo {
+			position: absolute;
+			top: 0;
+			left: 50%;
+			transform: translateX(-50%);
+			width: auto;
+			height: $udevs-phone-row;
+			padding: 0;
+			justify-content: center;
+			pointer-events: auto;
+		}
+
+		// Full logo on phones: mark + "UDevs" wordmark
+		.brand-title {
+			display: block;
+			max-width: none;
+		}
+
+		.nav-control {
+			left: 0.75rem;
+			right: auto;
+			top: $udevs-phone-row * 0.5;
+			transform: translateY(-50%);
+			width: 2.5rem;
+			height: 2.5rem;
+			pointer-events: auto;
+		}
+	}
+
+	#main-wrapper .header.udevs-header {
+		height: $udevs-phone-header;
+
+		.header-content {
+			height: $udevs-phone-header;
+			padding: 0 1rem;
+		}
+
+		.navbar-collapse {
+			flex-wrap: wrap;
+			align-content: flex-start;
+		}
+
+		.udevs-header-right {
+			order: 1;
+			height: $udevs-phone-row;
+			margin-left: auto;
+		}
+
+		.header-left {
+			order: 2;
+			flex: 0 0 100%;
+			height: $udevs-phone-header - $udevs-phone-row;
+			margin-right: 0;
+			justify-content: center;
+			align-items: center;
+			text-align: center;
+		}
+
+		.udevs-header-title {
+			font-size: 17px;
+			line-height: 24px;
+		}
+	}
+
+	// Push the page and the slide-in menu below the taller header
+	body[data-header-position="fixed"] .content-body {
+		padding-top: $udevs-phone-header;
+	}
+
+	body .dlabnav {
+		top: $udevs-phone-header;
+		height: calc(100% - #{$udevs-phone-header});
 	}
 }

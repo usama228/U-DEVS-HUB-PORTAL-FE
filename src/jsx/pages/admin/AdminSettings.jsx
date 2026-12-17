@@ -119,6 +119,7 @@ const AdminSettings = () => {
                                 <DetailRow label="Full name" value={profile.name} />
                                 <DetailRow label="Email" value={profile.email} />
                                 <DetailRow label="Phone" value={profile.phone} />
+                                <DetailRow label="Role" value={ROLE_LABELS[profile.role] || profile.role} />
                                 <DetailRow label="Member since" value={formatDate(profile.joinedOn)} />
                             </>
                         ) : (
