@@ -1,147 +1,105 @@
+import { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Formik, Form } from 'formik';
+import * as Yup from 'yup';
+import { Link, useNavigate } from 'react-router-dom';
+
 import { ROUTES } from '../../routes/paths';
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { connect, useDispatch } from 'react-redux';
 import {
-  loadingToggleAction,
-  signupAction,
+    loadingToggleAction,
+    signupAction,
 } from '../../../store/actions/AuthActions';
+import { FormField, FilterTabs, InfoBand } from '../../components/common';
 
 const SERVICES = ['Services', 'Courses', 'Both'];
 
-function Register(props) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [businessName, setBusinessName] = useState('');
-  const [preference, setPreference] = useState('Both');
-  const errorsObj = {
-    fullName: '',
-    email: '',
-    phone: '',
-    password: '',
-    confirmPassword: '',
-  };
-  const [errors, setErrors] = useState(errorsObj);
+const signupSchema = Yup.object({
+    fullName: Yup.string().trim().required('Full name is required'),
+    email: Yup.string().trim().required('Email is required').email('Enter a valid email address'),
+    phone: Yup.string().trim().required('Phone number is required'),
+    businessName: Yup.string(),
+    password: Yup.string().min(6, 'Password must be at least 6 characters').required('Password is required'),
+    confirmPassword: Yup.string()
+        .oneOf([Yup.ref('password')], 'Passwords do not match')
+        .required('Confirm password is required'),
+});
 
-  const dispatch = useDispatch();
-  const navigate = useNavigate()
-  function onSignUp(e) {
-    e.preventDefault();
-    let error = false;
-    const errorObj = { ...errorsObj };
-    if (!fullName.trim()) {
-      errorObj.fullName = 'Full name is required';
-      error = true;
-    }
-    if (!email.trim()) {
-      errorObj.email = 'Email is required';
-      error = true;
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      errorObj.email = 'Enter a valid email address';
-      error = true;
-    }
-    if (!phone.trim()) {
-      errorObj.phone = 'Phone number is required';
-      error = true;
-    }
-    if (password.length < 6) {
-      errorObj.password = 'Password must be at least 6 characters';
-      error = true;
-    }
-    if (confirmPassword === '' || confirmPassword !== password) {
-      errorObj.confirmPassword = confirmPassword === '' ? 'Confirm password is required' : 'Passwords do not match';
-      error = true;
-    }
-    setErrors(errorObj);
-    if (error) return;
-    dispatch(loadingToggleAction(true));
-    dispatch(signupAction({
-      name: fullName.trim(),
-      email: email.trim(),
-      phone: phone.trim(),
-      businessName: businessName.trim(),
-      preference,
-      password,
-    }, navigate));
-  }
-  return (
-    <main className="udevs-signup-page">
-      <div className="udevs-signup-container">
-        <h1 className="udevs-signup-heading">Create your account</h1>
-        <div className="udevs-service-row">
-          <span>I want:</span>
-          <div className="udevs-service-group" role="group" aria-label="What are you interested in?">
-            {SERVICES.map((item) => (
-              <button
-                type="button"
-                key={item}
-                className={`udevs-service-pill ${preference === item ? 'active' : ''}`}
-                onClick={() => setPreference(item)}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-        </div>
-        {props.errorMessage && <div className="udevs-signup-alert udevs-signup-alert-error" role="alert">{props.errorMessage}</div>}
-        {props.successMessage && <div className="udevs-signup-alert udevs-signup-alert-success" role="status">{props.successMessage}</div>}
-        <form onSubmit={onSignUp} noValidate>
-          <div className="udevs-signup-grid">
-            <div className="udevs-sf-field">
-              <input id="signup-name" type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder=" " />
-              <label className="udevs-sf-label" htmlFor="signup-name">Full name</label>
-              {errors.fullName && <span className="udevs-sf-error">{errors.fullName}</span>}
+const Signup = () => {
+    const [preference, setPreference] = useState('Both');
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const { errorMessage, successMessage, showLoading } = useSelector((state) => state.auth);
+
+    const serviceTabs = SERVICES.map((item) => ({ value: item, label: item }));
+
+    return (
+        <main className="auth-page">
+            <div className="auth-page__container">
+                <h1 className="auth-page__title">Create your account</h1>
+                <div className="d-flex align-items-center flex-wrap gap-2 mb-3">
+                    <span>I want:</span>
+                    <FilterTabs tabs={serviceTabs} value={preference} onChange={setPreference} />
+                </div>
+                {errorMessage && <div className="alert alert-danger" role="alert">{errorMessage}</div>}
+                {successMessage && <div className="alert alert-success" role="status">{successMessage}</div>}
+                <Formik
+                    initialValues={{
+                        fullName: '',
+                        email: '',
+                        phone: '',
+                        businessName: '',
+                        password: '',
+                        confirmPassword: '',
+                    }}
+                    validationSchema={signupSchema}
+                    onSubmit={(values, { setSubmitting }) => {
+                        dispatch(loadingToggleAction(true));
+                        dispatch(signupAction({
+                            name: values.fullName,
+                            email: values.email,
+                            phone: values.phone,
+                            businessName: values.businessName,
+                            preference,
+                            password: values.password,
+                        }, navigate));
+                        setSubmitting(false);
+                    }}
+                >
+                    {({ isSubmitting }) => (
+                        <Form>
+                            <div className="auth-grid">
+                                <FormField name="fullName" label="Full name" placeholder="Ayesha Khan" />
+                                <FormField name="email" label="Email" type="email" placeholder="ayesha@gmail.com" />
+                                <FormField name="phone" label="Phone number" type="tel" placeholder="0324 9351851" />
+                                <FormField name="businessName" label="Business name (optional)" placeholder="Ayesha Store" />
+                                <FormField name="password" label="Password" type="password" placeholder="Password" />
+                                <FormField name="confirmPassword" label="Confirm password" type="password" placeholder="Confirm password" />
+                            </div>
+                            <InfoBand
+                                title="Looking for a student, instructor or HR account?"
+                                text="These are created by the UDevs admin."
+                            >
+                                <a
+                                    className="btn btn-whatsapp btn-sm text-nowrap"
+                                    href="https://wa.me/923249351851"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    WhatsApp 0324 9351851
+                                </a>
+                            </InfoBand>
+                            <button type="submit" className="btn btn-gradient auth-submit w-100" disabled={showLoading || isSubmitting}>
+                                {showLoading ? 'Registering…' : 'Register'}
+                            </button>
+                        </Form>
+                    )}
+                </Formik>
+                <p className="auth-footer-link">
+                    Already have an account? <Link to={ROUTES.LOGIN}>Log in</Link>
+                </p>
             </div>
-            <div className="udevs-sf-field">
-              <input id="signup-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder=" " />
-              <label className="udevs-sf-label" htmlFor="signup-email">Email</label>
-              {errors.email && <span className="udevs-sf-error">{errors.email}</span>}
-            </div>
-            <div className="udevs-sf-field">
-              <input id="signup-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder=" " />
-              <label className="udevs-sf-label" htmlFor="signup-phone">Phone number</label>
-              {errors.phone && <span className="udevs-sf-error">{errors.phone}</span>}
-            </div>
-            <div className="udevs-sf-field">
-              <input id="signup-business" type="text" value={businessName} onChange={(e) => setBusinessName(e.target.value)} placeholder=" " />
-              <label className="udevs-sf-label" htmlFor="signup-business">Business name (optional)</label>
-            </div>
-            <div className="udevs-sf-field">
-              <input id="signup-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder=" " />
-              <label className="udevs-sf-label" htmlFor="signup-password">Password</label>
-              {errors.password && <span className="udevs-sf-error">{errors.password}</span>}
-            </div>
-            <div className="udevs-sf-field">
-              <input id="signup-confirm-password" type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder=" " />
-              <label className="udevs-sf-label" htmlFor="signup-confirm-password">Confirm password</label>
-              {errors.confirmPassword && <span className="udevs-sf-error">{errors.confirmPassword}</span>}
-            </div>
-          </div>
-          <div className="udevs-signup-notice">
-            Looking for a student, instructor or HR account? These are created by the UDevs admin. Contact us on WhatsApp{' '}
-            <a href="https://wa.me/923249351851" target="_blank" rel="noopener noreferrer">03249351851</a>.
-          </div>
-          <button type="submit" className="udevs-signup-submit" disabled={props.showLoading}>
-            {props.showLoading ? 'Registering…' : 'Register'}
-          </button>
-        </form>
-        <p className="udevs-signup-login-link">
-          Already have an account? <Link to={ROUTES.LOGIN}>Log in</Link>
-        </p>
-      </div>
-    </main>
-  );
+        </main>
+    );
 };
 
-const mapStateToProps = (state) => {
-  return {
-    errorMessage: state.auth.errorMessage,
-    successMessage: state.auth.successMessage,
-    showLoading: state.auth.showLoading,
-  };
-};
-
-export default connect(mapStateToProps)(Register);
+export default Signup;
