@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { Dropdown } from "react-bootstrap";
 
 import { Logout } from "../../../store/actions/AuthActions";
-import { ROLE_MENUS, ROLE_LABELS, ROLE_HEADER_LINKS, rolePages } from "./roleMenus";
+import { ROLE_MENUS, ROLE_HEADER_LINKS, rolePages } from "./roleMenus";
 import { useRole } from "./useRole";
 import { usePageHeaderConfig } from "./PageHeaderContext";
+import { useCurrentUser } from "./useCurrentUser";
 import Avatar from "../../components/common/Avatar";
 
 /**
- * UDevs Hub top header (design: title on the left; page actions, role chip, avatar + name on the right).
+ * UDevs Hub top header: title on the left; page actions, icon links, then avatar and user name. The role is shown on the Settings / Profile page.
  *
  * The header is dynamic. By default the title is the name of the sidebar item for the current URL.
  * A page can change it with usePageHeader() from ./PageHeaderContext:
@@ -27,31 +28,12 @@ const findMenuItem = (pathname) => {
 	return null;
 };
 
-/** Display name of the logged-in user (falls back to the e-mail name, then "User"). */
-const useUserName = () => {
-	const auth = useSelector((state) => state.auth.auth) || {};
-	if (auth.name) return auth.name;
-	if (auth.displayName) return auth.displayName;
-	if (auth.email) {
-		const prefix = auth.email.split("@")[0];
-		return prefix.charAt(0).toUpperCase() + prefix.slice(1);
-	}
-	return "User";
-};
-
-/** Profile photo of the logged-in user, if the account has one. */
-const useUserPhoto = () => {
-	const auth = useSelector((state) => state.auth.auth) || {};
-	return auth.avatar || auth.photoURL || auth.profileImage || null;
-};
-
 const Header = () => {
 	const { pathname } = useLocation();
 	const navigate = useNavigate();
 	const dispatch = useDispatch();
 	const role = useRole();
-	const userName = useUserName();
-	const userPhoto = useUserPhoto();
+	const { name: userName, photo: userPhoto } = useCurrentUser();
 	const config = usePageHeaderConfig();
 
 	// Stick the header to the top after scrolling
@@ -63,7 +45,6 @@ const Header = () => {
 	}, []);
 
 	const title = config.title ?? findMenuItem(pathname)?.title ?? "Dashboard";
-	const showRole = config.showRole ?? true;
 	const showUser = config.showUser ?? true;
 	const profileItem = (ROLE_MENUS[role] || []).find((item) => item.to?.endsWith("/profile"));
 	const headerLinks = ROLE_HEADER_LINKS[role] || [];
@@ -95,8 +76,6 @@ const Header = () => {
 									<i className={link.icon} />
 								</Link>
 							))}
-
-							{showRole && <span className="chip chip-info">{ROLE_LABELS[role] || role}</span>}
 
 							{showUser && (
 								<Dropdown align="end">

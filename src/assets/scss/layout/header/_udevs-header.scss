@@ -1,5 +1,5 @@
 // =====================================================================
-// UDevs Hub top header (design: title left; actions, role chip, avatar + name right)
+// UDevs Hub top header: title left; actions, icon links, avatar + user name
 // =====================================================================
 
 .udevs-header {
@@ -22,13 +22,6 @@
 		display: flex;
 		align-items: center;
 		gap: 12px;
-
-		// Role chip is a little larger here than in tables
-		.chip {
-			font-size: 12px;
-			line-height: 18px;
-			padding: 5px 14px;
-		}
 	}
 
 	.udevs-header-actions {
@@ -94,7 +87,7 @@
 
 	.udevs-user-name {
 		font-size: 14px;
-		line-height: 20px;
+		line-height: 18px;
 		font-weight: 600;
 		color: $navy;
 		white-space: nowrap;

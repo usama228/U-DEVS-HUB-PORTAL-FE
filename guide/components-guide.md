@@ -54,13 +54,13 @@ src/
 | Login | `/login` | `pages/auth/Login.jsx` | Affaq |
 | Sign up | `/signup` | `pages/auth/Signup.jsx` | Affaq |
 | Customer overview | `/customer/overview` | `pages/customer/CustomerOverview.jsx` | Vaneeza |
-| Admin overview | `/admin/overview` | `pages/admin/AdminOverview.jsx` (demo now) | Sana |
+| Admin overview | `/admin/overview` | `pages/admin/AdminOverview.jsx` (**reference page**) | Ayesha |
 | Admin users | `/admin/users` | `pages/admin/AdminUsers.jsx` | Sana |
 | Admin add user | `/admin/users/add` | `pages/admin/AdminAddUser.jsx` | Sana |
 | Admin courses | `/admin/courses` | `pages/admin/AdminCourses.jsx` | Taiba |
 | Admin classes | `/admin/classes` | `pages/admin/AdminClasses.jsx` | Taiba |
-| Admin enrollments | `/admin/enrollments` | `pages/admin/AdminEnrollments.jsx` | Liza |
-| Admin attendance | `/admin/attendance` | `pages/admin/AdminAttendance.jsx` | Liza |
+| Admin enrollments | `/admin/enrollments` | `pages/admin/AdminEnrollments.jsx` | Affaq |
+| Admin attendance | `/admin/attendance` | `pages/admin/AdminAttendance.jsx` | Asiya |
 
 All other screens (HR, instructor, student, customer services/courses, admin recruitment, activity log,
 admin services, AI Assistant, profile) also have placeholder files and are not assigned yet.
@@ -97,6 +97,11 @@ The page is already connected to its route and the sidebar.
 If your page has its own parts (a form, a card list), put them in `src/jsx/components/AdminCourses/`.
 
 ### Step 3: Build the screen with static data first
+
+> **See a finished example first:** `pages/admin/AdminOverview.jsx` is the reference page. It loads data
+> from services (`DashboardService`, `EnrollmentService`), uses only shared components (no page CSS, no
+> inline styles, no hard-coded colours), handles loading and error states, and shows the logged-in
+> user's name with `useCurrentUser`. Copy its structure for your page.
 
 Match the design pack exactly, using only shared components and UI kit classes:
 
@@ -234,7 +239,7 @@ Every page needs a **loading**, an **empty** and an **error** state.
 ## 4. The top header (dynamic)
 
 The header shows the **page title** on the left. On the right it shows **page buttons**,
-the **role chip** and the **avatar + name** (with a Profile / Log out menu).
+the **avatar + user name** (with a Profile / Log out menu).
 
 The title is the sidebar item's name by default, so most pages need nothing.
 To change it, call `usePageHeader` at the top of your page:
@@ -250,7 +255,6 @@ usePageHeader({
             Add user
         </button>
     ),
-    showRole: true,                              // optional: hide the role chip with false
     showUser: true,                              // optional: hide avatar + name with false
 });
 ```
@@ -258,6 +262,9 @@ usePageHeader({
 - It resets automatically when you leave the page.
 - If the title depends on data (e.g. the user's name after loading), pass the value in the
   second argument so the header updates: `usePageHeader({ title: \`Welcome, ${name}\` }, [name]);`
+- For the logged-in user's name use the shared hook, never a typed-in name:
+  `const { firstName } = useCurrentUser();` (from `layouts/nav/useCurrentUser`), then
+  `usePageHeader({ title: \`Welcome, ${firstName}\` }, [firstName]);`
 - Use `btn-sm` for header buttons.
 
 ### Header icon links (e.g. the admin Settings gear)
@@ -461,7 +468,7 @@ The toast container is already in the layout. Don't add another one.
 ## 10. Testing as different roles
 
 In development, the sidebar has **Switch profile** above **Log out**. Click it and choose
-Admin, HR, Instructor, Student or Customer. The menu, the role chip and the allowed routes change.
+Admin, HR, Instructor, Student or Customer. The menu and the allowed routes change; the role itself is shown on the Settings / Profile page.
 
 It only shows in `npm run dev` and only when no real login role exists.
 
