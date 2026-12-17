@@ -18,7 +18,11 @@ $udevs-sb-icon: #9FB0D4;
 $udevs-sb-gradient: linear-gradient(135deg, #272966 0%, #27658C 55%, #21A9BF 100%);
 
 // ---------- Logo area ----------
+// Divider under the logo, and the sidebar's right line continued up beside the
+// logo so the logo area and the header are separated like in the design.
 .nav-header {
+	border-right: 1px solid $udevs-sb-line;
+
 	&::after {
 		content: '';
 		position: absolute;

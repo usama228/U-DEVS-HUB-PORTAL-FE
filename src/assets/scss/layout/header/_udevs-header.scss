@@ -4,16 +4,16 @@
 
 .udevs-header {
 	.udevs-header-title {
-		font-size: 19px;
-		line-height: 26px;
+		font-size: 22px;
+		line-height: 30px;
 		font-weight: 700;
 		color: $navy;
 		margin: 0;
 	}
 
 	.udevs-header-subtitle {
-		font-size: 12px;
-		line-height: 16px;
+		font-size: 13px;
+		line-height: 18px;
 		color: $muted;
 		margin: 2px 0 0;
 	}
@@ -21,7 +21,14 @@
 	.udevs-header-right {
 		display: flex;
 		align-items: center;
-		gap: 10px;
+		gap: 12px;
+
+		// Role chip is a little larger here than in tables
+		.chip {
+			font-size: 12px;
+			line-height: 18px;
+			padding: 5px 14px;
+		}
 	}
 
 	.udevs-header-actions {
@@ -32,14 +39,14 @@
 
 	// Round icon link (e.g. admin Settings gear)
 	.udevs-header-icon {
-		width: 36px;
-		height: 36px;
+		width: 40px;
+		height: 40px;
 		border-radius: 50%;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		color: $muted;
-		font-size: 16px;
+		font-size: 17px;
 		border: 1px solid $line;
 		background: $white;
 		transition: all 0.2s ease;
@@ -62,10 +69,10 @@
 	.udevs-user-toggle {
 		display: flex;
 		align-items: center;
-		gap: 8px;
+		gap: 10px;
 		background: transparent;
 		border: 0;
-		padding: 4px 6px;
+		padding: 4px 8px 4px 4px;
 		border-radius: 10px;
 
 		&::after {
@@ -78,10 +85,19 @@
 		}
 	}
 
+	// Header avatar: 40px circle, initials centred (or the profile photo)
+	.udevs-user-toggle .avatar.udevs-avatar {
+		width: 40px;
+		height: 40px;
+		font-size: 14px;
+	}
+
 	.udevs-user-name {
-		font-size: 12px;
-		font-weight: 500;
-		color: $muted;
+		font-size: 14px;
+		line-height: 20px;
+		font-weight: 600;
+		color: $navy;
+		white-space: nowrap;
 	}
 
 	.udevs-user-menu {
@@ -141,4 +157,14 @@
 	.content-body {
 		background-color: $white;
 	}
+}
+
+// ---------------------------------------------------------------------
+// Footer: centre the copyright on the whole window, not only the content area.
+// The template's .out-footer.style-2 shrinks the footer to the content column.
+// ---------------------------------------------------------------------
+.footer.out-footer.style-2 {
+	width: 100%;
+	margin-left: 0;
+	margin-right: 0;
 }
