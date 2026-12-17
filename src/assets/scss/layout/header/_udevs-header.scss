@@ -165,6 +165,32 @@
 // ---------------------------------------------------------------------
 .footer.out-footer.style-2 {
 	width: 100%;
-	margin-left: 0;
-	margin-right: 0;
+	margin: 0;
+	padding: 0;
+	height: 44px; // keep in sync with the content-body min-height in index.jsx
+
+	.copyright {
+		padding: 12px 0;
+
+		p {
+			line-height: 20px;
+		}
+	}
+}
+
+// ---------------------------------------------------------------------
+// Content spacing (all app pages): a little less space above the content and
+// no gap under the last row of cards, so a normal page plus the footer fits
+// on a laptop screen without scrolling.
+// ---------------------------------------------------------------------
+.content-body > .container-fluid {
+	padding-top: 1.25rem;
+	padding-bottom: 1rem;
+
+	// Last row of a page: drop the Bootstrap mb-3/mb-4 under its columns.
+	// !important is needed to beat Bootstrap's own !important margin utilities.
+	> .row:last-child > [class*="col"],
+	> .card:last-child {
+		margin-bottom: 0 !important;
+	}
 }
