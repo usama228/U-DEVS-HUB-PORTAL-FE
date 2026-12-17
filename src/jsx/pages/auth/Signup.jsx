@@ -6,7 +6,6 @@ import {
   loadingToggleAction,
   signupAction,
 } from '../../../store/actions/AuthActions';
-import './Signup.css';
 
 const SERVICES = ['Services', 'Courses', 'Both'];
 
