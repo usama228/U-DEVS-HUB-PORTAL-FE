@@ -39,12 +39,19 @@ const useUserName = () => {
 	return "User";
 };
 
+/** Profile photo of the logged-in user, if the account has one. */
+const useUserPhoto = () => {
+	const auth = useSelector((state) => state.auth.auth) || {};
+	return auth.avatar || auth.photoURL || auth.profileImage || null;
+};
+
 const Header = () => {
 	const { pathname } = useLocation();
 	const navigate = useNavigate();
 	const dispatch = useDispatch();
 	const role = useRole();
 	const userName = useUserName();
+	const userPhoto = useUserPhoto();
 	const config = usePageHeaderConfig();
 
 	// Stick the header to the top after scrolling
@@ -94,7 +101,7 @@ const Header = () => {
 							{showUser && (
 								<Dropdown align="end">
 									<Dropdown.Toggle as="button" type="button" className="udevs-user-toggle">
-										<Avatar name={userName} size="sm" />
+										<Avatar name={userName} src={userPhoto} />
 										<span className="udevs-user-name">{userName}</span>
 									</Dropdown.Toggle>
 									<Dropdown.Menu className="udevs-user-menu">
