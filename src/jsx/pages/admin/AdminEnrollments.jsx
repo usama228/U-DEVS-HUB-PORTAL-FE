@@ -9,10 +9,9 @@ import {
     getEnrollmentData,
     updateEnrollment,
 } from '../../../services/EnrollmentService';
+import { CLASS_OPTIONS, COURSE_OPTIONS } from '../../../services/adminCatalog';
 import { Avatar, DataTable, FilterTabs, FormField, StatusChip } from '../../components/common';
 import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
-
-const CLASS_OPTIONS = ['FS-01', 'GD-02', 'EC-01', 'AI-01'];
 
 const ENROLLMENT_FORM_INITIAL_VALUES = {
     student: '',
@@ -146,7 +145,7 @@ const AdminEnrollments = () => {
                 <div className="d-flex flex-wrap gap-1">
                     <button
                         type="button"
-                        className="btn btn-gradient btn-sm"
+                        className="btn btn-primary btn-sm"
                         disabled={savingId === enrollment.id}
                         onClick={() => changeEnrollment(enrollment, { status: 'approved' })}
                     >
@@ -228,10 +227,9 @@ const AdminEnrollments = () => {
                                 <FormField name="student" label="Student name" placeholder="Student name" />
                                 <FormField name="phone" label="Phone number" placeholder="Phone number" />
                                 <FormField name="course" label="Course" as="select">
-                                    <option value="Full Stack">Full Stack</option>
-                                    <option value="Graphics Designer">Graphics Designer</option>
-                                    <option value="Ecommerce">Ecommerce</option>
-                                    <option value="AI Content">AI Content</option>
+                                    {COURSE_OPTIONS.map((course) => (
+                                        <option key={course} value={course}>{course}</option>
+                                    ))}
                                 </FormField>
                                 <FormField name="classCode" label="Assign class" as="select">
                                     {CLASS_OPTIONS.map((classCode) => (
