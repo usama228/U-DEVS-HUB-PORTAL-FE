@@ -1,88 +1,172 @@
 
-import { useEffect, useMemo, useState } from "react";
-import { toast } from "react-toastify";
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { toast } from 'react-toastify';
 
-import { DataTable } from "../../components/common";
-import { usePageHeader } from "../../layouts/nav/PageHeaderContext";
+import {
+    DataTable,
+    StatCard,
+    AttendanceToggle,
+    StatusChip,
+    SelectInput,
+    DatePickerInput,
+    EditButton,
+} from '../../components/common';
 
-const INITIAL_STUDENTS = [
-    { id: 1, name: "Ayesha Khan", status: "Present" },
-    { id: 2, name: "Ali Raza", status: "Late" },
-    { id: 3, name: "Hira Noor", status: "Absent" },
-    { id: 4, name: "Zain Ahmed", status: "Present" },
-    { id: 5, name: "Maha Tariq", status: "Present" },
+import {
+    getAttendance,
+    saveAttendance,
+} from '../../../services/AttendanceService';
+
+import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
+
+const CLASS_OPTIONS = [
+    { value: 'FS-01', label: 'FS-01 Full Stack' },
+    { value: 'GD-02', label: 'GD-02 Graphics Designer' },
+    { value: 'EC-01', label: 'EC-01 Ecommerce' },
+    { value: 'AI-01', label: 'AI-01 AI Content' },
+];
+
+const getTodayDate = () => {
+    const today = new Date();
+
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+};
+
+const STAT_ITEMS = [
+    { key: 'present', label: 'Present' },
+    { key: 'late', label: 'Late' },
+    { key: 'absent', label: 'Absent' },
+    { key: 'rate', label: 'Rate', suffix: '%' },
 ];
 
 const AdminAttendance = () => {
     const [students, setStudents] = useState([]);
+    const [classCode, setClassCode] = useState('FS-01');
+    const [date, setDate] = useState(getTodayDate());
+
     const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [loadError, setLoadError] = useState(false);
+    const [retryCount, setRetryCount] = useState(0);
 
-    const selectedClass = "FS-01 Full Stack";
-    const selectedDate = "31 Oct 2026";
+    const [editingStudentId, setEditingStudentId] = useState(null);
+    const [originalStatus, setOriginalStatus] = useState(null);
 
-    const colors = {
-        heading: "#252B50",
-        blue: "#286483",
-        label: "#35A9B5",
-        text: "#626B80",
-        border: "#DFE5E8",
-        tableHeader: "#EAF6FA",
-        present: "#25A782",
-        late: "#F0AB38",
-        absent: "#DF5B78",
-    };
+    // Load attendance whenever class or date changes
+    useEffect(() => {
+        let isActive = true;
 
+        const loadStudents = async () => {
+            setLoading(true);
+            setLoadError(false);
+            setStudents([]);
+            setEditingStudentId(null);
+            setOriginalStatus(null);
+
+            try {
+                const data = await getAttendance(classCode, date);
+
+                if (isActive) {
+                    setStudents(data);
+                }
+            } catch {
+                if (isActive) {
+                    setLoadError(true);
+                    toast.error('Could not load attendance');
+                }
+            } finally {
+                if (isActive) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        loadStudents();
+
+        return () => {
+            isActive = false;
+        };
+    }, [classCode, date, retryCount]);
+
+    // Save attendance
+    const handleSaveAttendance = useCallback(async () => {
+        if (loading || loadError || saving) return;
+
+        if (editingStudentId !== null) {
+            toast.info('Please finish editing the student first.');
+            return;
+        }
+
+        setSaving(true);
+
+        try {
+            await saveAttendance(classCode, date, students);
+            toast.success('Attendance saved successfully');
+        } catch {
+            toast.error('Could not save attendance');
+        } finally {
+            setSaving(false);
+        }
+    }, [
+        classCode,
+        date,
+        students,
+        loading,
+        loadError,
+        saving,
+        editingStudentId,
+    ]);
+
+    // Page header
     usePageHeader({
-        title: "Attendance",
+        title: 'Attendance',
         actions: (
             <button
                 type="button"
                 className="btn btn-gradient btn-sm"
                 onClick={handleSaveAttendance}
+                disabled={loading || loadError || saving}
             >
-                Save attendance
+                {saving ? 'Saving...' : 'Save attendance'}
             </button>
         ),
     });
 
-    function handleSaveAttendance() {
-        console.log("Attendance Data:", {
-            class: selectedClass,
-            date: selectedDate,
-            students,
-        });
-
-        toast.success("Attendance saved successfully");
-    }
-
-    useEffect(() => {
-        setStudents(INITIAL_STUDENTS);
-        setLoading(false);
-    }, []);
-
-    const summary = useMemo(() => {
+    // Calculate attendance statistics
+    const attendanceSummary = useMemo(() => {
         const present = students.filter(
-            (s) => s.status === "Present"
+            (student) => student.status === 'present'
         ).length;
 
         const late = students.filter(
-            (s) => s.status === "Late"
+            (student) => student.status === 'late'
         ).length;
 
         const absent = students.filter(
-            (s) => s.status === "Absent"
+            (student) => student.status === 'absent'
         ).length;
 
         const rate = students.length
-            ? Math.round(((present + late) / students.length) * 100)
+            ? Math.round((present / students.length) * 100)
             : 0;
 
         return { present, late, absent, rate };
     }, [students]);
 
+    // Start editing a student
+    const handleEdit = (student) => {
+        setEditingStudentId(student.id);
+        setOriginalStatus(student.status);
+    };
+
+    // Update student status
     const handleStatusChange = (studentId, status) => {
-        setStudents((previous) =>
-            previous.map((student) =>
+        setStudents((current) =>
+            current.map((student) =>
                 student.id === studentId
                     ? { ...student, status }
                     : student
@@ -90,199 +174,163 @@ const AdminAttendance = () => {
         );
     };
 
-    const summaryItems = [
-        { label: "Present", value: summary.present },
-        { label: "Late", value: summary.late },
-        { label: "Absent", value: summary.absent },
-        { label: "Rate", value: `${summary.rate}%` },
-    ];
+    // Finish editing
+    const handleDone = () => {
+        setEditingStudentId(null);
+        setOriginalStatus(null);
+    };
 
+    // Cancel editing and restore previous status
+    const handleCancel = (studentId) => {
+        setStudents((current) =>
+            current.map((student) =>
+                student.id === studentId
+                    ? { ...student, status: originalStatus }
+                    : student
+            )
+        );
+
+        setEditingStudentId(null);
+        setOriginalStatus(null);
+    };
+
+    // Table columns
     const columns = [
         {
-            key: "name",
-            title: "Student",
+            key: 'name',
+            title: 'Student',
             render: (student) => (
-                <span style={{
-                    fontSize: "14px",
-                    fontWeight: 500,
-                    color: colors.heading,
-                }}>
+                <span className="fw-medium">
                     {student.name}
                 </span>
             ),
         },
         {
-            key: "status",
-            title: "Status",
+            key: 'status',
+            title: 'Status',
             render: (student) => (
-                <div className="d-flex align-items-center">
-                    {["Present", "Late", "Absent"].map((status) => {
-                        const active = student.status === status;
+                editingStudentId === student.id ? (
+                    <AttendanceToggle
+                        value={student.status}
+                        onChange={(status) =>
+                            handleStatusChange(student.id, status)
+                        }
+                    />
+                ) : (
+                    <StatusChip status={student.status} />
+                )
+            ),
+        },
+        {
+            key: 'action',
+            title: 'Action',
+            render: (student) => (
+                <div className="d-flex align-items-center gap-2">
+                    {editingStudentId === student.id ? (
+                        <>
+                            <EditButton
+                                label="Done"
+                                onClick={handleDone}
+                            />
 
-                        const statusColor = {
-                            Present: colors.present,
-                            Late: colors.late,
-                            Absent: colors.absent,
-                        };
-
-                        return (
                             <button
-                                key={status}
                                 type="button"
-                                aria-pressed={active}
-                                onClick={() =>
-                                    handleStatusChange(student.id, status)
-                                }
-                                style={{
-                                    minWidth: "65px",
-                                    height: "34px",
-                                    padding: "0 12px",
-                                    fontSize: "13px",
-                                    fontWeight: 400,
-                                    color: active ? "#FFFFFF" : colors.text,
-                                    backgroundColor: active
-                                        ? statusColor[status]
-                                        : "#FFFFFF",
-                                    border: "1px solid #E1E5E9",
-                                    borderRadius:
-                                        status === "Present"
-                                            ? "9px 0 0 9px"
-                                            : status === "Absent"
-                                                ? "0 9px 9px 0"
-                                                : "0",
-                                    marginLeft: status === "Present" ? 0 : "-1px",
-                                    cursor: "pointer",
-                                }}
+                                className="btn btn-outline-secondary btn-sm"
+                                onClick={() => handleCancel(student.id)}
                             >
-                                {status}
+                                Cancel
                             </button>
-                        );
-                    })}
+                        </>
+                    ) : (
+                        <EditButton
+                            onClick={() => handleEdit(student)}
+                            disabled={
+                                editingStudentId !== null ||
+                                saving ||
+                                loading
+                            }
+                        />
+                    )}
                 </div>
             ),
         },
     ];
 
-    const informationCardStyle = {
-        border: `1px solid ${colors.border}`,
-        borderRadius: "13px",
-        background: "#FFFFFF",
-        minHeight: "73px",
-        padding: "13px 16px",
-        boxShadow: "0 1px 3px rgba(30, 50, 70, 0.03)",
-    };
-
     return (
         <>
-            {/* Class and Date */}
+            {/* Attendance Summary - Four Cards in One Row */}
             <div className="row g-3 mb-3">
-
-                <div className="col-md-6">
-                    <div style={informationCardStyle}>
-                        <div style={{
-                            color: colors.label,
-                            fontSize: "13px",
-                            fontWeight: 700,
-                            marginBottom: "4px",
-                        }}>
-                            Class
-                        </div>
-
-                        <div style={{
-                            color: colors.text,
-                            fontSize: "16px",
-                            fontWeight: 400,
-                        }}>
-                            {selectedClass}
-                        </div>
-                    </div>
-                </div>
-
-                <div className="col-md-6">
-                    <div style={informationCardStyle}>
-                        <div style={{
-                            color: colors.label,
-                            fontSize: "13px",
-                            fontWeight: 700,
-                            marginBottom: "4px",
-                        }}>
-                            Date
-                        </div>
-
-                        <div style={{
-                            color: colors.text,
-                            fontSize: "16px",
-                            fontWeight: 400,
-                        }}>
-                            {selectedDate}
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-            {/* Attendance Summary */}
-            <div className="row g-3 mb-3">
-
-                {summaryItems.map((item) => (
-                    <div className="col-6 col-xl-3" key={item.label}>
-                        <div
-                            style={{
-                                border: `1px solid ${colors.border}`,
-                                borderRadius: "14px",
-                                background: "#FFFFFF",
-                                minHeight: "112px",
-                                padding: "19px 16px",
-                                boxShadow: "0 1px 3px rgba(30, 50, 70, 0.03)",
-                            }}
-                        >
-                            <h3 style={{
-                                color: colors.blue,
-                                fontSize: "32px",
-                                fontWeight: 700,
-                                lineHeight: 1.2,
-                                margin: "0 0 11px",
-                            }}>
-                                {item.value}
-                            </h3>
-
-                            <p style={{
-                                color: colors.text,
-                                fontSize: "14px",
-                                fontWeight: 400,
-                                margin: 0,
-                            }}>
-                                {item.label}
-                            </p>
-                        </div>
+                {STAT_ITEMS.map((item) => (
+                    <div
+                        key={item.key}
+                        className="col-6 col-lg-3"
+                    >
+                        <StatCard
+                            value={
+                                loading
+                                    ? undefined
+                                    : `${attendanceSummary[item.key]}${item.suffix || ''}`
+                            }
+                            label={item.label}
+                            loading={loading}
+                        />
                     </div>
                 ))}
-
             </div>
 
-            {/* Attendance Table */}
-            <div className="row">
-                <div className="col-12">
-                    <div
-                        className="card"
-                        style={{
-                            border: `1px solid ${colors.border}`,
-                            borderRadius: "16px",
-                            padding: "7px",
-                            background: "#FFFFFF",
-                            boxShadow: "0 1px 3px rgba(30, 50, 70, 0.03)",
-                        }}
-                    >
-                        <div className="card-body p-0">
-                            <DataTable
-                                columns={columns}
-                                rows={students}
-                                loading={loading}
-                                pageSize={10}
-                                emptyText="No students found."
-                            />
+            {/* Class and Date Filters - Right Side */}
+            <div className="row g-3 justify-content-end mb-3">
+                <div className="col-12 col-sm-6 col-lg-3">
+                    <SelectInput
+                        label="Select Class"
+                        name="classCode"
+                        value={classCode}
+                        options={CLASS_OPTIONS}
+                        onChange={setClassCode}
+                        disabled={saving}
+                    />
+                </div>
+
+                <div className="col-12 col-sm-6 col-lg-3">
+                    <DatePickerInput
+                        label="Select Date"
+                        name="attendanceDate"
+                        value={date}
+                        onChange={setDate}
+                        disabled={saving}
+                    />
+                </div>
+            </div>
+
+            {/* Students Attendance Table */}
+            <div className="card mb-0">
+                <div className="card-body">
+                    {loadError ? (
+                        <div className="text-center py-5">
+                            <p className="mb-3">
+                                Attendance could not be loaded.
+                                Please try again.
+                            </p>
+
+                            <button
+                                type="button"
+                                className="btn btn-primary btn-sm"
+                                onClick={() =>
+                                    setRetryCount((count) => count + 1)
+                                }
+                            >
+                                Try again
+                            </button>
                         </div>
-                    </div>
+                    ) : (
+                        <DataTable
+                            columns={columns}
+                            rows={students}
+                            loading={loading}
+                            pageSize={10}
+                            emptyText="No students found for this class."
+                        />
+                    )}
                 </div>
             </div>
         </>
