@@ -8,7 +8,6 @@ import { createContext, useContext, useLayoutEffect, useMemo, useState } from 'r
  *     title: 'Users',                         // default: the sidebar item's name
  *     subtitle: 'All accounts and documents',  // optional small line under the title
  *     actions: <button className="btn btn-gradient btn-sm">Add user</button>,  // optional buttons
- *     showRole: true,                         // role chip (default true)
  *     showUser: true,                         // avatar + name + menu (default true)
  *   }, [deps]);                               // re-apply when these values change
  *

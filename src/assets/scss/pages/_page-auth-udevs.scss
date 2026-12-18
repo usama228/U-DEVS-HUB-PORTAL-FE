@@ -1,0 +1,240 @@
+// ============================================================
+// UDevs auth pages — layout only.
+// Controls come from the UI kit: btn-gradient, filter-tabs,
+// field-box/field-label (via FormField) and info-band.
+// ============================================================
+
+// ---------- Login: split screen ----------
+.auth-split {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.auth-split__panel {
+  width: 48%;
+  height: 100%;
+  background: $brand-gradient;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 52px;
+  box-sizing: border-box;
+}
+
+.auth-logo-box {
+  width: 175px;
+  height: 82px;
+  background: $white;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  box-sizing: border-box;
+
+  img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+}
+
+.auth-welcome {
+  h1 {
+    font-size: 2.125rem; // 34px
+    font-weight: 700;
+    line-height: 1.25;
+    margin: 0 0 14px;
+    color: $white;
+  }
+
+  p {
+    font-size: 1rem;
+    margin: 0;
+    color: rgba($white, 0.92);
+  }
+}
+
+.auth-split__main {
+  width: 52%;
+  height: 100%;
+  background: $white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 40px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.auth-split__form {
+  width: 100%;
+  max-width: 556px;
+}
+
+.auth-mobile-logo {
+  display: none;
+  width: 140px;
+  height: 66px;
+  background: $white;
+  border: 1px solid $line;
+  border-radius: 12px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  box-sizing: border-box;
+  margin-bottom: 28px;
+
+  img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+}
+
+.auth-form-title {
+  font-size: 1.5rem; // 24px
+  font-weight: 700;
+  color: $navy;
+  margin: 0 0 8px;
+}
+
+.auth-form-subtitle {
+  font-size: 0.9375rem;
+  color: $muted;
+  margin: 0 0 28px;
+}
+
+// ---------- Shared auth controls ----------
+.auth-submit {
+  height: 52px;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 12px;
+  margin-top: 8px;
+}
+
+.auth-footer-link {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 0.875rem;
+  color: $muted;
+
+  a {
+    color: $cyan;
+    font-weight: 600;
+    text-decoration: underline;
+
+    &:hover {
+      color: $ocean;
+    }
+  }
+}
+
+// ---------- Signup: borderless page ----------
+.auth-page {
+  min-height: 100vh;
+  width: 100%;
+  background: $white;
+  padding: 42px 24px 60px;
+  box-sizing: border-box;
+}
+
+.auth-page__container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.auth-page__title {
+  font-size: 1.625rem; // 26px
+  font-weight: 700;
+  color: $navy;
+  margin: 0 0 20px;
+}
+
+.auth-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 24px;
+
+  // FormField wraps each control in .mb-3; the grid gap owns spacing here.
+  > * {
+    margin-bottom: 0;
+  }
+}
+
+.auth-page .info-band {
+  margin-bottom: 0;
+}
+
+// ---------- Responsive (project breakpoints) ----------
+@include respond('tab-land') {
+  .auth-split__panel {
+    width: 44%;
+    padding: 40px;
+  }
+
+  .auth-split__main {
+    width: 56%;
+    padding: 40px 32px;
+  }
+
+  .auth-welcome h1 {
+    font-size: 1.75rem;
+  }
+}
+
+@include respond('tab-port') {
+  .auth-split__panel {
+    display: none;
+  }
+
+  .auth-split__main {
+    width: 100%;
+  }
+
+  .auth-mobile-logo {
+    display: flex;
+  }
+
+  .auth-split__form {
+    max-width: 480px;
+  }
+
+  .auth-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+@include respond('phone') {
+  .auth-split__main {
+    padding: 32px 20px;
+    align-items: flex-start;
+    padding-top: 48px;
+  }
+
+  .auth-split__form {
+    max-width: 100%;
+  }
+
+  .auth-form-title {
+    font-size: 1.375rem;
+  }
+
+  .auth-page {
+    padding: 28px 16px 48px;
+  }
+
+  .auth-page__title {
+    font-size: 1.375rem;
+  }
+
+  .auth-page .info-band {
+    padding: 14px 18px;
+    line-height: 1.5;
+  }
+}
