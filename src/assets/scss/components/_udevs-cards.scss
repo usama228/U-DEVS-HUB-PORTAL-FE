@@ -59,7 +59,15 @@
 		margin: 0;
 		font-size: 11px;
 		line-height: 16px;
+		overflow-wrap: anywhere;
 	}
+}
+
+// Card in a row of ProfileCards that only holds a centred chip ("3 admins · full access")
+.profile-card-note {
+	display: flex;
+	align-items: center;
+	justify-content: center;
 }
 
 // ---------- Info band ----------

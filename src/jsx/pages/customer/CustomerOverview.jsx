@@ -1,23 +1,51 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import { StatCard, InfoCard, DataTable, StatusChip } from '../../components/common';
 import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
 import { ROUTES } from '../../routes/paths';
+import { getCustomerServices } from '../../../services/CustomerService';
 
-// Static data until the API is ready (matches the design)
-const STATS = [
-    { id: 1, value: 2, label: 'Active services' },
-    { id: 2, value: 1, label: 'Pending request' },
-    { id: 3, value: 1, label: 'Domain' },
-];
-
-const SERVICES = [
-    { id: 1, service: 'VPS', name: 'ayeshastore-vps', status: 'active', renewal: '12 Aug 2027', action: 'Manage' },
-    { id: 2, service: 'Domain', name: 'ayeshastore.com', status: 'active', renewal: '12 Aug 2027', action: 'Renew' },
-    { id: 3, service: 'Web Hosting', name: 'portfolio-site', status: 'pending', renewal: 'Awaiting admin', action: null },
-];
+// TODO: confirm this selector matches where the logged-in user is stored in the Redux store
+const selectCurrentUser = (state) => state.auth?.user;
 
 const CustomerOverview = () => {
-    usePageHeader({ title: 'Welcome, Ayesha' });
+    // 1. Name comes from the logged-in user
+    const user = useSelector(selectCurrentUser);
+    const firstName = (user?.name || user?.fullName || '').split(' ')[0];
+    usePageHeader({ title: firstName ? `Welcome, ${firstName}` : 'Welcome' }, [firstName]);
+
+    // 3. Data comes from the service, with loading and error states
+    const [services, setServices] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+        let ignore = false;
+        getCustomerServices()
+            .then((data) => {
+                if (!ignore) setServices(data);
+            })
+            .catch((err) => {
+                if (!ignore) setError(err.message);
+            })
+            .finally(() => {
+                if (!ignore) setLoading(false);
+            });
+        return () => {
+            ignore = true;
+        };
+    }, []);
+
+    // 2. Counts are worked out from the data
+    const stats = useMemo(
+        () => [
+            { id: 1, value: services.filter((s) => s.status === 'active').length, label: 'Active services' },
+            { id: 2, value: services.filter((s) => s.status === 'pending').length, label: 'Pending request' },
+            { id: 3, value: services.filter((s) => s.service === 'Domain').length, label: 'Domain' },
+        ],
+        [services]
+    );
 
     const columns = [
         { key: 'service', title: 'Service' },
@@ -40,9 +68,9 @@ const CustomerOverview = () => {
     return (
         <>
             <div className="row">
-                {STATS.map((s) => (
+                {stats.map((s) => (
                     <div key={s.id} className="col-md-4 mb-4">
-                        <StatCard value={s.value} label={s.label} />
+                        <StatCard value={s.value} label={s.label} loading={loading} />
                     </div>
                 ))}
             </div>
@@ -55,7 +83,8 @@ const CustomerOverview = () => {
                             Request new service
                         </button>
                     </div>
-                    <DataTable columns={columns} rows={SERVICES} />
+                    {error && <p className="text-danger">Could not load services. Please try again.</p>}
+                    <DataTable columns={columns} rows={services} loading={loading} emptyText="No services yet." />
                 </div>
             </div>
 

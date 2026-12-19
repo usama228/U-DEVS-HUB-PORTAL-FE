@@ -1,0 +1,581 @@
+// =====================================================================
+// UDevs themed inputs that work without Formik:
+//   SelectInput      -> .udevs-select   (react-select)
+//   DatePickerInput  -> .udevs-date + .udevs-calendar (react-datepicker)
+// Plus the table toolbar: .udevs-search, .udevs-toolbar, .udevs-tool-btn,
+// .udevs-tool-menu, .udevs-filter-panel, StatusMenu and .udevs-icon-btn.
+// Same box as the kit's .field-box: white, 1.5px $line border, 10px radius.
+// =====================================================================
+
+$udevs-input-height: 44px;
+
+// ---------- Shared box look ----------
+%udevs-input-box {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: $udevs-input-height;
+  padding: 0 14px;
+  background: $white;
+  border: 1.5px solid $line;
+  border-radius: 10px;
+  font-size: 13px;
+  color: $navy;
+  cursor: pointer;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+
+  &:hover {
+    border-color: $cyan;
+  }
+}
+
+%udevs-input-focus {
+  border-color: $ocean;
+  box-shadow: 0 0 0 3px rgba($cyan, 0.15);
+}
+
+// ---------- Select ----------
+.udevs-select {
+  .udevs-select__control {
+    @extend %udevs-input-box;
+    padding: 0 10px 0 14px;
+
+    &--is-focused,
+    &--menu-is-open {
+      @extend %udevs-input-focus;
+    }
+
+    &--is-disabled {
+      background: $ice;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+  }
+
+  .udevs-select__placeholder {
+    color: $muted;
+  }
+
+  .udevs-select__single-value {
+    color: $navy;
+    font-weight: 500;
+  }
+
+  .udevs-select__indicator {
+    color: $muted;
+    padding: 0 0 0 8px;
+    transition: transform 0.15s ease-in-out;
+  }
+
+  .udevs-select__control--menu-is-open .udevs-select__dropdown-indicator {
+    color: $ocean;
+    transform: rotate(180deg);
+  }
+
+  .udevs-select__menu {
+    margin-top: 6px;
+    padding: 6px;
+    background: $white;
+    border: 1px solid $line;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba($navy, 0.12);
+    z-index: 20;
+  }
+
+  .udevs-select__option {
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: $navy;
+    cursor: pointer;
+
+    &--is-focused {
+      background: $ice;
+      color: $ocean;
+    }
+
+    &--is-selected {
+      background: $brand-gradient;
+      color: $white;
+      font-weight: 600;
+    }
+  }
+}
+
+// Bare: inside a FormField box (the field box draws the border and focus ring)
+.udevs-select.is-bare {
+  .udevs-select__control {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: 12px;
+    line-height: 1.5;
+
+    &--is-focused,
+    &--menu-is-open {
+      border: 0;
+      box-shadow: none;
+    }
+  }
+
+  .udevs-select__single-value,
+  .udevs-select__placeholder {
+    color: $muted;
+    font-weight: 400;
+  }
+
+  .udevs-select__menu {
+    margin-top: 12px;
+  }
+}
+
+// ---------- Date: the visible box ----------
+.udevs-date-wrapper {
+  display: block;
+  width: 100%;
+}
+
+.udevs-date {
+  @extend %udevs-input-box;
+  gap: 8px;
+  text-align: left;
+  font-weight: 500;
+
+  &.is-empty {
+    color: $muted;
+    font-weight: 400;
+  }
+
+  i {
+    color: $muted;
+  }
+
+  &:focus,
+  &:focus-visible {
+    @extend %udevs-input-focus;
+    outline: none;
+
+    i {
+      color: $ocean;
+    }
+  }
+
+  &:disabled {
+    background: $ice;
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
+}
+
+// ---------- Date: the calendar popup ----------
+.react-datepicker-popper {
+  z-index: 20;
+}
+
+.react-datepicker.udevs-calendar {
+  font-family: inherit;
+  padding: 8px;
+  background: $white;
+  border: 1px solid $line;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba($navy, 0.12);
+
+  .react-datepicker__header {
+    background: $white;
+    border-bottom: 1px solid $line;
+    padding-top: 6px;
+  }
+
+  .react-datepicker__current-month {
+    color: $navy;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .react-datepicker__navigation {
+    top: 12px;
+  }
+
+  .react-datepicker__navigation-icon::before {
+    border-color: $muted;
+  }
+
+  .react-datepicker__navigation:hover .react-datepicker__navigation-icon::before {
+    border-color: $ocean;
+  }
+
+  .react-datepicker__day-name {
+    color: $muted;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .react-datepicker__day-name,
+  .react-datepicker__day {
+    width: 2.1rem;
+    line-height: 2.1rem;
+    margin: 2px;
+  }
+
+  .react-datepicker__day {
+    color: $navy;
+    font-size: 13px;
+    border-radius: 8px;
+
+    &:hover {
+      background: $ice;
+      color: $ocean;
+      border-radius: 8px;
+    }
+
+    &--today {
+      font-weight: 700;
+      color: $ocean;
+      box-shadow: inset 0 0 0 1.5px $line;
+    }
+
+    &--selected,
+    &--keyboard-selected {
+      background: $brand-gradient;
+      color: $white;
+      font-weight: 600;
+
+      &:hover {
+        background: $brand-gradient;
+        color: $white;
+      }
+    }
+
+    &--outside-month {
+      color: rgba($muted, 0.45);
+    }
+
+    &--disabled {
+      color: rgba($muted, 0.35);
+      cursor: not-allowed;
+
+      &:hover {
+        background: transparent;
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------
+// Compact size (size="sm") for filter toolbars
+// ---------------------------------------------------------------------
+$udevs-tool-height: 38px;
+
+.udevs-select.is-sm {
+  width: 190px;
+
+  .udevs-select__control {
+    min-height: $udevs-tool-height;
+  }
+}
+
+.udevs-date-wrapper.is-sm {
+  width: auto;
+}
+
+.udevs-date.is-sm {
+  width: auto;
+  min-height: $udevs-tool-height;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+// ---------------------------------------------------------------------
+// Filter toolbar: [select] [Select date] [Filters] [reset]
+// ---------------------------------------------------------------------
+.udevs-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+// Plain toolbar button, same box as the inputs
+.udevs-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: $udevs-tool-height;
+  padding: 0 14px;
+  background: $white;
+  border: 1.5px solid $line;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: $navy;
+  white-space: nowrap;
+  transition: border-color 0.15s ease-in-out, color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+
+  // Same hover and active (open) look as the search box and SelectInput
+  &:hover {
+    border-color: $cyan;
+  }
+
+  &:focus-visible,
+  &.show {
+    @extend %udevs-input-focus;
+    color: $ocean;
+    outline: none;
+  }
+
+  &.dropdown-toggle::after {
+    display: none;
+  }
+
+  // Square icon-only version (reset)
+  &.is-icon {
+    width: $udevs-tool-height;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+// Small pill showing the active report inside the Filters button
+.udevs-tool-badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: $ice;
+  color: $ocean;
+  font-size: 11px;
+}
+
+.udevs-tool-menu {
+  min-width: 200px;
+  padding: 6px;
+  border: 1px solid $line;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba($navy, 0.12);
+
+  .dropdown-header {
+    padding: 6px 10px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: $muted;
+  }
+
+  .dropdown-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: $navy;
+
+    &:hover,
+    &:focus {
+      background: $ice;
+      color: $ocean;
+    }
+
+    &.active {
+      background: $brand-gradient;
+      color: $white;
+      font-weight: 600;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------
+// Attendance mark cell for weekly reports: P / L / A, or "–" for no class
+// ---------------------------------------------------------------------
+.att-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 26px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: $white;
+
+  &.is-present {
+    background: $success;
+  }
+
+  &.is-late {
+    background: $warning;
+  }
+
+  &.is-absent {
+    background: $danger;
+  }
+
+  &.is-none {
+    background: $ice;
+    color: $muted;
+  }
+}
+
+// Phones: toolbar items share the row
+@include respond('phone-land') {
+  .udevs-toolbar {
+    justify-content: stretch;
+
+    .udevs-select.is-sm {
+      width: 100%;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------
+// StatusMenu: a chip you can click to change the status
+// ---------------------------------------------------------------------
+.status-menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  cursor: pointer;
+  transition: box-shadow 0.15s ease-in-out;
+
+  i {
+    font-size: 9px;
+    opacity: 0.8;
+  }
+
+  &:hover,
+  &:focus-visible,
+  &.show {
+    box-shadow: 0 0 0 2px rgba($ocean, 0.25);
+    outline: none;
+  }
+
+  &.dropdown-toggle::after {
+    display: none;
+  }
+
+  &:disabled {
+    cursor: progress;
+    opacity: 0.7;
+  }
+}
+
+// Menu items keep their chip colours; the active row is a light highlight, not the gradient
+.udevs-tool-menu.status-menu {
+  min-width: 150px;
+
+  .dropdown-item.active {
+    background: $ice;
+    color: $ocean;
+  }
+}
+
+// ---------------------------------------------------------------------
+// Small square icon buttons for table actions (view / edit / delete)
+// ---------------------------------------------------------------------
+.udevs-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: $white;
+  border: 1.5px solid $line;
+  border-radius: 8px;
+  font-size: 13px;
+  color: $muted;
+  transition: border-color 0.15s ease-in-out, color 0.15s ease-in-out, background 0.15s ease-in-out;
+
+  &:hover,
+  &:focus-visible {
+    border-color: $ocean;
+    color: $ocean;
+    background: $ice;
+    outline: none;
+  }
+
+  // Edit: blue icon
+  &.is-primary {
+    color: $ocean;
+  }
+
+  // Delete: red icon, red border on hover
+  &.is-danger {
+    color: $danger;
+
+    &:hover,
+    &:focus-visible {
+      border-color: $danger;
+      color: $danger;
+      background: rgba($danger, 0.08);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------
+// Search box above a table: icon + input in one themed box
+//   <label className="udevs-search"><i className="fa-solid fa-magnifying-glass" /><input type="search" /></label>
+// ---------------------------------------------------------------------
+.udevs-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 320px;
+  max-width: 480px;
+  height: $udevs-tool-height;
+  margin: 0;
+  padding: 0 14px;
+  background: $white;
+  border: 1.5px solid $line;
+  border-radius: 10px;
+  color: $muted;
+  cursor: text;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+
+  &:hover {
+    border-color: $cyan;
+  }
+
+  &:focus-within {
+    @extend %udevs-input-focus;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-size: 13px;
+    color: $navy;
+
+    &::placeholder {
+      color: $muted;
+    }
+  }
+}
+
+// Filters menu that holds SelectInputs (Users page)
+.udevs-tool-menu.udevs-filter-panel {
+  width: 300px;
+  padding: 10px 12px 12px;
+
+  &.show {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .dropdown-header {
+    padding: 2px 0 0;
+  }
+}
+
+@include respond('phone-land') {
+  .udevs-search {
+    max-width: none;
+  }
+}
