@@ -75,6 +75,7 @@ const ROLE_ROUTES = {
     { path: ROUTES.ADMIN_OVERVIEW, element: <AdminOverview /> },
     { path: ROUTES.ADMIN_ACTIVITY_LOG, element: <AdminActivityLog /> },
     { path: ROUTES.ADMIN_USERS_ADD, element: <AdminAddUser /> },
+    { path: ROUTES.ADMIN_USERS_EDIT, element: <AdminAddUser /> }, // same form, filled in
     { path: ROUTES.ADMIN_AI_ASSISTANT, element: <AdminAiAssistant /> },
     { path: ROUTES.ADMIN_ATTENDANCE, element: <AdminAttendance /> },
     { path: ROUTES.ADMIN_CLASSES, element: <AdminClasses /> },

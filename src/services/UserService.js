@@ -68,15 +68,38 @@ export async function getUsers() {
     return data;
 }
 
-/** POST a new user. `user` = { name, email, role, phone, guardian, cnic, linkedin, course } */
+/** GET one user by id (Edit user page) */
+export async function getUserById(id) {
+    if (USE_MOCK) {
+        await delay(300);
+        const user = mockUsers.find((u) => String(u.id) === String(id));
+        if (!user) throw new Error('User not found');
+        return { ...user };
+    }
+    const { data } = await axiosInstance.get(`/users/${id}`);
+    return data;
+}
+
+/** POST a new user. `user` = { name, email, role, phone, guardian, cnic, linkedin, status, password } */
 export async function createUser(user) {
     if (USE_MOCK) {
         await delay();
-        const created = { ...user, id: Date.now(), status: 'active', createdAt: new Date().toISOString() };
+        const created = { status: 'active', ...user, id: Date.now(), createdAt: new Date().toISOString() };
         mockUsers = [created, ...mockUsers];
         return created;
     }
     const { data } = await axiosInstance.post('/users', user);
+    return data;
+}
+
+/** PUT changes to a user's details. `changes` = same fields as createUser */
+export async function updateUser(id, changes) {
+    if (USE_MOCK) {
+        await delay();
+        mockUsers = mockUsers.map((u) => (String(u.id) === String(id) ? { ...u, ...changes } : u));
+        return mockUsers.find((u) => String(u.id) === String(id));
+    }
+    const { data } = await axiosInstance.put(`/users/${id}`, changes);
     return data;
 }
 
