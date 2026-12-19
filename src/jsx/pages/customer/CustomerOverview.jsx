@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { StatCard, InfoCard, DataTable, StatusChip } from '../../components/common';
 import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
 import { ROUTES } from '../../routes/paths';
+import { WHATSAPP_DISPLAY, whatsappLink } from '../../../constants/contact';
 
 // Static data until the API is ready (matches the design)
 const STATS = [
@@ -86,11 +87,11 @@ const CustomerOverview = () => {
                     <InfoCard accent title="Need help?" text="Ask the AI Assistant or message us.">
                         <a
                             className="btn btn-whatsapp btn-sm"
-                            href="https://wa.me/923249351851"
+                            href={whatsappLink('Hello UDevs, I need help with my services.')}
                             target="_blank"
-                            rel="noreferrer"
+                            rel="noopener noreferrer"
                         >
-                            <i className="fa-brands fa-whatsapp me-2"></i>WhatsApp 03249351851
+                            <i className="fa-brands fa-whatsapp me-2"></i>WhatsApp {WHATSAPP_DISPLAY}
                         </a>
                     </InfoCard>
                 </div>

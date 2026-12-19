@@ -1,22 +1,12 @@
-/**
- * Status chip from the UI kit (slide 2).
- * Usage: <StatusChip status="pending" />
- * Colours: approved/active/present → green, pending/late → amber,
- *          interview → blue, rejected/absent → red.
- */
-const STATUS_TO_CHIP = {
-    approved: 'chip-success',
-    active: 'chip-success',
-    present: 'chip-success',
-    pending: 'chip-warning',
-    late: 'chip-warning',
-    interview: 'chip-info',
-    rejected: 'chip-danger',
-    absent: 'chip-danger',
-};
+import { chipClassFor } from './statusColors';
 
+/**
+ * Status chip from the UI kit (slide 2), display only.
+ * Usage: <StatusChip status="pending" />
+ * Colours come from statusColors.js. To let the admin change the status, use StatusMenu.
+ */
 const StatusChip = ({ status }) => (
-    <span className={`chip ${STATUS_TO_CHIP[status] || 'chip-info'}`}>{status}</span>
+    <span className={`chip ${chipClassFor(status)}`}>{status}</span>
 );
 
 export default StatusChip;

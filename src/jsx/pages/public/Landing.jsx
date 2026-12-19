@@ -2,12 +2,11 @@
 import { Link } from 'react-router-dom';
 import { InfoCard } from '../../components/common';
 import { ROUTES } from '../../routes/paths';
+import { whatsappLink as getWhatsAppLink } from '../../../constants/contact';
 
 import logoMark from '../../../assets/images/udevs-mark.png';
 import logoWordmark from '../../../assets/images/udevs-wordmark.png';
 
-// WhatsApp number from the shared component guide
-const WHATSAPP_NUMBER = '923249351851';
 
 // Static course data from the approved design pack
 const COURSES = [
@@ -36,9 +35,6 @@ const COURSES = [
         duration: '3 months',
     },
 ];
-
-const getWhatsAppLink = (message) =>
-    `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 
 const Landing = () => {
     const scrollToCourses = () => {

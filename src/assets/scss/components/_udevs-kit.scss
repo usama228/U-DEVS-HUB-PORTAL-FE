@@ -58,6 +58,11 @@
     background: #fbe1e6;
     color: #b52f46;
   }
+
+  &-muted {
+    background: rgba($muted, 0.12);
+    color: $muted;
+  }
 }
 
 .tag-pill {
