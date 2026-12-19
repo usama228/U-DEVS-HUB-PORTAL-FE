@@ -146,6 +146,15 @@
   text-align: center;
   padding: 0.875rem;
   cursor: pointer;
+
+  &.has-error {
+    border-color: $danger;
+  }
+}
+
+// Red * after a required field's label
+.field-required {
+  color: $danger;
 }
 
 // ---------- Cards ----------

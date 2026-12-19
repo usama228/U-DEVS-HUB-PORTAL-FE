@@ -2,6 +2,8 @@
 // UDevs themed inputs that work without Formik:
 //   SelectInput      -> .udevs-select   (react-select)
 //   DatePickerInput  -> .udevs-date + .udevs-calendar (react-datepicker)
+// Plus the table toolbar: .udevs-search, .udevs-toolbar, .udevs-tool-btn,
+// .udevs-tool-menu, .udevs-filter-panel, StatusMenu and .udevs-icon-btn.
 // Same box as the kit's .field-box: white, 1.5px $line border, 10px radius.
 // =====================================================================
 
@@ -97,6 +99,34 @@ $udevs-input-height: 44px;
       color: $white;
       font-weight: 600;
     }
+  }
+}
+
+// Bare: inside a FormField box (the field box draws the border and focus ring)
+.udevs-select.is-bare {
+  .udevs-select__control {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: 12px;
+    line-height: 1.5;
+
+    &--is-focused,
+    &--menu-is-open {
+      border: 0;
+      box-shadow: none;
+    }
+  }
+
+  .udevs-select__single-value,
+  .udevs-select__placeholder {
+    color: $muted;
+    font-weight: 400;
+  }
+
+  .udevs-select__menu {
+    margin-top: 12px;
   }
 }
 
@@ -282,12 +312,16 @@ $udevs-tool-height: 38px;
   font-weight: 600;
   color: $navy;
   white-space: nowrap;
-  transition: border-color 0.15s ease-in-out, color 0.15s ease-in-out;
+  transition: border-color 0.15s ease-in-out, color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
 
-  &:hover,
+  // Same hover and active (open) look as the search box and SelectInput
+  &:hover {
+    border-color: $cyan;
+  }
+
   &:focus-visible,
   &.show {
-    border-color: $ocean;
+    @extend %udevs-input-focus;
     color: $ocean;
     outline: none;
   }
@@ -461,10 +495,87 @@ $udevs-tool-height: 38px;
     outline: none;
   }
 
-  &.is-danger:hover,
-  &.is-danger:focus-visible {
-    border-color: $danger;
+  // Edit: blue icon
+  &.is-primary {
+    color: $ocean;
+  }
+
+  // Delete: red icon, red border on hover
+  &.is-danger {
     color: $danger;
-    background: rgba($danger, 0.08);
+
+    &:hover,
+    &:focus-visible {
+      border-color: $danger;
+      color: $danger;
+      background: rgba($danger, 0.08);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------
+// Search box above a table: icon + input in one themed box
+//   <label className="udevs-search"><i className="fa-solid fa-magnifying-glass" /><input type="search" /></label>
+// ---------------------------------------------------------------------
+.udevs-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 320px;
+  max-width: 480px;
+  height: $udevs-tool-height;
+  margin: 0;
+  padding: 0 14px;
+  background: $white;
+  border: 1.5px solid $line;
+  border-radius: 10px;
+  color: $muted;
+  cursor: text;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+
+  &:hover {
+    border-color: $cyan;
+  }
+
+  &:focus-within {
+    @extend %udevs-input-focus;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-size: 13px;
+    color: $navy;
+
+    &::placeholder {
+      color: $muted;
+    }
+  }
+}
+
+// Filters menu that holds SelectInputs (Users page)
+.udevs-tool-menu.udevs-filter-panel {
+  width: 300px;
+  padding: 10px 12px 12px;
+
+  &.show {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .dropdown-header {
+    padding: 2px 0 0;
+  }
+}
+
+@include respond('phone-land') {
+  .udevs-search {
+    max-width: none;
   }
 }

@@ -443,7 +443,9 @@ They are already installed.
 | `udevs-tool-btn` | Toolbar button in the input style (e.g. Filters). Add `is-icon` for a square icon-only button (e.g. reset) |
 | `udevs-tool-badge` | Small pill inside a toolbar button showing the active filter |
 | `udevs-tool-menu` | Themed menu for a React-Bootstrap `Dropdown.Menu` (Filters, StatusMenu) |
-| `udevs-icon-btn` | 32px square icon button for table actions (view / edit). Add `is-danger` for delete |
+| `udevs-filter-panel` | Add to `udevs-tool-menu` when the Filters menu holds `SelectInput`s (Users). Use `<Dropdown autoClose="outside">` so picking a value keeps it open |
+| `udevs-search` | Search box above a table: `<label className="udevs-search"><i className="fa-solid fa-magnifying-glass" /><input type="search" … /></label>` |
+| `udevs-icon-btn` | 32px square icon button for table actions. View: plain (grey). Edit: add `is-primary` (blue). Delete: add `is-danger` (red) |
 | `att-mark is-present` / `is-late` / `is-absent` / `is-none` | P / L / A box for attendance reports (`is-none` = no class) |
 
 ### Filter toolbar above a table (copy this)
@@ -484,7 +486,7 @@ Same as Admin → Users: a Status column with `StatusMenu`, and an Actions colum
         <button type="button" className="udevs-icon-btn" title="View" aria-label={`View ${u.name}`} onClick={() => view(u)}>
             <i className="fa-regular fa-eye" />
         </button>
-        <button type="button" className="udevs-icon-btn" title="Edit" aria-label={`Edit ${u.name}`} onClick={() => edit(u)}>
+        <button type="button" className="udevs-icon-btn is-primary" title="Edit" aria-label={`Edit ${u.name}`} onClick={() => edit(u)}>
             <i className="fa-solid fa-pen" />
         </button>
         <button type="button" className="udevs-icon-btn is-danger" title="Delete" aria-label={`Delete ${u.name}`} onClick={() => remove(u)}>

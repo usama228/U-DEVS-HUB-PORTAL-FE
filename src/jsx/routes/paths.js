@@ -22,6 +22,7 @@ export const ROUTES = {
     ADMIN_OVERVIEW: '/admin/overview',
     ADMIN_USERS: '/admin/users',
     ADMIN_USERS_ADD: '/admin/users/add',
+    ADMIN_USERS_EDIT: '/admin/users/:id/edit', // link with editUserPath(id)
     ADMIN_COURSES: '/admin/courses',
     ADMIN_CLASSES: '/admin/classes',
     ADMIN_ENROLLMENTS: '/admin/enrollments',
@@ -68,3 +69,6 @@ export const ROUTES = {
     ERROR_404: '/page-error-404',
     ERROR_500: '/page-error-500',
 };
+
+/** Edit user link: editUserPath(5) -> '/admin/users/5/edit' */
+export const editUserPath = (id) => ROUTES.ADMIN_USERS_EDIT.replace(':id', id);
