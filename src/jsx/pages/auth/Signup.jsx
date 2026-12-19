@@ -10,6 +10,7 @@ import {
     signupAction,
 } from '../../../store/actions/AuthActions';
 import { FormField, FilterTabs, InfoBand } from '../../components/common';
+import { WHATSAPP_DISPLAY, whatsappLink } from '../../../constants/contact';
 
 const SERVICES = ['Services', 'Courses', 'Both'];
 
@@ -81,11 +82,11 @@ const Signup = () => {
                             >
                                 <a
                                     className="btn btn-whatsapp btn-sm text-nowrap"
-                                    href="https://wa.me/923249351851"
+                                    href={whatsappLink('Hello UDevs, I need a student, instructor or HR account.')}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                 >
-                                    WhatsApp 0324 9351851
+                                    WhatsApp {WHATSAPP_DISPLAY}
                                 </a>
                             </InfoBand>
                             <button type="submit" className="btn btn-gradient auth-submit w-100" disabled={showLoading || isSubmitting}>

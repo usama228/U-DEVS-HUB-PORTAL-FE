@@ -63,3 +63,69 @@ export async function saveAttendance(classCode, date, students) {
 
     return data;
 }
+
+// ---------------------------------------------------------------------
+// Weekly / monthly report
+// One call for a date range; the page adds up the totals.
+// Real API: GET /attendance/report?classCode=FS-01&from=2026-12-14&to=2026-12-20
+// returns { days: ['2026-12-14', ...], students: [{ id, name, records: { '2026-12-14': 'present', ... } }] }
+// A day with no record (Sunday, future, not marked) is simply missing from records.
+// ---------------------------------------------------------------------
+
+const toIso = (date) => {
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${date.getFullYear()}-${month}-${day}`;
+};
+
+const fromIso = (value) => {
+    const [year, month, day] = value.split('-').map(Number);
+    return new Date(year, month - 1, day);
+};
+
+const listDays = (from, to) => {
+    const days = [];
+    for (let day = fromIso(from); day <= fromIso(to); day.setDate(day.getDate() + 1)) {
+        days.push(toIso(day));
+    }
+    return days;
+};
+
+// Same student + same day always gives the same mock mark (mostly present)
+const mockMark = (studentId, isoDate) => {
+    const seed = (studentId * 37 + Number(isoDate.replaceAll('-', ''))) % 10;
+    if (seed < 7) return 'present';
+    if (seed < 9) return 'late';
+    return 'absent';
+};
+
+export async function getAttendanceReport(classCode, from, to) {
+    if (USE_MOCK) {
+        await delay();
+
+        const days = listDays(from, to);
+        const today = toIso(new Date());
+        const roster = classCode === 'FS-01' ? INITIAL_STUDENTS : [];
+
+        const students = roster.map((student) => {
+            const records = {};
+            days.forEach((day) => {
+                const isSunday = fromIso(day).getDay() === 0;
+                if (isSunday || day > today) return;
+
+                const saved = mockAttendance[getKey(classCode, day)];
+                const savedMark = saved?.find((row) => row.id === student.id)?.status;
+                records[day] = savedMark || (day === today ? student.status : mockMark(student.id, day));
+            });
+            return { id: student.id, name: student.name, records };
+        });
+
+        return { days, students };
+    }
+
+    const { data } = await axiosInstance.get('/attendance/report', {
+        params: { classCode, from, to },
+    });
+
+    return data;
+}

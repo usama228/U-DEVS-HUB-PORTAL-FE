@@ -1,18 +1,11 @@
 // cspell:words udevs wordmark udevspvtltd
 import { Link } from "react-router-dom";
 import { ROUTES } from "../../routes/paths";
+import { whatsappLink as getWhatsAppLink } from "../../../constants/contact";
 
 import logoMark from "../../../assets/images/udevs-mark.png";
 import logoWordmark from "../../../assets/images/udevs-wordmark.png";
 
-// Same number used on the customer landing page; an env override is optional.
-const WHATSAPP_NUMBER = (
-  import.meta.env.VITE_UDEVS_WHATSAPP_NUMBER?.trim() || "923249351851"
-).replace(/[^0-9]/g, "");
-
-function getWhatsAppLink(message) {
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-}
 
 const SERVICES = [
   {
