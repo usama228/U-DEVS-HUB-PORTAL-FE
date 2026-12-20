@@ -233,9 +233,9 @@
 	border-radius: 15px;
 
 	// Side-by-side columns reach down to the footer:
-	// 100vh minus the header, board title and footer.
+	// 100vh minus the header, stat cards, toolbar and footer.
 	@include media-breakpoint-up(lg) {
-		min-height: calc(100vh - 215px);
+		min-height: calc(100vh - 305px);
 	}
 }
 
