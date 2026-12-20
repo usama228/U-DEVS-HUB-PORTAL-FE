@@ -231,6 +231,12 @@
 	height: 100%;
 	padding: 12px;
 	border-radius: 15px;
+
+	// Side-by-side columns reach down to the footer:
+	// 100vh minus the header, board title and footer.
+	@include media-breakpoint-up(lg) {
+		min-height: calc(100vh - 215px);
+	}
 }
 
 .recruitment-candidate-card {
