@@ -28,3 +28,4 @@ export { default as AttendanceToggle } from './AttendanceToggle';
 export { default as SelectInput } from './SelectInput';
 export { default as DatePickerInput } from './DatePickerInput';
 export { default as EditButton } from './EditButton';
+export { default as RecruitmentBoard } from './RecruitmentBoard';

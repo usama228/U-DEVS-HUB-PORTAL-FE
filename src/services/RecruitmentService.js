@@ -1,5 +1,19 @@
+
+/**
+ * RecruitmentService: every API call for recruitment lives here.
+ *
+ * PATTERN FOR THE TEAM
+ * - Pages never call axios directly.
+ * - Each function returns plain data.
+ * - USE_MOCK = true returns mock data with a short delay.
+ * - When backend is ready, set USE_MOCK = false.
+ */
+
+import axiosInstance from './AxiosInstance';
+
 const USE_MOCK = true;
 
+// ---------- Mock data ----------
 const MOCK_CANDIDATES = [
     {
         id: 1,
@@ -51,11 +65,18 @@ const MOCK_CANDIDATES = [
     },
 ];
 
-export const getRecruitmentCandidates = async () => {
+const delay = (ms = 500) =>
+    new Promise((resolve) => setTimeout(resolve, ms));
+
+// ---------- API functions ----------
+
+/** GET all recruitment candidates */
+export async function getRecruitmentCandidates() {
     if (USE_MOCK) {
-        return MOCK_CANDIDATES;
+        await delay();
+        return [...MOCK_CANDIDATES];
     }
 
-    // Add API integration here.
-    return [];
-};
+    const { data } = await axiosInstance.get('/recruitment/candidates');
+    return data;
+}

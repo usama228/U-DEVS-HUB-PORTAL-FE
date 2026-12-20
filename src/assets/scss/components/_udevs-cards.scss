@@ -217,3 +217,30 @@
 		color: $d-ctl;
 	}
 }
+
+.recruitment-stage-column {
+    background-color: $ice;
+    min-height: 600px;
+    height: 100%;
+    padding: 12px;
+    border-radius: 15px;
+}
+
+.recruitment-candidate-card {
+    background-color: $white;
+    border-left: 4px solid $cyan;
+    border-radius: 14px;
+    padding: 16px 14px;
+    min-height: 74px;
+
+    h6 {
+        color: $navy;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    p {
+        color: $muted;
+        font-size: 13px;
+    }
+}
