@@ -26,3 +26,4 @@ export { default as UploadBox } from './UploadBox';
 export { default as AttendanceToggle } from './AttendanceToggle';
 export { default as SelectInput } from './SelectInput';
 export { default as DatePickerInput } from './DatePickerInput';
+export { default as RecruitmentBoard } from './RecruitmentBoard';
