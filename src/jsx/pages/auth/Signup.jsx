@@ -12,6 +12,7 @@ import {
 } from '../../../store/actions/AuthActions';
 
 import { FormField, FilterTabs, InfoBand } from '../../components/common';
+import { WHATSAPP_DISPLAY, whatsappLink } from '../../../constants/contact';
 
 const SERVICES = ['Services', 'Courses', 'Both'];
 
@@ -49,29 +50,8 @@ const Signup = () => {
     }));
 
     return (
-        <main
-            className="auth-page"
-            style={{
-                minHeight: '100vh',
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'flex-start',
-                padding: '45px 20px',
-                background: 'linear-gradient(110deg, #fffaf6 0%, #edf5ff 55%, #f4f8ff 100%)',
-            }}
-        >
-            <div
-                className="auth-page__container"
-                style={{
-                    width: '100%',
-                    maxWidth: '615px',
-                    margin: '0 auto',
-                    padding: '0',
-                    background: 'transparent',
-                    border: 'none',
-                    boxShadow: 'none',
-                }}
-            >
+        <main className="auth-page">
+            <div className="auth-page__container">
 
                 {/* Heading */}
 
@@ -79,7 +59,7 @@ const Signup = () => {
                     Create your account
                 </h1>
 
-                <p className="mb-4 text-muted">
+                <p className="mb-4 text-caption">
                     Create your UDevs account to get started.
                 </p>
 
@@ -152,6 +132,7 @@ const Signup = () => {
                                     name="fullName"
                                     label="Full name"
                                     placeholder="Ayesha Khan"
+                                    required
                                 />
 
                                 <FormField
@@ -159,6 +140,7 @@ const Signup = () => {
                                     label="Email"
                                     type="email"
                                     placeholder="ayesha@gmail.com"
+                                    required
                                 />
 
                                 <FormField
@@ -166,6 +148,7 @@ const Signup = () => {
                                     label="Phone number"
                                     type="tel"
                                     placeholder="0324 9351851"
+                                    required
                                 />
 
                                 <FormField
@@ -179,6 +162,7 @@ const Signup = () => {
                                     label="Password"
                                     type="password"
                                     placeholder="Password"
+                                    required
                                 />
 
                                 <FormField
@@ -186,65 +170,24 @@ const Signup = () => {
                                     label="Confirm password"
                                     type="password"
                                     placeholder="Confirm password"
+                                    required
                                 />
 
                             </div>
-
-                            {/* WhatsApp Information */}
-
-                            <div className="mt-4">
-                                <InfoBand
-                                    title="Looking for a student, instructor or HR account?"
-                                    text="These are created by the UDevs admin."
-                                >
-                                    <a
-                                        className="btn btn-whatsapp btn-sm text-nowrap"
-                                        href="https://wa.me/923249351851"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        WhatsApp 0324 9351851
-                                    </a>
-                                </InfoBand>
-                            </div>
-
-                            {/* Meta-style Terms and Policies */}
-
-                            <div className="mt-3 mb-4">
-
-                                <p className="small mb-3">
-                                    By tapping Register, you agree to create
-                                    an account and to UDevs'{' '}
-                                    <Link to="/terms">
-                                        Terms
-                                    </Link>
-                                    ,{' '}
-                                    <Link to="/privacy-policy">
-                                        Privacy Policy
-                                    </Link>
-                                    {' '}and{' '}
-                                    <Link to="/cookies-policy">
-                                        Cookies Policy
-                                    </Link>.
-                                </p>
-
-                                <p className="small text-muted mb-0">
-                                    Our Privacy Policy describes how we use
-                                    the information that we collect when
-                                    you create an account. We use this
-                                    information to provide, personalise
-                                    and improve our services.
-                                </p>
-
-                            </div>
-
-                            {/* Register Button */}
-
-                            <button
-                                type="submit"
-                                className="btn btn-gradient auth-submit w-100"
-                                disabled={showLoading || isSubmitting}
+                            <InfoBand
+                                title="Looking for a student, instructor or HR account?"
+                                text="These are created by the UDevs admin."
                             >
+                                <a
+                                    className="btn btn-whatsapp btn-sm text-nowrap"
+                                    href={whatsappLink('Hello UDevs, I need a student, instructor or HR account.')}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    WhatsApp {WHATSAPP_DISPLAY}
+                                </a>
+                            </InfoBand>
+                            <button type="submit" className="btn btn-gradient auth-submit w-100" disabled={showLoading || isSubmitting}>
                                 {showLoading ? 'Registering…' : 'Register'}
                             </button>
 

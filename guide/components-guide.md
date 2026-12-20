@@ -54,13 +54,13 @@ src/
 | Login | `/login` | `pages/auth/Login.jsx` | Affaq |
 | Sign up | `/signup` | `pages/auth/Signup.jsx` | Affaq |
 | Customer overview | `/customer/overview` | `pages/customer/CustomerOverview.jsx` | Vaneeza |
-| Admin overview | `/admin/overview` | `pages/admin/AdminOverview.jsx` (demo now) | Sana |
+| Admin overview | `/admin/overview` | `pages/admin/AdminOverview.jsx` (**reference page**) | Ayesha |
 | Admin users | `/admin/users` | `pages/admin/AdminUsers.jsx` | Sana |
 | Admin add user | `/admin/users/add` | `pages/admin/AdminAddUser.jsx` | Sana |
 | Admin courses | `/admin/courses` | `pages/admin/AdminCourses.jsx` | Taiba |
 | Admin classes | `/admin/classes` | `pages/admin/AdminClasses.jsx` | Taiba |
-| Admin enrollments | `/admin/enrollments` | `pages/admin/AdminEnrollments.jsx` | Liza |
-| Admin attendance | `/admin/attendance` | `pages/admin/AdminAttendance.jsx` | Liza |
+| Admin enrollments | `/admin/enrollments` | `pages/admin/AdminEnrollments.jsx` | Affaq |
+| Admin attendance | `/admin/attendance` | `pages/admin/AdminAttendance.jsx` | Asiya |
 
 All other screens (HR, instructor, student, customer services/courses, admin recruitment, activity log,
 admin services, AI Assistant, profile) also have placeholder files and are not assigned yet.
@@ -97,6 +97,11 @@ The page is already connected to its route and the sidebar.
 If your page has its own parts (a form, a card list), put them in `src/jsx/components/AdminCourses/`.
 
 ### Step 3: Build the screen with static data first
+
+> **See a finished example first:** `pages/admin/AdminOverview.jsx` is the reference page. It loads data
+> from services (`DashboardService`, `EnrollmentService`), uses only shared components (no page CSS, no
+> inline styles, no hard-coded colours), handles loading and error states, and shows the logged-in
+> user's name with `useCurrentUser`. Copy its structure for your page.
 
 Match the design pack exactly, using only shared components and UI kit classes:
 
@@ -234,7 +239,7 @@ Every page needs a **loading**, an **empty** and an **error** state.
 ## 4. The top header (dynamic)
 
 The header shows the **page title** on the left. On the right it shows **page buttons**,
-the **role chip** and the **avatar + name** (with a Profile / Log out menu).
+the **avatar + user name** (with a Profile / Log out menu).
 
 The title is the sidebar item's name by default, so most pages need nothing.
 To change it, call `usePageHeader` at the top of your page:
@@ -250,7 +255,6 @@ usePageHeader({
             Add user
         </button>
     ),
-    showRole: true,                              // optional: hide the role chip with false
     showUser: true,                              // optional: hide avatar + name with false
 });
 ```
@@ -258,6 +262,9 @@ usePageHeader({
 - It resets automatically when you leave the page.
 - If the title depends on data (e.g. the user's name after loading), pass the value in the
   second argument so the header updates: `usePageHeader({ title: \`Welcome, ${name}\` }, [name]);`
+- For the logged-in user's name use the shared hook, never a typed-in name:
+  `const { firstName } = useCurrentUser();` (from `layouts/nav/useCurrentUser`), then
+  `usePageHeader({ title: \`Welcome, ${firstName}\` }, [firstName]);`
 - Use `btn-sm` for header buttons.
 
 ### Header icon links (e.g. the admin Settings gear)
@@ -351,6 +358,9 @@ const columns = [
 | `FormField` | `name`, `label`, `type`, `placeholder`, `as="select"`. **Must be inside a Formik `<Form>`** | `<FormField name="email" label="Email" type="email" />` |
 | `UploadBox` | `label`, `file`, `onChange`, `accept` | `<UploadBox label="CNIC front" file={docs.cnicFront} onChange={(f) => setDocs({ ...docs, cnicFront: f })} />` |
 | `AttendanceToggle` | `value` (present / late / absent), `onChange` | `<AttendanceToggle value={status} onChange={setStatus} />` |
+| `StatusMenu` | `status`, `options` (default `['active','inactive']`), `onChange(status)` (may return a Promise), `disabled`. Chip you click to change a status; colours from `statusColors.js`. Confirm inside `onChange` if needed | `<StatusMenu status={user.status} onChange={(s) => changeStatus(user, s)} />` |
+| `SelectInput` | `label` (shown inside as placeholder), `name`, `value`, `options` [{value, label}], `onChange(value)`, `disabled`, `size="sm"` (compact, for toolbars). Themed dropdown, **no Formik needed** (filters) | `<SelectInput label="Select class" name="classCode" value={classCode} options={CLASS_OPTIONS} onChange={setClassCode} />` |
+| `DatePickerInput` | `label` (shown inside until picked), `name`, `value` / `onChange` as `'YYYY-MM-DD'`, `disabled`, `maxDate`, `size="sm"` (compact button). Themed calendar, **no Formik needed** | `<DatePickerInput label="Select date" name="date" value={date} onChange={setDate} />` |
 
 A full form (Formik + Yup). The working version is the **Add user** modal in `AdminOverview.jsx`:
 
@@ -395,10 +405,20 @@ const schema = Yup.object({
 <button type="button" className="btn btn-gradient">Save</button>
 <button type="button" className="btn btn-outline-primary btn-sm">Cancel</button>
 
-<a className="btn btn-whatsapp btn-sm" href="https://wa.me/923249351851" target="_blank" rel="noreferrer">
-    <i className="fa-brands fa-whatsapp me-2"></i>Ask on WhatsApp
+// The number lives in src/constants/contact.js: never type it in a page
+import { WHATSAPP_DISPLAY, whatsappLink } from '../../../constants/contact';
+
+<a className="btn btn-whatsapp btn-sm" href={whatsappLink('Hello UDevs, I want to ask about VPS.')} target="_blank" rel="noopener noreferrer">
+    <i className="fa-brands fa-whatsapp me-2"></i>WhatsApp {WHATSAPP_DISPLAY}
 </a>
 ```
+
+**WhatsApp number:** always import it from `src/constants/contact.js`:
+- `whatsappLink(message)` builds the wa.me link (the message is optional and pre-filled in the chat)
+- `WHATSAPP_DISPLAY` is the number as shown on screen ("0324 9351851")
+- `WHATSAPP_NUMBER` is the raw number, if you ever need it
+
+To change the number, edit that one file (or set `VITE_UDEVS_WHATSAPP_NUMBER` in a `.env` file).
 
 Icons: use Font Awesome 6 classes (`fa-solid fa-plus`, `fa-solid fa-pen`, `fa-brands fa-whatsapp`).
 They are already installed.
@@ -409,7 +429,7 @@ They are already installed.
 
 | Class | What it does |
 |---|---|
-| `chip chip-success` / `chip-warning` / `chip-info` / `chip-danger` | Small coloured label. Prefer `<StatusChip>` for statuses |
+| `chip chip-success` / `chip-warning` / `chip-info` / `chip-danger` / `chip-muted` | Small coloured label. Prefer `<StatusChip>` (or `<StatusMenu>` to change it). Which status gets which colour is in `components/common/statusColors.js`: add new statuses there, not in pages |
 | `tag-pill` | Small pill tag, e.g. "New" or "Developer demo" |
 | `field-box` + `field-label` | Input with the small cyan label inside (FormField does this for you) |
 | `upload-box` | Dashed upload area (UploadBox does this for you) |
@@ -419,6 +439,64 @@ They are already installed.
 | `panel-gradient` | Blue gradient panel with white text (banners, posters) |
 | `panel-dashed` | Dashed placeholder panel |
 | `text-caption` | Small grey caption text |
+| `udevs-toolbar` | Right-aligned row of filters above a table (wraps on phones) |
+| `udevs-tool-btn` | Toolbar button in the input style (e.g. Filters). Add `is-icon` for a square icon-only button (e.g. reset) |
+| `udevs-tool-badge` | Small pill inside a toolbar button showing the active filter |
+| `udevs-tool-menu` | Themed menu for a React-Bootstrap `Dropdown.Menu` (Filters, StatusMenu) |
+| `udevs-filter-panel` | Add to `udevs-tool-menu` when the Filters menu holds `SelectInput`s (Users). Use `<Dropdown autoClose="outside">` so picking a value keeps it open |
+| `udevs-search` | Search box above a table: `<label className="udevs-search"><i className="fa-solid fa-magnifying-glass" /><input type="search" … /></label>` |
+| `udevs-icon-btn` | 32px square icon button for table actions. View: plain (grey). Edit: add `is-primary` (blue). Delete: add `is-danger` (red) |
+| `att-mark is-present` / `is-late` / `is-absent` / `is-none` | P / L / A box for attendance reports (`is-none` = no class) |
+
+### Filter toolbar above a table (copy this)
+
+Same layout as Admin → Attendance: compact class and date pickers, a Filters menu and a reset button.
+
+```jsx
+import { Dropdown } from 'react-bootstrap';
+import { DatePickerInput, SelectInput } from '../../components/common';
+
+<div className="udevs-toolbar mb-3">
+    <SelectInput size="sm" label="Select class" name="classCode" value={classCode} options={CLASS_OPTIONS} onChange={setClassCode} />
+    <DatePickerInput size="sm" label="Select date" name="date" value={date} onChange={setDate} />
+    <Dropdown align="end">
+        <Dropdown.Toggle as="button" type="button" className="udevs-tool-btn">
+            <i className="fa-solid fa-sliders" /> Filters
+        </Dropdown.Toggle>
+        <Dropdown.Menu className="udevs-tool-menu">
+            <Dropdown.Item as="button" type="button" onClick={() => setView('weekly')}>Weekly</Dropdown.Item>
+        </Dropdown.Menu>
+    </Dropdown>
+    <button type="button" className="udevs-tool-btn is-icon" aria-label="Reset filters" onClick={reset}>
+        <i className="fa-solid fa-rotate-left" />
+    </button>
+</div>
+```
+
+### Table actions and a status you can change (copy this)
+
+Same as Admin → Users: a Status column with `StatusMenu`, and an Actions column with icon buttons.
+
+```jsx
+{ key: 'status', title: 'Status', render: (u) => (
+    <StatusMenu status={u.status} options={['active', 'inactive']} onChange={(s) => changeStatus(u, s)} />
+) },
+{ key: 'actions', title: 'Actions', className: 'text-end', render: (u) => (
+    <div className="d-inline-flex gap-1">
+        <button type="button" className="udevs-icon-btn" title="View" aria-label={`View ${u.name}`} onClick={() => view(u)}>
+            <i className="fa-regular fa-eye" />
+        </button>
+        <button type="button" className="udevs-icon-btn is-primary" title="Edit" aria-label={`Edit ${u.name}`} onClick={() => edit(u)}>
+            <i className="fa-solid fa-pen" />
+        </button>
+        <button type="button" className="udevs-icon-btn is-danger" title="Delete" aria-label={`Delete ${u.name}`} onClick={() => remove(u)}>
+            <i className="fa-regular fa-trash-can" />
+        </button>
+    </div>
+) },
+```
+
+Confirm before anything destructive (deactivate, delete) with SweetAlert inside the handler.
 
 ## 8. Text sizes
 
@@ -461,7 +539,7 @@ The toast container is already in the layout. Don't add another one.
 ## 10. Testing as different roles
 
 In development, the sidebar has **Switch profile** above **Log out**. Click it and choose
-Admin, HR, Instructor, Student or Customer. The menu, the role chip and the allowed routes change.
+Admin, HR, Instructor, Student or Customer. The menu and the allowed routes change; the role itself is shown on the Settings / Profile page.
 
 It only shows in `npm run dev` and only when no real login role exists.
 

@@ -1,19 +1,19 @@
 // =====================================================================
-// UDevs Hub top header (design: title left; actions, role chip, avatar + name right)
+// UDevs Hub top header: title left; actions, icon links, avatar + user name
 // =====================================================================
 
 .udevs-header {
 	.udevs-header-title {
-		font-size: 19px;
-		line-height: 26px;
+		font-size: 22px;
+		line-height: 30px;
 		font-weight: 700;
 		color: $navy;
 		margin: 0;
 	}
 
 	.udevs-header-subtitle {
-		font-size: 12px;
-		line-height: 16px;
+		font-size: 13px;
+		line-height: 18px;
 		color: $muted;
 		margin: 2px 0 0;
 	}
@@ -21,7 +21,7 @@
 	.udevs-header-right {
 		display: flex;
 		align-items: center;
-		gap: 10px;
+		gap: 12px;
 	}
 
 	.udevs-header-actions {
@@ -32,14 +32,14 @@
 
 	// Round icon link (e.g. admin Settings gear)
 	.udevs-header-icon {
-		width: 36px;
-		height: 36px;
+		width: 40px;
+		height: 40px;
 		border-radius: 50%;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		color: $muted;
-		font-size: 16px;
+		font-size: 17px;
 		border: 1px solid $line;
 		background: $white;
 		transition: all 0.2s ease;
@@ -62,10 +62,10 @@
 	.udevs-user-toggle {
 		display: flex;
 		align-items: center;
-		gap: 8px;
+		gap: 10px;
 		background: transparent;
 		border: 0;
-		padding: 4px 6px;
+		padding: 4px 8px 4px 4px;
 		border-radius: 10px;
 
 		&::after {
@@ -78,10 +78,19 @@
 		}
 	}
 
+	// Header avatar: 40px circle, initials centred (or the profile photo)
+	.udevs-user-toggle .avatar.udevs-avatar {
+		width: 40px;
+		height: 40px;
+		font-size: 14px;
+	}
+
 	.udevs-user-name {
-		font-size: 12px;
-		font-weight: 500;
-		color: $muted;
+		font-size: 14px;
+		line-height: 18px;
+		font-weight: 600;
+		color: $navy;
+		white-space: nowrap;
 	}
 
 	.udevs-user-menu {
@@ -140,5 +149,223 @@
 	#main-wrapper,
 	.content-body {
 		background-color: $white;
+	}
+}
+
+// ---------------------------------------------------------------------
+// Footer: centre the copyright on the whole window, not only the content area.
+// The template's .out-footer.style-2 shrinks the footer to the content column.
+// ---------------------------------------------------------------------
+.footer.out-footer.style-2 {
+	width: 100%;
+	margin: 0;
+	padding: 0;
+	height: 44px; // keep in sync with the content-body min-height in index.jsx
+
+	.copyright {
+		padding: 12px 0;
+
+		p {
+			line-height: 20px;
+		}
+	}
+}
+
+// ---------------------------------------------------------------------
+// Content spacing (all app pages): a little less space above the content and
+// no gap under the last row of cards, so a normal page plus the footer fits
+// on a laptop screen without scrolling.
+// ---------------------------------------------------------------------
+.content-body > .container-fluid {
+	padding-top: 1.25rem;
+	padding-bottom: 1rem;
+
+	// Last row of a page: drop the Bootstrap mb-3/mb-4 under its columns.
+	// !important is needed to beat Bootstrap's own !important margin utilities.
+	> .row:last-child > [class*="col"],
+	> .card:last-child {
+		margin-bottom: 0 !important;
+	}
+}
+
+// ---------------------------------------------------------------------
+// Small screens (below 1024px): the sidebar collapses to the 5rem logo mark.
+// The template puts the menu icon past that edge and starts the title at
+// 3.75rem, so logo, menu icon and title overlapped. Fix: one fixed spot for
+// the menu icon, and the title starts after it.
+// ---------------------------------------------------------------------
+@include custommq($max: 63.9375rem) {
+	.nav-header .nav-control {
+		top: 50%;
+		transform: translateY(-50%);
+		right: -3rem;
+		width: 2.5rem;
+		height: 2.5rem;
+	}
+
+	.header.udevs-header .header-content {
+		padding-left: 9rem;
+		padding-right: 1rem;
+	}
+
+	.udevs-header {
+		.header-left {
+			min-width: 0;
+			flex: 1 1 auto;
+			margin-right: 0.75rem;
+
+			> div {
+				min-width: 0;
+			}
+		}
+
+		.udevs-header-title {
+			font-size: 18px;
+			line-height: 24px;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		.udevs-header-right {
+			flex-shrink: 0;
+			gap: 8px;
+		}
+	}
+}
+
+@include respond('phone-land') {
+	.udevs-header {
+		.udevs-header-title {
+			font-size: 16px;
+		}
+
+		.udevs-header-subtitle {
+			display: none;
+		}
+	}
+}
+
+// ---------------------------------------------------------------------
+// Tablets and up: logo area and header share one height (5rem) and centre
+// their content. The template made the logo area 6.5rem and let the header
+// shrink to its content between 1200px and 1400px, so the title, menu icon
+// and logo sat at different heights.
+// ---------------------------------------------------------------------
+@include custommq($min: 48rem) {
+	#main-wrapper .nav-header {
+		height: 5rem;
+	}
+
+	#main-wrapper .nav-header .nav-control {
+		top: 50%;
+		transform: translateY(-50%);
+	}
+
+	#main-wrapper .header.udevs-header {
+		height: 5rem;
+
+		.header-content {
+			height: 100%;
+		}
+	}
+}
+
+// ---------------------------------------------------------------------
+// Phones (below 768px): two-row header
+//   row 1 (56px): menu icon left · logo centred · settings + avatar right
+//   row 2 (36px): page title, centred
+// #main-wrapper makes these win over the template's sidebar-width rules.
+// ---------------------------------------------------------------------
+$udevs-phone-row: 56px;
+$udevs-phone-header: 92px;
+
+@include respond('phone-land') {
+	// Logo strip spans the full width; only the logo and menu icon take clicks,
+	// so the settings and avatar buttons underneath still work.
+	#main-wrapper .nav-header {
+		width: 100%;
+		height: $udevs-phone-row;
+		border-right: 0;
+		background: transparent;
+		pointer-events: none;
+		z-index: 6;
+
+		&::after {
+			display: none;
+		}
+
+		.brand-logo {
+			position: absolute;
+			top: 0;
+			left: 50%;
+			transform: translateX(-50%);
+			width: auto;
+			height: $udevs-phone-row;
+			padding: 0;
+			justify-content: center;
+			pointer-events: auto;
+		}
+
+		// Full logo on phones: mark + "UDevs" wordmark
+		.brand-title {
+			display: block;
+			max-width: none;
+		}
+
+		.nav-control {
+			left: 0.75rem;
+			right: auto;
+			top: $udevs-phone-row * 0.5;
+			transform: translateY(-50%);
+			width: 2.5rem;
+			height: 2.5rem;
+			pointer-events: auto;
+		}
+	}
+
+	#main-wrapper .header.udevs-header {
+		height: $udevs-phone-header;
+
+		.header-content {
+			height: $udevs-phone-header;
+			padding: 0 1rem;
+		}
+
+		.navbar-collapse {
+			flex-wrap: wrap;
+			align-content: flex-start;
+		}
+
+		.udevs-header-right {
+			order: 1;
+			height: $udevs-phone-row;
+			margin-left: auto;
+		}
+
+		.header-left {
+			order: 2;
+			flex: 0 0 100%;
+			height: $udevs-phone-header - $udevs-phone-row;
+			margin-right: 0;
+			justify-content: center;
+			align-items: center;
+			text-align: center;
+		}
+
+		.udevs-header-title {
+			font-size: 17px;
+			line-height: 24px;
+		}
+	}
+
+	// Push the page and the slide-in menu below the taller header
+	body[data-header-position="fixed"] .content-body {
+		padding-top: $udevs-phone-header;
+	}
+
+	body .dlabnav {
+		top: $udevs-phone-header;
+		height: calc(100% - #{$udevs-phone-header});
 	}
 }

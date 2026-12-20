@@ -7,6 +7,7 @@ export { default as ComingSoon } from './ComingSoon';
 // Data display
 export { default as DataTable } from './DataTable';
 export { default as StatusChip } from './StatusChip';
+export { default as StatusMenu } from './StatusMenu';
 export { default as FilterTabs } from './FilterTabs';
 export { default as Avatar } from './Avatar';
 
@@ -23,3 +24,5 @@ export { default as ActivityCard } from './ActivityCard';
 export { default as FormField } from './FormField';
 export { default as UploadBox } from './UploadBox';
 export { default as AttendanceToggle } from './AttendanceToggle';
+export { default as SelectInput } from './SelectInput';
+export { default as DatePickerInput } from './DatePickerInput';

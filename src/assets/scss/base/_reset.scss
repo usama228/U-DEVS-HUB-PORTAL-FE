@@ -53,10 +53,10 @@ body::-webkit-scrollbar {
   display: none;
 }
 
-@include custommq($max: 100rem) {
-	:root{
-		font-size:0.875rem;
-	}
+// Base size for every rem in the app (14px). The template only applied this
+// below 1600px, so large screens rendered every page about 14% bigger.
+:root{
+	font-size:0.875rem;
 }
 
 body {

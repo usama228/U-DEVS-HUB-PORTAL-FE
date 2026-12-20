@@ -1,209 +1,435 @@
+/**
+ * Admin → Attendance
+ * Opens on today's attendance for the first class.
+ *
+ * Toolbar: [class] [Select date] [Filters: Daily / Weekly / Monthly] [reset]
+ *   Daily   - mark Present / Late / Absent on each row, then "Save attendance"
+ *             (enabled only when something changed since the last load or save)
+ *   Weekly  - Mon–Sun grid for the week of the chosen date, with P·L·A totals and rate
+ *   Monthly - totals per student for the month of the chosen date
+ *
+ * Same page pattern as AdminOverview: header → service → state → shared components.
+ */
+import { useEffect, useMemo, useState } from 'react';
+import { Dropdown } from 'react-bootstrap';
+import { toast } from 'react-toastify';
+import Swal from 'sweetalert2';
 
-import { useState } from "react";
-import "./AdminAttendance.css";
+import {
+    AttendanceToggle,
+    DataTable,
+    DatePickerInput,
+    SelectInput,
+    StatCard,
+} from '../../components/common';
+import {
+    getAttendance,
+    getAttendanceReport,
+    saveAttendance,
+} from '../../../services/AttendanceService';
+import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
 
-const initialStudents = [
-  { id: 1, name: "Ayesha Khan", status: "present" },
-  { id: 2, name: "Ali Raza", status: "late" },
-  { id: 3, name: "Hira Noor", status: "absent" },
-  { id: 4, name: "Zain Ahmed", status: "present" },
-  { id: 5, name: "Maha Tariq", status: "present" },
+const CLASS_OPTIONS = [
+    { value: 'FS-01', label: 'FS-01 Full Stack' },
+    { value: 'GD-02', label: 'GD-02 Graphics Designer' },
+    { value: 'EC-01', label: 'EC-01 Ecommerce' },
+    { value: 'AI-01', label: 'AI-01 AI Content' },
+];
+const DEFAULT_CLASS = CLASS_OPTIONS[0].value;
+
+const VIEWS = [
+    { value: 'daily', label: 'Daily' },
+    { value: 'weekly', label: 'Weekly' },
+    { value: 'monthly', label: 'Monthly' },
 ];
 
-export default function AdminAttendance() {
-  const [students, setStudents] = useState(initialStudents);
-  const [selectedClass, setSelectedClass] = useState("FS-01 Full Stack");
-  const [date, setDate] = useState("2026-10-31");
-  const [saved, setSaved] = useState(false);
+const STAT_ITEMS = [
+    { key: 'present', label: 'Present' },
+    { key: 'late', label: 'Late' },
+    { key: 'absent', label: 'Absent' },
+    { key: 'rate', label: 'Rate', suffix: '%' },
+];
 
-  // Screenshot ke initial attendance summary
-  const initialStats = {
-    present: 24,
-    late: 3,
-    absent: 2,
-  };
+const MARK_LETTER = { present: 'P', late: 'L', absent: 'A' };
 
-  const [stats, setStats] = useState(initialStats);
-
-  
-const updateStatus = (id, newStatus) => {
-  const student = students.find((s) => s.id === id);
-
-  if (!student || student.status === newStatus) return;
-
-  setStats((prev) => ({
-    ...prev,
-    [student.status]: prev[student.status] - 1,
-    [newStatus]: prev[newStatus] + 1,
-  }));
-
-  setStudents((prev) =>
-    prev.map((s) =>
-      s.id === id ? { ...s, status: newStatus } : s
-    )
-  );
-
-  setSaved(false);
+// ---------- Date helpers ('YYYY-MM-DD', local time) ----------
+const toIso = (date) => {
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${date.getFullYear()}-${month}-${day}`;
 };
 
+const fromIso = (value) => {
+    const [year, month, day] = value.split('-').map(Number);
+    return new Date(year, month - 1, day);
+};
 
-  const totalMarked = stats.present + stats.late;
-  const attendanceRate =
-  stats.present + stats.late > 0
-    ? Math.round(
-        (stats.present / (stats.present + stats.late)) * 100
-      )
-    : 0;
+const todayValue = () => toIso(new Date());
 
-  const saveAttendance = () => {
-    setSaved(true);
-  };
+// Week runs Monday → Sunday; month is the 1st → last day
+const getRange = (view, isoDate) => {
+    const date = fromIso(isoDate);
+    if (view === 'weekly') {
+        const monday = new Date(date);
+        monday.setDate(date.getDate() - ((date.getDay() + 6) % 7));
+        const sunday = new Date(monday);
+        sunday.setDate(monday.getDate() + 6);
+        return { from: toIso(monday), to: toIso(sunday) };
+    }
+    if (view === 'monthly') {
+        return {
+            from: toIso(new Date(date.getFullYear(), date.getMonth(), 1)),
+            to: toIso(new Date(date.getFullYear(), date.getMonth() + 1, 0)),
+        };
+    }
+    return { from: isoDate, to: isoDate };
+};
 
-  return (
-    <div className="ud-attendance">
+const formatDay = (isoDate, options) => fromIso(isoDate).toLocaleDateString('en-GB', options);
 
-      {/* Page Header */}
-      <div className="att-header">
-        <h1>Attendance</h1>
+const periodLabel = (view, isoDate, range) => {
+    if (view === 'weekly') {
+        return `Week of ${formatDay(range.from, { day: 'numeric', month: 'short' })} – ${formatDay(range.to, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+    }
+    if (view === 'monthly') return formatDay(isoDate, { month: 'long', year: 'numeric' });
+    return formatDay(isoDate, { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+};
 
-        <div className="att-header-right">
-          <button className="att-save-btn" onClick={saveAttendance}>
-            {saved ? "Attendance Saved" : "Save attendance"}
-          </button>
+// Totals for one student's records ({ date: status })
+const countMarks = (records) => {
+    const marks = Object.values(records);
+    const present = marks.filter((mark) => mark === 'present').length;
+    const late = marks.filter((mark) => mark === 'late').length;
+    const absent = marks.filter((mark) => mark === 'absent').length;
+    return { present, late, absent, total: marks.length };
+};
 
-          <span className="att-role">admin</span>
+const rateOf = ({ present, total }) => (total ? Math.round((present / total) * 100) : 0);
 
-          <div className="att-avatar"></div>
+const toStatusMap = (rows) => Object.fromEntries(rows.map((student) => [student.id, student.status]));
 
-          <span className="att-user-name">Usama</span>
-        </div>
-      </div>
+const AdminAttendance = () => {
+    // What the fields show ('' = placeholder); the page falls back to the defaults
+    const [classCode, setClassCode] = useState('');
+    const [date, setDate] = useState('');
+    const [view, setView] = useState('daily');
 
-      {/* Class and Date */}
-      <section className="att-filters">
+    const [students, setStudents] = useState([]); // daily rows
+    const [savedStatus, setSavedStatus] = useState({}); // last loaded or saved daily statuses
+    const [report, setReport] = useState({ days: [], students: [] }); // weekly / monthly
 
-        <div className="att-filter-box">
-          <label>Class</label>
-          <select
-            value={selectedClass}
-            onChange={(e) => {
-              setSelectedClass(e.target.value);
-              setSaved(false);
-            }}
-          >
-            <option>FS-01 Full Stack</option>
-            <option>GD-02 Graphics Design</option>
-            <option>EC-01 Ecommerce</option>
-            <option>AI-01 AI Content</option>
-          </select>
-        </div>
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [loadError, setLoadError] = useState(false);
+    const [retryCount, setRetryCount] = useState(0);
 
-        <div className="att-filter-box">
-          <label>Date</label>
-          <input
-            type="date"
-            value={date}
-            onChange={(e) => {
-              setDate(e.target.value);
-              setSaved(false);
-            }}
-          />
-        </div>
+    const activeClass = classCode || DEFAULT_CLASS;
+    const activeDate = date || todayValue();
+    const isDaily = view === 'daily';
+    const range = useMemo(() => getRange(view, activeDate), [view, activeDate]);
+    const isDirty = isDaily && students.some((student) => savedStatus[student.id] !== student.status);
 
-      </section>
+    // Load the daily list or the report whenever class, date or view changes
+    useEffect(() => {
+        let isActive = true;
+        setLoading(true);
+        setLoadError(false);
 
-      {/* Attendance Statistics */}
-      <section className="att-stats">
+        const request = isDaily
+            ? getAttendance(activeClass, activeDate).then((rows) => {
+                if (!isActive) return;
+                setStudents(rows);
+                setSavedStatus(toStatusMap(rows));
+            })
+            : getAttendanceReport(activeClass, range.from, range.to).then((data) => {
+                if (isActive) setReport(data);
+            });
 
-        <div className="att-stat-card">
-          <b>{stats.present}</b>
-          <span>Present</span>
-        </div>
+        request
+            .catch(() => {
+                if (!isActive) return;
+                setLoadError(true);
+                toast.error('Could not load attendance');
+            })
+            .finally(() => {
+                if (isActive) setLoading(false);
+            });
 
-        <div className="att-stat-card">
-          <b>{stats.late}</b>
-          <span>Late</span>
-        </div>
+        return () => {
+            isActive = false;
+        };
+    }, [activeClass, activeDate, isDaily, range, retryCount]);
 
-        <div className="att-stat-card">
-          <b>{stats.absent}</b>
-          <span>Absent</span>
-        </div>
+    const handleSave = async () => {
+        setSaving(true);
+        try {
+            await saveAttendance(activeClass, activeDate, students);
+            setSavedStatus(toStatusMap(students));
+            toast.success('Attendance saved');
+        } catch {
+            toast.error('Could not save attendance');
+        } finally {
+            setSaving(false);
+        }
+    };
 
-        <div className="att-stat-card">
-          <b>{attendanceRate}%</b>
-          <span>Rate</span>
-        </div>
+    usePageHeader(
+        {
+            title: 'Attendance',
+            actions: isDaily ? (
+                <button
+                    type="button"
+                    className="btn btn-gradient btn-sm"
+                    onClick={handleSave}
+                    disabled={!isDirty || saving || loading}
+                >
+                    {saving ? 'Saving…' : 'Save attendance'}
+                </button>
+            ) : null,
+        },
+        [isDaily, isDirty, saving, loading, students, activeClass, activeDate]
+    );
 
-      </section>
+    // Leaving the daily list with unsaved marks asks first
+    const confirmDiscard = async () => {
+        if (!isDirty) return true;
+        const result = await Swal.fire({
+            title: 'Discard unsaved attendance?',
+            text: 'Your changes for this class and date are not saved yet.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Discard',
+            cancelButtonText: 'Keep editing',
+        });
+        return result.isConfirmed;
+    };
 
-      {/* Students Attendance Table */}
-      <section className="att-table-wrap">
+    // Picking the value already shown only fills the field, nothing reloads
+    const handleClassChange = async (value) => {
+        if (value === activeClass || (await confirmDiscard())) setClassCode(value);
+    };
 
-        <table className="att-table">
-          <thead>
-            <tr>
-              <th>Student</th>
-              <th>Status</th>
-            </tr>
-          </thead>
+    const handleDateChange = async (value) => {
+        if (value === activeDate || (await confirmDiscard())) setDate(value);
+    };
 
-          <tbody>
-            {students.map((student) => (
-              <tr key={student.id}>
-                <td>{student.name}</td>
+    const handleViewChange = async (value) => {
+        if (value !== view && (await confirmDiscard())) setView(value);
+    };
 
-                <td>
-                  <div className="att-status-group">
+    const handleReset = async () => {
+        if (!(await confirmDiscard())) return;
+        setClassCode('');
+        setDate('');
+        setView('daily');
+    };
 
-                    <button
-                      className={`att-status-btn present ${
-                        student.status === "present" ? "active" : ""
-                      }`}
-                      onClick={() =>
-                        updateStatus(student.id, "present")
-                      }
-                    >
-                      Present
-                    </button>
+    const handleStatusChange = (studentId, status) => {
+        setStudents((current) =>
+            current.map((student) => (student.id === studentId ? { ...student, status } : student))
+        );
+    };
 
-                    <button
-                      className={`att-status-btn late ${
-                        student.status === "late" ? "active" : ""
-                      }`}
-                      onClick={() =>
-                        updateStatus(student.id, "late")
-                      }
-                    >
-                      Late
-                    </button>
+    // Stat cards: today's marks (daily) or every mark in the period (weekly / monthly)
+    const summary = useMemo(() => {
+        const totals = isDaily
+            ? countMarks(toStatusMap(students))
+            : report.students.reduce(
+                (sum, student) => {
+                    const count = countMarks(student.records);
+                    return {
+                        present: sum.present + count.present,
+                        late: sum.late + count.late,
+                        absent: sum.absent + count.absent,
+                        total: sum.total + count.total,
+                    };
+                },
+                { present: 0, late: 0, absent: 0, total: 0 }
+            );
+        return { ...totals, rate: rateOf(totals) };
+    }, [isDaily, students, report]);
 
-                    <button
-                      className={`att-status-btn absent ${
-                        student.status === "absent" ? "active" : ""
-                      }`}
-                      onClick={() =>
-                        updateStatus(student.id, "absent")
-                      }
-                    >
-                      Absent
-                    </button>
+    // ---------- Table columns per view ----------
+    const studentColumn = {
+        key: 'name',
+        title: 'Student',
+        render: (student) => <span className="fw-medium">{student.name}</span>,
+    };
 
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    const rateColumn = {
+        key: 'rate',
+        title: 'Rate',
+        className: 'text-end',
+        render: (student) => <strong>{rateOf(countMarks(student.records))}%</strong>,
+    };
 
-      </section>
+    const dailyColumns = [
+        studentColumn,
+        {
+            key: 'status',
+            title: 'Status',
+            render: (student) => (
+                <AttendanceToggle
+                    value={student.status}
+                    onChange={(status) => handleStatusChange(student.id, status)}
+                />
+            ),
+        },
+    ];
 
-      {saved && (
-        <p className="att-success">
-          Attendance saved successfully!
-        </p>
-      )}
+    const weeklyColumns = [
+        studentColumn,
+        ...report.days.map((day) => ({
+            key: day,
+            title: (
+                <span className="d-block text-center">
+                    {formatDay(day, { weekday: 'short' })}
+                    <br />
+                    {formatDay(day, { day: 'numeric' })}
+                </span>
+            ),
+            className: 'text-center',
+            render: (student) => {
+                const mark = student.records[day];
+                return mark ? (
+                    <span className={`att-mark is-${mark}`} title={mark}>{MARK_LETTER[mark]}</span>
+                ) : (
+                    <span className="att-mark is-none" title="No class">–</span>
+                );
+            },
+        })),
+        {
+            key: 'pla',
+            title: 'P · L · A',
+            className: 'text-center',
+            render: (student) => {
+                const count = countMarks(student.records);
+                return `${count.present} · ${count.late} · ${count.absent}`;
+            },
+        },
+        rateColumn,
+    ];
 
-    </div>
-  );
-}
+    const countColumn = (key, title) => ({
+        key,
+        title,
+        className: 'text-center',
+        render: (student) => countMarks(student.records)[key],
+    });
+
+    const monthlyColumns = [
+        studentColumn,
+        countColumn('present', 'Present'),
+        countColumn('late', 'Late'),
+        countColumn('absent', 'Absent'),
+        countColumn('total', 'Days marked'),
+        rateColumn,
+    ];
+
+    const columnsByView = { daily: dailyColumns, weekly: weeklyColumns, monthly: monthlyColumns };
+    const viewLabel = VIEWS.find((item) => item.value === view).label;
+    const classLabel = CLASS_OPTIONS.find((item) => item.value === activeClass).label;
+
+    return (
+        <>
+            {/* Summary */}
+            <div className="row g-3 mb-3">
+                {STAT_ITEMS.map((item) => (
+                    <div key={item.key} className="col-6 col-lg-3">
+                        <StatCard
+                            value={`${summary[item.key]}${item.suffix || ''}`}
+                            label={item.label}
+                            loading={loading}
+                        />
+                    </div>
+                ))}
+            </div>
+
+            {/* Toolbar */}
+            <div className="udevs-toolbar mb-3">
+                <SelectInput
+                    size="sm"
+                    label="Select class"
+                    name="classCode"
+                    value={classCode}
+                    options={CLASS_OPTIONS}
+                    onChange={handleClassChange}
+                    disabled={saving}
+                />
+                <DatePickerInput
+                    size="sm"
+                    label="Select date"
+                    name="attendanceDate"
+                    value={date}
+                    onChange={handleDateChange}
+                    maxDate={todayValue()}
+                    disabled={saving}
+                />
+                <Dropdown align="end">
+                    <Dropdown.Toggle as="button" type="button" className="udevs-tool-btn">
+                        <i className="fa-solid fa-sliders" aria-hidden="true" />
+                        Filters
+                        {!isDaily && <span className="udevs-tool-badge">{viewLabel}</span>}
+                    </Dropdown.Toggle>
+                    <Dropdown.Menu className="udevs-tool-menu">
+                        <Dropdown.Header>Report</Dropdown.Header>
+                        {VIEWS.map((item) => (
+                            <Dropdown.Item
+                                key={item.value}
+                                as="button"
+                                type="button"
+                                active={item.value === view}
+                                onClick={() => handleViewChange(item.value)}
+                            >
+                                {item.label}
+                                {item.value === view && <i className="fa-solid fa-check" aria-hidden="true" />}
+                            </Dropdown.Item>
+                        ))}
+                    </Dropdown.Menu>
+                </Dropdown>
+                <button
+                    type="button"
+                    className="udevs-tool-btn is-icon"
+                    onClick={handleReset}
+                    title="Reset filters"
+                    aria-label="Reset filters"
+                >
+                    <i className="fa-solid fa-rotate-left" aria-hidden="true" />
+                </button>
+            </div>
+
+            {/* Students */}
+            <div className="card mb-0">
+                <div className="card-body">
+                    <p className="text-caption mb-3">
+                        {classLabel} · {periodLabel(view, activeDate, range)}
+                    </p>
+
+                    {loadError ? (
+                        <div className="text-center py-5">
+                            <p className="mb-3">Attendance could not be loaded.</p>
+                            <button
+                                type="button"
+                                className="btn btn-primary btn-sm"
+                                onClick={() => setRetryCount((count) => count + 1)}
+                            >
+                                Try again
+                            </button>
+                        </div>
+                    ) : (
+                        <DataTable
+                            key={view}
+                            columns={columnsByView[view]}
+                            rows={isDaily ? students : report.students}
+                            loading={loading}
+                            pageSize={10}
+                            emptyText="No students found for this class and period."
+                        />
+                    )}
+                </div>
+            </div>
+        </>
+    );
+};
+
+export default AdminAttendance;

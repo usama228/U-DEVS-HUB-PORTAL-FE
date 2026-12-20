@@ -75,6 +75,7 @@ const ROLE_ROUTES = {
     { path: ROUTES.ADMIN_OVERVIEW, element: <AdminOverview /> },
     { path: ROUTES.ADMIN_ACTIVITY_LOG, element: <AdminActivityLog /> },
     { path: ROUTES.ADMIN_USERS_ADD, element: <AdminAddUser /> },
+    { path: ROUTES.ADMIN_USERS_EDIT, element: <AdminAddUser /> }, // same form, filled in
     { path: ROUTES.ADMIN_AI_ASSISTANT, element: <AdminAiAssistant /> },
     { path: ROUTES.ADMIN_ATTENDANCE, element: <AdminAttendance /> },
     { path: ROUTES.ADMIN_CLASSES, element: <AdminClasses /> },
@@ -158,8 +159,8 @@ function MainLayout() {
   return (
     <div id="main-wrapper" className={`show ${sidebariconHover ? "iconhover-toggle" : ""} ${sideMenu ? "menu-toggle" : ""}`}>
       <Nav />
-      {/* Fill the visible window; 4.25rem leaves room for the footer so it shows without scrolling */}
-      <div className="content-body" style={{ minHeight: 'calc(100vh - 4.25rem)' }}>
+      {/* Fill the visible window; 44px is the footer's height (_udevs-header.scss), so short pages show it without scrolling */}
+      <div className="content-body" style={{ minHeight: 'calc(100vh - 44px)' }}>
         <div className="container-fluid">
           <Outlet />
         </div>
