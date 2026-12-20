@@ -9,5 +9,6 @@
 @import "./tables/table";
 @import "./file-manager/file-manager";
 @import "./udevs-kit";
+@import "./udevs-inputs"; // SelectInput and DatePickerInput (no Formik)
 @import "./udevs-cards"; // card types for overview pages (profile, band, ring, bars, activity, tabs)
 

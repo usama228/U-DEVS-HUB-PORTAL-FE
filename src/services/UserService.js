@@ -28,7 +28,7 @@ const makeUser = (id, role) => {
         email: `${first.toLowerCase()}${id}@mail.com`,
         role,
         course: COURSES[id % COURSES.length],
-        status: 'approved',
+        status: id % 9 === 0 ? 'inactive' : 'active', // a few inactive, for the Status column
         phone: `03${10 + (id % 40)} ${pad((id * 7919) % 10000000, 7)}`,
         guardian: role === 'student' ? `03${10 + ((id + 7) % 40)} ${pad((id * 104729) % 10000000, 7)}` : '',
         cnic: `35202-xxxxx-${id % 10}`,
@@ -40,20 +40,20 @@ const makeMany = (start, count, role) => Array.from({ length: count }, (_, i) =>
 
 let mockUsers = [
     // Named users, same as the design
-    { id: 1, name: 'Ayesha Khan', email: 'ayesha@mail.com', role: 'student', course: 'Full Stack Web Development', status: 'approved', phone: '0324 9351851', guardian: '0300 0000000', cnic: '35202-xxxxx-0', linkedin: 'https://linkedin.com/in/ayesha', createdAt: '2026-10-20' },
-    { id: 2, name: 'Sir Ahmed', email: 'ahmed@mail.com', role: 'instructor', course: 'Full Stack Web Development', status: 'approved', phone: '0301 1234567', guardian: '', cnic: '35201-xxxxx-1', linkedin: 'https://linkedin.com/in/ahmed', createdAt: '2026-10-12' },
-    { id: 3, name: 'Ali Raza', email: 'ali@mail.com', role: 'student', course: 'Graphics Designer', status: 'approved', phone: '0333 7654321', guardian: '0321 5550000', cnic: '35202-xxxxx-4', linkedin: 'https://linkedin.com/in/ali', createdAt: '2026-10-18' },
-    { id: 4, name: 'Hira Noor', email: 'hira@mail.com', role: 'student', course: 'Digital Marketing', status: 'approved', phone: '0345 1112223', guardian: '0300 4445556', cnic: '35202-xxxxx-7', linkedin: 'https://linkedin.com/in/hira', createdAt: '2026-10-15' },
+    { id: 1, name: 'Ayesha Khan', email: 'ayesha@mail.com', role: 'student', course: 'Full Stack Web Development', status: 'active', phone: '0324 9351851', guardian: '0300 0000000', cnic: '35202-xxxxx-0', linkedin: 'https://linkedin.com/in/ayesha', createdAt: '2026-10-20' },
+    { id: 2, name: 'Sir Ahmed', email: 'ahmed@mail.com', role: 'instructor', course: 'Full Stack Web Development', status: 'active', phone: '0301 1234567', guardian: '', cnic: '35201-xxxxx-1', linkedin: 'https://linkedin.com/in/ahmed', createdAt: '2026-10-12' },
+    { id: 3, name: 'Ali Raza', email: 'ali@mail.com', role: 'student', course: 'Graphics Designer', status: 'active', phone: '0333 7654321', guardian: '0321 5550000', cnic: '35202-xxxxx-4', linkedin: 'https://linkedin.com/in/ali', createdAt: '2026-10-18' },
+    { id: 4, name: 'Hira Noor', email: 'hira@mail.com', role: 'student', course: 'Digital Marketing', status: 'active', phone: '0345 1112223', guardian: '0300 4445556', cnic: '35202-xxxxx-7', linkedin: 'https://linkedin.com/in/hira', createdAt: '2026-10-15' },
 
     // Generated users to reach the totals above
     ...makeMany(100, 8, 'instructor'), // 1 + 8 = 9 instructors
     ...makeMany(200, 126, 'student'), // 3 + 126 = 129 students
-    { id: 5, name: 'Sara Malik', email: 'sara@mail.com', role: 'hr', course: '—', status: 'approved', phone: '0312 5558899', guardian: '', cnic: '35202-xxxxx-2', linkedin: 'https://linkedin.com/in/sara', createdAt: '2026-10-02' },
+    { id: 5, name: 'Sara Malik', email: 'sara@mail.com', role: 'hr', course: '—', status: 'active', phone: '0312 5558899', guardian: '', cnic: '35202-xxxxx-2', linkedin: 'https://linkedin.com/in/sara', createdAt: '2026-10-02' },
 
     // Admins (the 3 cards at the top)
-    { id: 6, name: 'Usama', email: 'usama@udevs.company', role: 'admin', course: '—', status: 'approved', phone: '0300 1112233', guardian: '', cnic: '35202-xxxxx-9', linkedin: '', createdAt: '2026-09-01' },
-    { id: 7, name: 'UDevs HR', email: 'hr@udevs.company', role: 'admin', course: '—', status: 'approved', phone: '0300 2223344', guardian: '', cnic: '35202-xxxxx-8', linkedin: '', createdAt: '2026-09-01' },
-    { id: 8, name: 'UDevs Admin', email: 'admin@udevs.company', role: 'admin', course: '—', status: 'approved', phone: '0300 3334455', guardian: '', cnic: '35202-xxxxx-6', linkedin: '', createdAt: '2026-09-01' },
+    { id: 6, name: 'Usama', email: 'usama@udevs.company', role: 'admin', course: '—', status: 'active', phone: '0300 1112233', guardian: '', cnic: '35202-xxxxx-9', linkedin: '', createdAt: '2026-09-01' },
+    { id: 7, name: 'UDevs HR', email: 'hr@udevs.company', role: 'admin', course: '—', status: 'active', phone: '0300 2223344', guardian: '', cnic: '35202-xxxxx-8', linkedin: '', createdAt: '2026-09-01' },
+    { id: 8, name: 'UDevs Admin', email: 'admin@udevs.company', role: 'admin', course: '—', status: 'active', phone: '0300 3334455', guardian: '', cnic: '35202-xxxxx-6', linkedin: '', createdAt: '2026-09-01' },
 ];
 const delay = (ms = 500) => new Promise((resolve) => setTimeout(resolve, ms));
 // ----------------------------------------------------------------------
@@ -68,11 +68,23 @@ export async function getUsers() {
     return data;
 }
 
-/** POST a new user. `user` = { name, email, role, phone, guardian, cnic, linkedin, course } */
+/** GET one user by id (Edit user page) */
+export async function getUserById(id) {
+    if (USE_MOCK) {
+        await delay(300);
+        const user = mockUsers.find((u) => String(u.id) === String(id));
+        if (!user) throw new Error('User not found');
+        return { ...user };
+    }
+    const { data } = await axiosInstance.get(`/users/${id}`);
+    return data;
+}
+
+/** POST a new user. `user` = { name, email, role, phone, guardian, cnic, linkedin, status, password } */
 export async function createUser(user) {
     if (USE_MOCK) {
         await delay();
-        const created = { ...user, id: Date.now(), status: 'pending', createdAt: new Date().toISOString() };
+        const created = { status: 'active', ...user, id: Date.now(), createdAt: new Date().toISOString() };
         mockUsers = [created, ...mockUsers];
         return created;
     }
@@ -80,7 +92,18 @@ export async function createUser(user) {
     return data;
 }
 
-/** PATCH a user's status (approve / reject) */
+/** PUT changes to a user's details. `changes` = same fields as createUser */
+export async function updateUser(id, changes) {
+    if (USE_MOCK) {
+        await delay();
+        mockUsers = mockUsers.map((u) => (String(u.id) === String(id) ? { ...u, ...changes } : u));
+        return mockUsers.find((u) => String(u.id) === String(id));
+    }
+    const { data } = await axiosInstance.put(`/users/${id}`, changes);
+    return data;
+}
+
+/** PATCH a user's status: 'active' or 'inactive' */
 export async function updateUserStatus(id, status) {
     if (USE_MOCK) {
         await delay(300);
