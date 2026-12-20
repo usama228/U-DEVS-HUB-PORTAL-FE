@@ -360,7 +360,7 @@ const columns = [
 | `AttendanceToggle` | `value` (present / late / absent), `onChange` | `<AttendanceToggle value={status} onChange={setStatus} />` |
 | `StatusMenu` | `status`, `options` (default `['active','inactive']`), `onChange(status)` (may return a Promise), `disabled`. Chip you click to change a status; colours from `statusColors.js`. Confirm inside `onChange` if needed | `<StatusMenu status={user.status} onChange={(s) => changeStatus(user, s)} />` |
 | `SelectInput` | `label` (shown inside as placeholder), `name`, `value`, `options` [{value, label}], `onChange(value)`, `disabled`, `size="sm"` (compact, for toolbars). Themed dropdown, **no Formik needed** (filters) | `<SelectInput label="Select class" name="classCode" value={classCode} options={CLASS_OPTIONS} onChange={setClassCode} />` |
-| `DatePickerInput` | `label` (shown inside until picked), `name`, `value` / `onChange` as `'YYYY-MM-DD'`, `disabled`, `maxDate`, `size="sm"` (compact button). Themed calendar, **no Formik needed** | `<DatePickerInput label="Select date" name="date" value={date} onChange={setDate} />` |
+| `DatePickerInput` | `label` (shown inside until picked), `name`, `value` / `onChange` as `'YYYY-MM-DD'`, `disabled`, `minDate` / `maxDate` (`'YYYY-MM-DD'`, e.g. a From/To pair), `size="sm"` (compact button). Themed calendar, **no Formik needed** | `<DatePickerInput label="Select date" name="date" value={date} onChange={setDate} />` |
 
 A full form (Formik + Yup). The working version is the **Add user** modal in `AdminOverview.jsx`:
 
@@ -412,6 +412,8 @@ import { WHATSAPP_DISPLAY, whatsappLink } from '../../../constants/contact';
     <i className="fa-brands fa-whatsapp me-2"></i>WhatsApp {WHATSAPP_DISPLAY}
 </a>
 ```
+
+**Recruitment stages:** the board columns and the status filter both use `RECRUITMENT_STAGES` from `src/constants/recruitment.js`. Add or rename a stage only there.
 
 **WhatsApp number:** always import it from `src/constants/contact.js`:
 - `whatsappLink(message)` builds the wa.me link (the message is optional and pre-filled in the chat)

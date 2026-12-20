@@ -1,10 +1,4 @@
-const RECRUITMENT_STAGES = [
-    { key: 'applied', label: 'Applied' },
-    { key: 'screening', label: 'Screening' },
-    { key: 'interview', label: 'Interview' },
-    { key: 'offered', label: 'Offered' },
-    { key: 'hired', label: 'Hired' },
-];
+import { RECRUITMENT_STAGES } from '../../../constants/recruitment';
 
 const RecruitmentBoard = ({ candidates = [], loading = false }) => {
     return (

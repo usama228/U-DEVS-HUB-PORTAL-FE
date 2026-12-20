@@ -140,7 +140,7 @@
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  padding: 45px 20px;
+  padding: 24px 20px;
   box-sizing: border-box;
   background: linear-gradient(110deg, $white 0%, $mist 55%, $ice 100%);
 }
@@ -155,12 +155,40 @@
 .auth-page__title {
   font-size: 1.625rem; // 26px
   font-weight: 700;
+  line-height: 1.25;
   color: $navy;
-  margin: 0 0 20px;
+  margin: 0 0 4px;
 }
 
-.auth-page .info-band {
-  margin-bottom: 0;
+// Compact sign-up form so it fits one screen on a laptop.
+.auth-page {
+  .field-box {
+    padding: 6px 12px;
+  }
+
+  // FormField wrappers, also inside the password row.
+  form .mb-3 {
+    margin-bottom: 10px !important;
+  }
+
+  .info-band {
+    padding: 10px 16px;
+    margin: 14px 0 0;
+  }
+
+  .auth-privacy {
+    margin: 10px 0 0;
+    line-height: 1.5;
+  }
+
+  .auth-submit {
+    height: 46px;
+    margin-top: 12px;
+  }
+
+  .auth-footer-link {
+    margin: 12px 0 0;
+  }
 }
 
 // ---------- Responsive (project breakpoints) ----------
