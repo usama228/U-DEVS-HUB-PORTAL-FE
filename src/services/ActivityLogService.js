@@ -1,4 +1,3 @@
-
 /**
  * ActivityLogService: every API call for activity logs lives here.
  *

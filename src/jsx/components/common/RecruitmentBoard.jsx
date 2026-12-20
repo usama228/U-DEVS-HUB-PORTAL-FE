@@ -1,4 +1,3 @@
-
 const RECRUITMENT_STAGES = [
     { key: 'applied', label: 'Applied' },
     { key: 'screening', label: 'Screening' },
@@ -22,11 +21,11 @@ const RecruitmentBoard = ({ candidates = [], loading = false }) => {
                     >
                         <div className="recruitment-stage-column h-100">
                             <div className="d-flex align-items-center gap-1 mb-3">
-                                <h6 className="fw-bold mb-0">
+                                <h6 className="mb-0">
                                     {stage.label}
                                 </h6>
 
-                                <span className="small fw-medium">
+                                <span className="text-caption">
                                     {loading ? '...' : stageCandidates.length}
                                 </span>
                             </div>
@@ -45,17 +44,17 @@ const RecruitmentBoard = ({ candidates = [], loading = false }) => {
                                             className="recruitment-candidate-card"
                                             key={candidate.id}
                                         >
-                                            <h6 className="fw-bold mb-1">
+                                            <h6>
                                                 {candidate.name}
                                             </h6>
 
-                                            <p className="small mb-0">
+                                            <p>
                                                 {candidate.position}
                                             </p>
                                         </div>
                                     ))
                                 ) : (
-                                    <p className="small text-center py-3 mb-0">
+                                    <p className="text-caption text-center py-3 mb-0">
                                         No candidates
                                     </p>
                                 )}

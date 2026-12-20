@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 
@@ -14,12 +13,10 @@ const AdminRecruitment = () => {
     const [loadError, setLoadError] = useState(false);
     const [retryCount, setRetryCount] = useState(0);
 
-    // Page header
     usePageHeader({
         title: 'Recruitment',
     });
 
-    // Load recruitment candidates
     useEffect(() => {
         let isActive = true;
 
@@ -54,15 +51,11 @@ const AdminRecruitment = () => {
 
     return (
         <>
-            {/* Recruitment Board Heading */}
-
             <div className="d-flex align-items-center justify-content-between mb-3">
                 <h5 className="fw-bold mb-0">
                     Recruitment board
                 </h5>
             </div>
-
-            {/* Recruitment Board */}
 
             {loadError ? (
                 <div className="card mb-0">

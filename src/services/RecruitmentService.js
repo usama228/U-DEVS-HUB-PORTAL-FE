@@ -1,4 +1,3 @@
-
 /**
  * RecruitmentService: every API call for recruitment lives here.
  *

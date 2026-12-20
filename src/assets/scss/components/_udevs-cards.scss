@@ -59,7 +59,15 @@
 		margin: 0;
 		font-size: 11px;
 		line-height: 16px;
+		overflow-wrap: anywhere;
 	}
+}
+
+// Card in a row of ProfileCards that only holds a centred chip ("3 admins · full access")
+.profile-card-note {
+	display: flex;
+	align-items: center;
+	justify-content: center;
 }
 
 // ---------- Info band ----------
@@ -219,28 +227,28 @@
 }
 
 .recruitment-stage-column {
-    background-color: $ice;
-    min-height: 600px;
-    height: 100%;
-    padding: 12px;
-    border-radius: 15px;
+	background-color: $ice;
+	height: 100%;
+	padding: 12px;
+	border-radius: 15px;
 }
 
 .recruitment-candidate-card {
-    background-color: $white;
-    border-left: 4px solid $cyan;
-    border-radius: 14px;
-    padding: 16px 14px;
-    min-height: 74px;
+	background-color: $white;
+	border-left: 4px solid $cyan;
+	border-radius: 14px;
+	padding: 16px 14px;
 
-    h6 {
-        color: $navy;
-        font-size: 14px;
-        font-weight: 700;
-    }
+	h6 {
+		color: $navy;
+		font-size: 14px;
+		font-weight: 700;
+		margin-bottom: 4px;
+	}
 
-    p {
-        color: $muted;
-        font-size: 13px;
-    }
+	p {
+		color: $muted;
+		font-size: 13px;
+		margin-bottom: 0;
+	}
 }

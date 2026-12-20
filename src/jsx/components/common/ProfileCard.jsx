@@ -5,10 +5,10 @@ import Avatar from './Avatar';
  * Usage: <ProfileCard name="Usama" email="usama@udevs.company" />
  */
 const ProfileCard = ({ name, email, accent = true }) => (
-    <div className={`card ${accent ? 'card-accent' : ''}`}>
+    <div className={`card h-100 ${accent ? 'card-accent' : ''}`}>
         <div className="card-body profile-card">
             <Avatar name={name} />
-            <div>
+            <div className="min-w-0">
                 <h3>{name}</h3>
                 <p>{email}</p>
             </div>

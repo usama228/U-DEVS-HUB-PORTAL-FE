@@ -14,7 +14,7 @@ const AdminActivityLog = () => {
     const [retryCount, setRetryCount] = useState(0);
 
     usePageHeader({
-title: 'Activity log',
+        title: 'Activity log',
     });
 
     useEffect(() => {
@@ -87,7 +87,7 @@ title: 'Activity log',
 
                             <button
                                 type="button"
-className="btn btn-gradient btn-sm"
+                                className="btn btn-gradient btn-sm"
                                 onClick={() =>
                                     setRetryCount((count) => count + 1)
                                 }
