@@ -31,9 +31,9 @@ const Login = () => {
     return (
         <main className="auth-split">
             <section className="auth-split__panel">
-                <div className="auth-logo-box">
+                <Link to={ROUTES.HOME} className="auth-logo-box" aria-label="UDevs home">
                     <img src={udevsLogo} alt="UDevs" />
-                </div>
+                </Link>
                 <div className="auth-welcome">
                     <h1>Welcome back to UDevs<br />Hub</h1>
                     <p>Classes, attendance and recruitment in one place.</p>
@@ -41,9 +41,9 @@ const Login = () => {
             </section>
             <section className="auth-split__main">
                 <div className="auth-split__form">
-                    <div className="auth-mobile-logo">
+                    <Link to={ROUTES.HOME} className="auth-mobile-logo" aria-label="UDevs home">
                         <img src={udevsLogo} alt="UDevs" />
-                    </div>
+                    </Link>
                     <h2 className="auth-form-title">Log in</h2>
                     <p className="auth-form-subtitle">Use the email you registered with.</p>
                     <div className="mb-3">

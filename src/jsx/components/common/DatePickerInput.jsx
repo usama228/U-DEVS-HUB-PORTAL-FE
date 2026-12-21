@@ -10,6 +10,7 @@ import 'react-datepicker/dist/react-datepicker.css';
  *
  * Usage:
  *   <DatePickerInput label="Select date" name="date" value={date} onChange={setDate} />
+ *   minDate / maxDate ('YYYY-MM-DD') limit the days that can be picked.
  *   size="sm" gives the compact toolbar button (38px high, fits its text).
  */
 
@@ -49,6 +50,7 @@ const DatePickerInput = ({
     value,
     onChange,
     disabled = false,
+    minDate,
     maxDate,
     size,
 }) => (
@@ -60,6 +62,7 @@ const DatePickerInput = ({
         ariaLabelledBy={name}
         dateFormat="dd MMM yyyy"
         disabled={disabled}
+        minDate={minDate ? toDate(minDate) : undefined}
         maxDate={maxDate ? toDate(maxDate) : undefined}
         customInput={<DateBox size={size} />}
         calendarClassName="udevs-calendar"

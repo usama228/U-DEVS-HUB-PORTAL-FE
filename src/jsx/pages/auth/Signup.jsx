@@ -37,6 +37,7 @@ const Signup = () => {
         <main className="auth-page">
             <div className="auth-page__container">
                 <h1 className="auth-page__title">Create your account</h1>
+                <p className="text-caption mb-3">Create your UDevs account to get started.</p>
                 <div className="d-flex align-items-center flex-wrap gap-2 mb-3">
                     <span>I want:</span>
                     <FilterTabs tabs={serviceTabs} value={preference} onChange={setPreference} />
@@ -68,13 +69,17 @@ const Signup = () => {
                 >
                     {({ isSubmitting }) => (
                         <Form>
-                            <div className="auth-grid">
-                                <FormField name="fullName" label="Full name" placeholder="Ayesha Khan" />
-                                <FormField name="email" label="Email" type="email" placeholder="ayesha@gmail.com" />
-                                <FormField name="phone" label="Phone number" type="tel" placeholder="0324 9351851" />
-                                <FormField name="businessName" label="Business name (optional)" placeholder="Ayesha Store" />
-                                <FormField name="password" label="Password" type="password" placeholder="Password" />
-                                <FormField name="confirmPassword" label="Confirm password" type="password" placeholder="Confirm password" />
+                            <FormField name="fullName" label="Full name" placeholder="Ayesha Khan" required />
+                            <FormField name="email" label="Email" type="email" placeholder="ayesha@gmail.com" required />
+                            <FormField name="phone" label="Phone number" type="tel" placeholder="0300 1234567" required />
+                            <FormField name="businessName" label="Business name (optional)" placeholder="Ayesha Store" />
+                            <div className="row g-2">
+                                <div className="col-md-6">
+                                    <FormField name="password" label="Password" type="password" placeholder="Password" required />
+                                </div>
+                                <div className="col-md-6">
+                                    <FormField name="confirmPassword" label="Confirm password" type="password" placeholder="Confirm password" required />
+                                </div>
                             </div>
                             <InfoBand
                                 title="Looking for a student, instructor or HR account?"
@@ -89,6 +94,13 @@ const Signup = () => {
                                     WhatsApp {WHATSAPP_DISPLAY}
                                 </a>
                             </InfoBand>
+                            {/* TODO: placeholder text; replace with the approved UDevs privacy policy and link its page. */}
+                            <p className="auth-privacy text-caption">
+                                By registering, you agree that UDevs keeps your name, email and phone number to
+                                set up your account, answer your requests and share updates about our services
+                                and courses. We do not sell your details, and you can ask us to delete your
+                                account at any time.
+                            </p>
                             <button type="submit" className="btn btn-gradient auth-submit w-100" disabled={showLoading || isSubmitting}>
                                 {showLoading ? 'Registering…' : 'Register'}
                             </button>

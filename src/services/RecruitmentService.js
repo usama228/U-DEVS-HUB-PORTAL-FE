@@ -1,0 +1,93 @@
+/**
+ * RecruitmentService: every API call for recruitment lives here.
+ *
+ * PATTERN FOR THE TEAM
+ * - Pages never call axios directly.
+ * - Each function returns plain data.
+ * - USE_MOCK = true returns mock data with a short delay.
+ * - When backend is ready, set USE_MOCK = false.
+ *
+ * Candidate: { id, name, position, status (a RECRUITMENT_STAGES key), appliedOn 'YYYY-MM-DD',
+ *             hiredOn 'YYYY-MM-DD' (only when status is 'hired') }
+ */
+
+import axiosInstance from './AxiosInstance';
+
+const USE_MOCK = true;
+
+// ---------- Mock data ----------
+const MOCK_CANDIDATES = [
+    {
+        id: 1,
+        name: 'Sana Rehman',
+        position: 'Instructor, Web',
+        status: 'applied',
+        appliedOn: '2026-12-18',
+    },
+    {
+        id: 2,
+        name: 'Bilal Shah',
+        position: 'Graphic Designer',
+        status: 'applied',
+        appliedOn: '2026-12-17',
+    },
+    {
+        id: 3,
+        name: 'Noor Fatima',
+        position: 'Content Creator',
+        status: 'applied',
+        appliedOn: '2026-12-12',
+    },
+    {
+        id: 4,
+        name: 'Hamza Ali',
+        position: 'Content Creator',
+        status: 'screening',
+        appliedOn: '2026-12-10',
+    },
+    {
+        id: 5,
+        name: 'Maryam Iqbal',
+        position: 'Instructor, React',
+        status: 'interview',
+        appliedOn: '2026-12-05',
+    },
+    {
+        id: 6,
+        name: 'Usman Tariq',
+        position: 'Ecommerce Trainer',
+        status: 'interview',
+        appliedOn: '2026-12-03',
+    },
+    {
+        id: 7,
+        name: 'Daniyal Khan',
+        position: 'Instructor, Node',
+        status: 'offered',
+        appliedOn: '2026-11-26',
+    },
+    {
+        id: 8,
+        name: 'Areeba Khan',
+        position: 'Instructor, Design',
+        status: 'hired',
+        appliedOn: '2026-11-15',
+        hiredOn: '2026-12-08',
+    },
+];
+
+const delay = (ms = 500) =>
+    new Promise((resolve) => setTimeout(resolve, ms));
+
+// ---------- API functions ----------
+
+/** GET all recruitment candidates */
+export async function getRecruitmentCandidates() {
+    if (USE_MOCK) {
+        await delay();
+        return [...MOCK_CANDIDATES];
+    }
+
+    const { data } = await axiosInstance.get('/recruitment/candidates');
+    return data;
+}
