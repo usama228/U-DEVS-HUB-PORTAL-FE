@@ -258,3 +258,29 @@
 		margin-bottom: 0;
 	}
 }
+
+/* Instructor My Classes - Screenshot Matching */
+
+.instructor-schedule-table {
+
+    /* Day names: Mon, Tue, Wed... */
+    .schedule-day-heading {
+        color: $navy;
+        font-weight: 700;
+    }
+
+    /* Class timings */
+    .schedule-time {
+        color: $navy;
+        font-weight: 700;
+    }
+
+    /* Full colored class cards */
+    .schedule-class-chip {
+        border-radius: 8px;
+        color: $white;
+        font-weight: 600;
+        padding: 6px 9px;
+        min-height: 27px;
+    }
+}
