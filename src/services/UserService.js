@@ -16,7 +16,8 @@ const USE_MOCK = true;
 // Totals match the design: All 142 = Admins 3 + Instructors 9 + Students 129 + HR 1
 const FIRST = ['Hamza', 'Fatima', 'Bilal', 'Noor', 'Saad', 'Maryam', 'Usman', 'Iqra', 'Talha', 'Areeba', 'Daniyal', 'Laiba', 'Faizan', 'Mahnoor', 'Rehan', 'Sana', 'Waqas', 'Zoya', 'Hassan', 'Kinza'];
 const LAST = ['Sheikh', 'Malik', 'Butt', 'Chaudhry', 'Qureshi', 'Mirza', 'Siddiqui', 'Javed', 'Raza', 'Hussain'];
-const COURSES = ['Full Stack Web Development', 'Graphics Designer', 'Digital Marketing'];
+// Same names as CourseService, so the Users course filter matches
+const COURSES = ['Full Stack Web Development', 'Graphics Designer', 'Ecommerce', 'AI Content Creation'];
 const pad = (n, w) => String(n).padStart(w, '0');
 
 const makeUser = (id, role) => {
@@ -43,7 +44,7 @@ let mockUsers = [
     { id: 1, name: 'Ayesha Khan', email: 'ayesha@mail.com', role: 'student', course: 'Full Stack Web Development', status: 'active', phone: '0324 9351851', guardian: '0300 0000000', cnic: '35202-xxxxx-0', linkedin: 'https://linkedin.com/in/ayesha', createdAt: '2026-10-20' },
     { id: 2, name: 'Sir Ahmed', email: 'ahmed@mail.com', role: 'instructor', course: 'Full Stack Web Development', status: 'active', phone: '0301 1234567', guardian: '', cnic: '35201-xxxxx-1', linkedin: 'https://linkedin.com/in/ahmed', createdAt: '2026-10-12' },
     { id: 3, name: 'Ali Raza', email: 'ali@mail.com', role: 'student', course: 'Graphics Designer', status: 'active', phone: '0333 7654321', guardian: '0321 5550000', cnic: '35202-xxxxx-4', linkedin: 'https://linkedin.com/in/ali', createdAt: '2026-10-18' },
-    { id: 4, name: 'Hira Noor', email: 'hira@mail.com', role: 'student', course: 'Digital Marketing', status: 'active', phone: '0345 1112223', guardian: '0300 4445556', cnic: '35202-xxxxx-7', linkedin: 'https://linkedin.com/in/hira', createdAt: '2026-10-15' },
+    { id: 4, name: 'Hira Noor', email: 'hira@mail.com', role: 'student', course: 'Ecommerce', status: 'active', phone: '0345 1112223', guardian: '0300 4445556', cnic: '35202-xxxxx-7', linkedin: 'https://linkedin.com/in/hira', createdAt: '2026-10-15' },
 
     // Generated users to reach the totals above
     ...makeMany(100, 8, 'instructor'), // 1 + 8 = 9 instructors

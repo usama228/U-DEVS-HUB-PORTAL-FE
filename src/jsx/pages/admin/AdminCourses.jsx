@@ -5,57 +5,15 @@ import * as Yup from 'yup';
 import Swal from 'sweetalert2';
 import { toast } from 'react-toastify';
 
+import { createCourse, deleteCourse, getCourses, updateCourse } from '../../../services/CourseService';
 import { FormField, InfoBand, UploadBox } from '../../components/common';
 import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
 
-const STORAGE_KEY = 'udevs-hub-admin-courses';
 const WHATSAPP_NUMBER = '923249351851';
 const WHATSAPP_DISPLAY = '03249351851';
 
-const INITIAL_COURSES = [
-    {
-        id: 1,
-        name: 'Full Stack Web Development',
-        description: 'HTML5, CSS3, React, Node, MongoDB',
-        duration: '3 months',
-        mode: 'Physical + Online',
-        price: '',
-        status: 'active',
-        image: '',
-    },
-    {
-        id: 2,
-        name: 'AI Content Creation',
-        description: 'AI tools and Facebook monetization',
-        duration: '3 months',
-        mode: 'Physical + Online',
-        price: '',
-        status: 'active',
-        image: '',
-    },
-    {
-        id: 3,
-        name: 'Ecommerce',
-        description: 'Etsy and Shopify store setup',
-        duration: '3 months',
-        mode: 'Physical + Online',
-        price: '',
-        status: 'active',
-        image: '',
-    },
-    {
-        id: 4,
-        name: 'Graphics Designer',
-        description: 'Photoshop and Illustrator',
-        duration: '3 months',
-        mode: 'Physical + Online',
-        price: '',
-        status: 'active',
-        image: '',
-    },
-];
-
 const emptyCourse = {
+    code: '',
     name: '',
     description: '',
     duration: '3 months',
@@ -66,6 +24,7 @@ const emptyCourse = {
 };
 
 const courseSchema = Yup.object({
+    code: Yup.string().trim().matches(/^[A-Za-z]{2,4}$/, 'Use 2 to 4 letters, e.g. FS').required('Course code is required'),
     name: Yup.string().trim().required('Course name is required'),
     description: Yup.string().trim().required('Description is required'),
     duration: Yup.string().trim().required('Duration is required'),
@@ -73,23 +32,6 @@ const courseSchema = Yup.object({
     price: Yup.string().trim(),
     status: Yup.string().oneOf(['active', 'pending']).required('Status is required'),
 });
-
-const readStoredCourses = () => {
-    try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        return saved ? JSON.parse(saved) : INITIAL_COURSES;
-    } catch {
-        return INITIAL_COURSES;
-    }
-};
-
-const persistCourses = (list) => {
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    } catch {
-        toast.error('Could not save course changes');
-    }
-};
 
 const fileToDataUrl = (file) =>
     new Promise((resolve, reject) => {
@@ -125,11 +67,11 @@ const AdminCourses = () => {
         setImageFile(null);
     };
 
-    const loadCourses = useCallback(() => {
+    const loadCourses = useCallback(async () => {
         setLoading(true);
         setError(false);
         try {
-            setCourses(readStoredCourses());
+            setCourses(await getCourses());
         } catch {
             setError(true);
             toast.error('Could not load courses');
@@ -154,18 +96,17 @@ const AdminCourses = () => {
 
     const handleSave = async (values, { resetForm }) => {
         try {
-            const payload = { ...values };
+            const payload = { ...values, code: values.code.trim().toUpperCase() };
             if (imageFile) payload.image = await fileToDataUrl(imageFile);
-            let next;
             if (editingCourse) {
-                next = courses.map((c) => (c.id === editingCourse.id ? { ...c, ...payload } : c));
+                const updated = await updateCourse(editingCourse.id, payload);
+                setCourses((current) => current.map((c) => (c.id === updated.id ? updated : c)));
                 toast.success('Course updated');
             } else {
-                next = [{ ...payload, id: Date.now() }, ...courses];
+                const created = await createCourse(payload);
+                setCourses((current) => [created, ...current]);
                 toast.success('Course added');
             }
-            setCourses(next);
-            persistCourses(next);
             resetForm();
             closeForm();
         } catch {
@@ -183,10 +124,13 @@ const AdminCourses = () => {
             confirmButtonColor: '#E5566D',
         });
         if (!result.isConfirmed) return;
-        const next = courses.filter((c) => c.id !== course.id);
-        setCourses(next);
-        persistCourses(next);
-        toast.success(`${course.name} deleted`);
+        try {
+            await deleteCourse(course.id);
+            setCourses((current) => current.filter((c) => c.id !== course.id));
+            toast.success(`${course.name} deleted`);
+        } catch {
+            toast.error('Could not delete course');
+        }
     };
 
     return (
@@ -289,6 +233,7 @@ const AdminCourses = () => {
                     {({ isSubmitting, setFieldValue, values }) => (
                         <Form>
                             <Modal.Body>
+                                <FormField name="code" label="Course code" placeholder="e.g. FS (classes become FS-01, FS-02)" />
                                 <FormField name="name" label="Course name" placeholder="e.g. Full Stack Web Development" />
                                 <FormField name="description" label="Description" placeholder="Short course description" />
                                 <FormField name="duration" label="Duration" placeholder="e.g. 3 months" />

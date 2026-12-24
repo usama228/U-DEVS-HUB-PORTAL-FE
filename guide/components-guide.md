@@ -336,6 +336,7 @@ Add `card-accent` next to `card` to get the ocean top border.
 | `StatusChip` | `status`: approved, active, present → green; pending, late → amber; interview → blue; rejected, absent → red | `<StatusChip status="pending" />` |
 | `FilterTabs` | `tabs` [{value, label, count}], `value`, `onChange` | `<FilterTabs tabs={tabs} value={tab} onChange={setTab} />` |
 | `Avatar` | `name`, `size="sm"` (optional). Shows initials | `<Avatar name="Ayesha Aslam" size="sm" />` |
+| `Timetable` | `classes` (from ClassService), `loading`, `emptyText`. Weekly grid, Mon–Sat, one coloured `.class-pill` per class | `<Timetable classes={classes} loading={loading} />` |
 
 ```jsx
 const columns = [
@@ -412,6 +413,12 @@ import { WHATSAPP_DISPLAY, whatsappLink } from '../../../constants/contact';
     <i className="fa-brands fa-whatsapp me-2"></i>WhatsApp {WHATSAPP_DISPLAY}
 </a>
 ```
+
+**Courses and classes:** there is ONE source for each. Never keep your own list in a page.
+- Courses: `src/services/CourseService.js` (`getCourses`, `getPublicCourses` for the website). Edited in Admin → Courses.
+- Classes: `src/services/ClassService.js` (`getClasses`). Edited in Admin → Classes. A class's `course` is the course name exactly as in CourseService, and its code starts with the course code (`FS-01`).
+- Class times are 24-hour `'HH:MM'`. Show them with `formatTimeRange(start, end)` from `src/constants/schedule.js` ("5:00 PM to 7:00 PM"); `WEEK_DAYS` is there too.
+- Show a weekly schedule with the shared `Timetable` component, not a table of your own. Pill colours (FS green, GD ocean, EC cyan, AI navy) are in `.class-pill` in `_udevs-kit.scss`; a new course code needs one `&.is-xx` line there.
 
 **Recruitment stages:** the board columns and the status filter both use `RECRUITMENT_STAGES` from `src/constants/recruitment.js`. Add or rename a stage only there.
 

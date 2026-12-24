@@ -308,28 +308,56 @@
     }
   }
 }
-// ---------- Timetable class blocks ----------
+// ---------- Weekly timetable (Timetable component) ----------
+// Admin -> Classes and Student -> Class timings. Pill colour = class code prefix.
+.udevs-timetable {
+  th,
+  td {
+    min-width: 6.5rem;
+    vertical-align: top;
+  }
+
+  thead th {
+    background: $ice;
+    color: $navy;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  tbody th {
+    color: $navy;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+}
+
 .class-pill {
   display: block;
+  width: fit-content;
   padding: 0.4rem 0.75rem;
   border-radius: 10px;
-  color: #fff;
+  background: $ocean;
+  color: $white;
   font-size: 0.75rem;
   font-weight: 700;
-}
 
-.class-pill-ocean {
-  background: $ocean;
-}
+  & + & {
+    margin-top: 0.25rem;
+  }
 
-.class-pill-cyan {
-  background: $cyan;
-}
+  &.is-fs {
+    background: $success;
+  }
 
-.class-pill-navy {
-  background: $navy;
-}
+  &.is-gd {
+    background: $ocean;
+  }
 
-.class-pill-green {
-  background: $success;
+  &.is-ec {
+    background: $cyan;
+  }
+
+  &.is-ai {
+    background: $navy;
+  }
 }
