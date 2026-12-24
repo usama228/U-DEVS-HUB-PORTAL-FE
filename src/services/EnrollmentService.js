@@ -9,10 +9,10 @@ const delay = (ms = 300) => new Promise((resolve) => setTimeout(resolve, ms));
 
 let mockEnrollments = [
     { id: 1, student: 'Ayesha Khan', phone: '0324 9351851', course: 'Full Stack Web Development', classCode: 'FS-01', status: 'pending' },
-    { id: 2, student: 'Ali Raza', phone: '0333 7654321', course: 'Graphics Designer', classCode: 'GD-02', status: 'pending' },
+    { id: 2, student: 'Ali Raza', phone: '0333 7654321', course: 'Graphics Designer', classCode: 'GD-01', status: 'pending' },
     { id: 3, student: 'Hira Noor', phone: '0345 1112223', course: 'Ecommerce', classCode: 'EC-01', status: 'pending' },
     { id: 4, student: 'Zain Ahmed', phone: '0300 9998887', course: 'AI Content Creation', classCode: 'AI-01', status: 'pending' },
-    { id: 5, student: 'Fatima Iqbal', phone: '0301 5556677', course: 'Graphics Designer', classCode: 'GD-02', status: 'approved' },
+    { id: 5, student: 'Fatima Iqbal', phone: '0301 5556677', course: 'Graphics Designer', classCode: 'GD-01', status: 'approved' },
     { id: 6, student: 'Sara Malik', phone: '0302 4445566', course: 'Full Stack Web Development', classCode: 'FS-01', status: 'approved' },
     { id: 7, student: 'Usman Tariq', phone: '0303 7778899', course: 'Ecommerce', classCode: 'EC-01', status: 'rejected' },
 ];

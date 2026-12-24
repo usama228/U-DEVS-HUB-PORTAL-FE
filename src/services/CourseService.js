@@ -3,6 +3,11 @@
  * Admin Courses edits it; Landing, Admin Classes, Enrollments and the Users filter read it.
  * Never keep your own course list in a page.
  *
+ * WHO CAN CHANGE COURSES: admin only (design pack + workflow 5.3).
+ *   - getCourses / getPublicCourses: every role and the public website (read only).
+ *   - createCourse / updateCourse / deleteCourse: call them ONLY from admin pages.
+ *     The backend must also reject them for any other role (403), not just hide the button.
+ *
  * Course shape:
  *   { id, code, name, description, duration, mode, price, status, image }
  *   code:   short prefix used in class codes ('FS' -> FS-01, FS-02)
@@ -45,7 +50,7 @@ export async function getPublicCourses() {
     return data;
 }
 
-/** POST a new course */
+/** POST a new course (admin only) */
 export async function createCourse(course) {
     if (USE_MOCK) {
         await delay();
@@ -57,7 +62,7 @@ export async function createCourse(course) {
     return data;
 }
 
-/** PUT changes to a course */
+/** PUT changes to a course (admin only) */
 export async function updateCourse(id, changes) {
     if (USE_MOCK) {
         await delay();
@@ -68,7 +73,7 @@ export async function updateCourse(id, changes) {
     return data;
 }
 
-/** DELETE a course */
+/** DELETE a course (admin only) */
 export async function deleteCourse(id) {
     if (USE_MOCK) {
         await delay();
