@@ -415,6 +415,8 @@ import { WHATSAPP_DISPLAY, whatsappLink } from '../../../constants/contact';
 ```
 
 **Courses and classes:** there is ONE source for each. Never keep your own list in a page.
+- **Only admin can add, edit or delete** courses and classes (Admin → Courses, Admin → Classes). Every other portal (instructor, student, customer, HR, public website) only reads them: no Add / Edit / Delete buttons, and never call `createCourse`, `updateCourse`, `deleteCourse`, `createClass`, `updateClass` or `deleteClass` outside `pages/admin/`.
+- Instructor → My classes shows only that instructor's classes; Student → Courses only has Enroll and Ask price on WhatsApp.
 - Courses: `src/services/CourseService.js` (`getCourses`, `getPublicCourses` for the website). Edited in Admin → Courses.
 - Classes: `src/services/ClassService.js` (`getClasses`). Edited in Admin → Classes. A class's `course` is the course name exactly as in CourseService, and its code starts with the course code (`FS-01`).
 - Class times are 24-hour `'HH:MM'`. Show them with `formatTimeRange(start, end)` from `src/constants/schedule.js` ("5:00 PM to 7:00 PM"); `WEEK_DAYS` is there too.
