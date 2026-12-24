@@ -6,74 +6,30 @@ import Swal from 'sweetalert2';
 import { toast } from 'react-toastify';
 
 import { getUsers } from '../../../services/UserService';
-import { DataTable, FormField } from '../../components/common';
+import { getCourses } from '../../../services/CourseService';
+import { createClass, deleteClass, getClasses, updateClass } from '../../../services/ClassService';
+import { WEEK_DAYS, formatTimeRange, toMinutes } from '../../../constants/schedule';
+import { DataTable, FormField, Timetable } from '../../components/common';
 import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
 
-const STORAGE_KEY = 'udevs-hub-admin-classes-v3';
-const COURSES_STORAGE_KEY = 'udevs-hub-admin-courses';
-
-const WEEK_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const DAY_OPTIONS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MODE_OPTIONS = ['Physical + Online', 'Physical', 'Online'];
-const DEFAULT_COURSES = ['Full Stack', 'Graphics Designer', 'Ecommerce', 'AI Content Creation'];
-const DEFAULT_INSTRUCTORS = ['Sir Ahmed', 'Ms Sara', 'Mr Bilal'];
-
-const TIME_SLOTS = [
-    { label: '10:00 to 12:00', start: '10:00', end: '12:00' },
-    { label: '2:00 to 4:00 PM', start: '14:00', end: '16:00' },
-    { label: '5:00 to 7:00 PM', start: '17:00', end: '19:00' },
-];
-
-// Seed data until the classes API is ready. Changes are kept in localStorage.
-const INITIAL_CLASSES = [
-    { id: 1, name: 'FS-01', course: 'Full Stack', instructor: 'Sir Ahmed', days: ['Mon', 'Wed', 'Fri'], startTime: '17:00', endTime: '19:00', timeLabel: '5:00 to 7:00 PM', starts: '3 Nov', mode: 'Physical + Online' },
-    { id: 2, name: 'GD-01', course: 'Graphics Designer', instructor: 'Ms Sara', days: ['Mon', 'Wed', 'Fri'], startTime: '10:00', endTime: '12:00', timeLabel: '10:00 to 12:00', starts: '4 Nov', mode: 'Physical' },
-    { id: 3, name: 'EC-01', course: 'Ecommerce', instructor: 'Mr Bilal', days: ['Mon', 'Wed'], startTime: '14:00', endTime: '16:00', timeLabel: '2:00 to 4:00 PM', starts: '5 Nov', mode: 'Online' },
-];
 
 const emptyClass = {
-    name: '',
-    course: DEFAULT_COURSES[0],
-    instructor: DEFAULT_INSTRUCTORS[0],
+    code: '',
+    course: '',
+    instructor: '',
     days: ['Mon'],
     startTime: '10:00',
     endTime: '12:00',
-    starts: '',
+    startDate: '',
     mode: MODE_OPTIONS[0],
 };
 
-const toMinutes = (value) => {
-    const [h, m] = (value || '0:0').split(':').map(Number);
-    return h * 60 + m;
-};
-
-const formatTime = (value) => {
-    if (!value) return '';
-    const [h, m] = value.split(':').map(Number);
-    const suffix = h >= 12 ? 'PM' : 'AM';
-    const hour = ((h + 11) % 12) + 1;
-    const minutes = String(m).padStart(2, '0');
-    return `${hour}:${minutes} ${suffix}`;
-};
-
-const formatRange = (start, end) => {
-    if (!start || !end) return '';
-    const [sh] = start.split(':').map(Number);
-    const [eh] = end.split(':').map(Number);
-    const samePeriod = (sh >= 12) === (eh >= 12);
-    if (samePeriod) {
-        const endFmt = formatTime(end);
-        const suffix = sh >= 12 ? ' PM' : ' AM';
-        const [h, m] = start.split(':').map(Number);
-        const hour = ((h + 11) % 12) + 1;
-        const minutes = String(m).padStart(2, '0');
-        return `${hour}:${minutes} to ${endFmt.replace(' AM', '').replace(' PM', '')}${suffix}`.replace('  ', ' ');
-    }
-    return `${formatTime(start)} to ${formatTime(end)}`;
-};
+const formatDate = (value) =>
+    value ? new Date(`${value}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
 
 const classSchema = Yup.object({
-    name: Yup.string().trim().required('Class code is required'),
+    code: Yup.string().trim().required('Class code is required'),
     course: Yup.string().trim().required('Course is required'),
     instructor: Yup.string().trim().required('Instructor is required'),
     days: Yup.array().min(1, 'Choose at least one day').required('Days are required'),
@@ -84,53 +40,12 @@ const classSchema = Yup.object({
             const { startTime } = this.parent;
             return !startTime || !value || toMinutes(value) > toMinutes(startTime);
         }),
-    starts: Yup.string().trim().required('Start date is required'),
+    startDate: Yup.string().required('Start date is required'),
     mode: Yup.string().trim().required('Mode is required'),
 });
 
-const readStoredClasses = () => {
-    try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        return saved ? JSON.parse(saved) : INITIAL_CLASSES;
-    } catch {
-        return INITIAL_CLASSES;
-    }
-};
-
-const persistClasses = (list) => {
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    } catch {
-        toast.error('Could not save class changes');
-    }
-};
-
-const readStoredCourseNames = () => {
-    try {
-        const saved = localStorage.getItem(COURSES_STORAGE_KEY);
-        const parsed = saved ? JSON.parse(saved) : [];
-        return Array.isArray(parsed) ? parsed.map((c) => c.name).filter(Boolean) : [];
-    } catch {
-        return [];
-    }
-};
-
-const colorForClass = (item) => {
-    const code = (item.name || '').split('-')[0].toUpperCase();
-    const colors = {
-        GD: 'var(--ocean)',   // steel blue
-        EC: 'var(--cyan)',    // teal
-        AI: 'var(--indigo)',  // dark navy
-        FS: '#1FA67A',        // green (brand green)
-    };
-    return colors[code] || 'var(--ocean)';
-};
-
 const overlaps = (aStart, aEnd, bStart, bEnd) =>
     toMinutes(aStart) < toMinutes(bEnd) && toMinutes(bStart) < toMinutes(aEnd);
-
-const fitsSlot = (item, slot) =>
-    toMinutes(item.startTime) < toMinutes(slot.end) && toMinutes(slot.start) < toMinutes(item.endTime);
 
 const AdminClasses = () => {
     const [classes, setClasses] = useState([]);
@@ -138,6 +53,7 @@ const AdminClasses = () => {
     const [error, setError] = useState(false);
     const [showForm, setShowForm] = useState(false);
     const [editingClass, setEditingClass] = useState(null);
+    const [courses, setCourses] = useState([]);
     const [instructors, setInstructors] = useState([]);
 
     const openAdd = () => {
@@ -165,11 +81,15 @@ const AdminClasses = () => {
         ),
     });
 
-    const loadClasses = useCallback(() => {
+    // Classes, courses and instructors all come from their services
+    const loadClasses = useCallback(async () => {
         setLoading(true);
         setError(false);
         try {
-            setClasses(readStoredClasses());
+            const [classList, courseList, users] = await Promise.all([getClasses(), getCourses(), getUsers()]);
+            setClasses(classList);
+            setCourses(courseList);
+            setInstructors(users.filter((u) => u.role === 'instructor').map((u) => u.name).filter(Boolean));
         } catch {
             setError(true);
             toast.error('Could not load classes');
@@ -180,37 +100,14 @@ const AdminClasses = () => {
 
     useEffect(() => {
         loadClasses();
-        getUsers()
-            .then((users) => {
-                const names = users
-                    .filter((u) => u.role === 'instructor')
-                    .map((u) => u.name)
-                    .filter(Boolean);
-                setInstructors(names.length ? names : DEFAULT_INSTRUCTORS);
-            })
-            .catch(() => setInstructors(DEFAULT_INSTRUCTORS));
     }, [loadClasses]);
 
-    const courseOptions = useMemo(() => {
-        const stored = readStoredCourseNames();
-        const base = stored.length ? stored : DEFAULT_COURSES;
-        return [...new Set([...base, ...classes.map((c) => c.course)])];
-    }, [classes]);
+    const courseOptions = useMemo(() => courses.map((c) => c.name), [courses]);
 
+    // Keep an instructor who is on a class but no longer in the users list
     const instructorOptions = useMemo(
         () => [...new Set([...instructors, ...classes.map((c) => c.instructor)])],
         [instructors, classes]
-    );
-
-    const timetable = useMemo(
-        () =>
-            TIME_SLOTS.map((slot) => ({
-                slot,
-                cells: WEEK_DAYS.map((day) =>
-                    classes.filter((c) => c.days.includes(day) && fitsSlot(c, slot))
-                ),
-            })),
-        [classes]
     );
 
     const findInstructorConflict = (candidate) =>
@@ -225,21 +122,19 @@ const AdminClasses = () => {
     const handleSave = async (values, { resetForm }) => {
         const conflict = findInstructorConflict(values);
         if (conflict) {
-            toast.error(`${values.instructor} is already assigned to ${conflict.name} at an overlapping time`);
+            toast.error(`${values.instructor} is already assigned to ${conflict.code} at an overlapping time`);
             return;
         }
-        const payload = { ...values, timeLabel: formatRange(values.startTime, values.endTime) };
         try {
-            let next;
             if (editingClass) {
-                next = classes.map((c) => (c.id === editingClass.id ? { ...c, ...payload } : c));
+                const updated = await updateClass(editingClass.id, values);
+                setClasses((current) => current.map((c) => (c.id === updated.id ? updated : c)));
                 toast.success('Class updated');
             } else {
-                next = [...classes, { ...payload, id: Date.now() }];
+                const created = await createClass(values);
+                setClasses((current) => [...current, created]);
                 toast.success('Class added');
             }
-            setClasses(next);
-            persistClasses(next);
             resetForm();
             closeForm();
         } catch {
@@ -251,25 +146,28 @@ const AdminClasses = () => {
         const result = await Swal.fire({
             icon: 'warning',
             title: 'Delete class?',
-            text: `${item.name} (${item.course}) will be removed.`,
+            text: `${item.code} (${item.course}) will be removed.`,
             showCancelButton: true,
             confirmButtonText: 'Delete',
             confirmButtonColor: '#E5566D',
         });
         if (!result.isConfirmed) return;
-        const next = classes.filter((c) => c.id !== item.id);
-        setClasses(next);
-        persistClasses(next);
-        toast.success(`${item.name} deleted`);
+        try {
+            await deleteClass(item.id);
+            setClasses((current) => current.filter((c) => c.id !== item.id));
+            toast.success(`${item.code} deleted`);
+        } catch {
+            toast.error('Could not delete class');
+        }
     };
 
     const columns = [
-        { key: 'name', title: 'Class' },
+        { key: 'code', title: 'Class' },
         { key: 'course', title: 'Course' },
         { key: 'instructor', title: 'Instructor' },
         { key: 'days', title: 'Days', render: (c) => c.days.join(' ') },
-        { key: 'timeLabel', title: 'Time', render: (c) => c.timeLabel || formatRange(c.startTime, c.endTime) },
-        { key: 'starts', title: 'Starts' },
+        { key: 'time', title: 'Time', render: (c) => formatTimeRange(c.startTime, c.endTime) },
+        { key: 'startDate', title: 'Starts', render: (c) => formatDate(c.startDate) },
         { key: 'mode', title: 'Mode' },
         {
             key: 'actions',
@@ -288,8 +186,6 @@ const AdminClasses = () => {
         },
     ];
 
-    const headerCellStyle = { backgroundColor: 'var(--rgba-primary-1)', color: 'var(--navy)' };
-
     return (
         <>
             {error ? (
@@ -305,45 +201,7 @@ const AdminClasses = () => {
                 <>
                     <div className="card card-accent mb-4 shadow-sm rounded-3">
                         <div className="card-body p-2">
-                            <div className="table-responsive">
-                                <table className="table mb-0 align-middle">
-                                    <thead>
-                                        <tr>
-                                            <th style={headerCellStyle}>Time</th>
-                                            {WEEK_DAYS.map((day) => (
-                                                <th key={day} style={headerCellStyle}>{day}</th>
-                                            ))}
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {loading ? (
-                                            <tr>
-                                                <td colSpan={WEEK_DAYS.length + 1} className="text-center py-4">Loading...</td>
-                                            </tr>
-                                        ) : timetable.map((row) => (
-                                            <tr key={row.slot.label}>
-                                                <td><strong>{row.slot.label}</strong></td>
-                                                {row.cells.map((items, index) => (
-                                                    <td key={`${row.slot.label}-${WEEK_DAYS[index]}`}>
-                                                        <div className="d-flex flex-column gap-1">
-                                                            {items.map((item) => (
-                                                                <span
-                                                                    key={item.id}
-                                                                    className="chip text-white"
-                                                                    style={{ backgroundColor: colorForClass(item), width: 'fit-content' }}
-                                                                    title={`${item.name} - ${item.course} (${item.instructor})`}
-                                                                >
-                                                                    {item.name}
-                                                                </span>
-                                                            ))}
-                                                        </div>
-                                                    </td>
-                                                ))}
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
+                            <Timetable classes={classes} loading={loading} />
                         </div>
                     </div>
 
@@ -368,13 +226,15 @@ const AdminClasses = () => {
                     {({ isSubmitting, values, setFieldValue }) => (
                         <Form>
                             <Modal.Body>
-                                <FormField name="name" label="Class code" placeholder="e.g. FS-01" />
+                                <FormField name="code" label="Class code" placeholder="e.g. FS-01" />
                                 <FormField name="course" label="Course" as="select">
+                                    <option value="">Choose a course</option>
                                     {courseOptions.map((course) => (
                                         <option key={course} value={course}>{course}</option>
                                     ))}
                                 </FormField>
                                 <FormField name="instructor" label="Instructor" as="select">
+                                    <option value="">Choose an instructor</option>
                                     {instructorOptions.map((instructor) => (
                                         <option key={instructor} value={instructor}>{instructor}</option>
                                     ))}
@@ -382,7 +242,7 @@ const AdminClasses = () => {
                                 <div className="field-box mb-3">
                                     <span className="field-label">Days</span>
                                     <div className="d-flex flex-wrap gap-3 pt-2">
-                                        {DAY_OPTIONS.map((day) => (
+                                        {WEEK_DAYS.map((day) => (
                                             <label key={day} className="mb-0">
                                                 <input
                                                     type="checkbox"
@@ -408,7 +268,7 @@ const AdminClasses = () => {
                                         <FormField name="endTime" label="End time" type="time" />
                                     </div>
                                 </div>
-                                <FormField name="starts" label="Start date" placeholder="e.g. 3 Nov" />
+                                <FormField name="startDate" label="Start date" type="date" />
                                 <FormField name="mode" label="Mode" as="select">
                                     {MODE_OPTIONS.map((mode) => (
                                         <option key={mode} value={mode}>{mode}</option>

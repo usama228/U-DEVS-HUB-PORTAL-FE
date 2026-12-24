@@ -5,6 +5,7 @@ import { toast } from 'react-toastify';
 import Swal from 'sweetalert2';
 
 import { deleteUser, getUsers, updateUserStatus } from '../../../services/UserService';
+import { getCourses } from '../../../services/CourseService';
 import { Avatar, DataTable, ProfileCard, SelectInput, StatusMenu } from '../../components/common';
 import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
 import { ROUTES, editUserPath } from '../../routes/paths';
@@ -13,7 +14,8 @@ const USER_STATUSES = ['active', 'inactive'];
 
 // Filters in the Filters menu. To add one, add an entry here (key = the field on the user).
 // An empty value means "all", so the label shows inside the box.
-const FILTERS = [
+// The course filter is added in the page, from CourseService.
+const BASE_FILTERS = [
     {
         key: 'role',
         label: 'All roles',
@@ -32,18 +34,9 @@ const FILTERS = [
             { value: 'inactive', label: 'Inactive' },
         ],
     },
-    {
-        key: 'course',
-        label: 'All courses',
-        options: [
-            { value: 'Full Stack Web Development', label: 'Full Stack Web Development' },
-            { value: 'Graphics Designer', label: 'Graphics Designer' },
-            { value: 'Digital Marketing', label: 'Digital Marketing' },
-        ],
-    },
 ];
 
-const NO_FILTERS = FILTERS.reduce((all, f) => ({ ...all, [f.key]: '' }), {});
+const NO_FILTERS = { role: '', status: '', course: '' };
 
 const ROLE_CHIP = {
     student: 'chip-info',
@@ -71,6 +64,7 @@ const AdminUsers = () => {
     const navigate = useNavigate();
 
     const [users, setUsers] = useState([]);
+    const [courses, setCourses] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
     const [search, setSearch] = useState('');
@@ -90,8 +84,11 @@ const AdminUsers = () => {
     const loadUsers = useCallback(() => {
         setLoading(true);
         setError(false);
-        getUsers()
-            .then(setUsers)
+        Promise.all([getUsers(), getCourses()])
+            .then(([userList, courseList]) => {
+                setUsers(userList);
+                setCourses(courseList);
+            })
             .catch(() => {
                 setError(true);
                 toast.error('Could not load users');
@@ -102,6 +99,14 @@ const AdminUsers = () => {
     useEffect(() => {
         loadUsers();
     }, [loadUsers]);
+
+    const filterList = useMemo(
+        () => [
+            ...BASE_FILTERS,
+            { key: 'course', label: 'All courses', options: courses.map((c) => ({ value: c.name, label: c.name })) },
+        ],
+        [courses]
+    );
 
     const admins = useMemo(() => users.filter((u) => u.role === 'admin'), [users]);
 
@@ -118,10 +123,10 @@ const AdminUsers = () => {
         const q = search.trim().toLowerCase();
         return users.filter(
             (u) =>
-                FILTERS.every((f) => !filters[f.key] || u[f.key] === filters[f.key]) &&
+                filterList.every((f) => !filters[f.key] || u[f.key] === filters[f.key]) &&
                 (!q || `${u.name} ${u.email} ${u.role}`.toLowerCase().includes(q))
         );
-    }, [users, search, filters]);
+    }, [users, search, filters, filterList]);
 
     // Deactivating asks first; activating saves straight away
     const changeStatus = async (user, status) => {
@@ -279,7 +284,7 @@ const AdminUsers = () => {
                         </Dropdown.Toggle>
                         <Dropdown.Menu className="udevs-tool-menu udevs-filter-panel">
                             <Dropdown.Header>Filter users</Dropdown.Header>
-                            {FILTERS.map((f) => (
+                            {filterList.map((f) => (
                                 <SelectInput
                                     key={f.key}
                                     label={f.label}

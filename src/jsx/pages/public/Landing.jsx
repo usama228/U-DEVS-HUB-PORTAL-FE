@@ -1,42 +1,37 @@
 
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { InfoCard } from '../../components/common';
 import { ROUTES } from '../../routes/paths';
 import { whatsappLink as getWhatsAppLink } from '../../../constants/contact';
+import { getPublicCourses } from '../../../services/CourseService';
 
 import logoMark from '../../../assets/images/udevs-mark.png';
 import logoWordmark from '../../../assets/images/udevs-wordmark.png';
 
 
-// Static course data from the approved design pack
-const COURSES = [
-    {
-        id: 1,
-        title: 'Full Stack Web Development',
-        description: 'HTML5, CSS3, React, Node, MongoDB',
-        duration: '3 months',
-    },
-    {
-        id: 2,
-        title: 'AI Content Creation',
-        description: 'AI tools and Facebook monetization',
-        duration: '3 months',
-    },
-    {
-        id: 3,
-        title: 'Ecommerce',
-        description: 'Etsy and Shopify store setup',
-        duration: '3 months',
-    },
-    {
-        id: 4,
-        title: 'Graphics Designer',
-        description: 'Photoshop and Illustrator',
-        duration: '3 months',
-    },
-];
-
 const Landing = () => {
+    // Courses come from CourseService (managed in Admin -> Courses), only the active ones
+    const [courses, setCourses] = useState([]);
+    const [coursesLoading, setCoursesLoading] = useState(true);
+
+    useEffect(() => {
+        let isActive = true;
+        getPublicCourses()
+            .then((list) => {
+                if (isActive) setCourses(list);
+            })
+            .catch(() => {
+                if (isActive) setCourses([]);
+            })
+            .finally(() => {
+                if (isActive) setCoursesLoading(false);
+            });
+        return () => {
+            isActive = false;
+        };
+    }, []);
+
     const scrollToCourses = () => {
         document.getElementById('courses')?.scrollIntoView({
             block: 'start',
@@ -210,33 +205,43 @@ const Landing = () => {
                         Our courses
                     </h2>
 
+                    {coursesLoading && <p className="text-caption">Loading courses...</p>}
+                    {!coursesLoading && courses.length === 0 && (
+                        <p className="text-caption">Courses will be listed here soon. Ask us on WhatsApp for details.</p>
+                    )}
+
                     <div className="row g-4">
 
-                        {COURSES.map((course) => (
+                        {courses.map((course) => (
                             <div
                                 key={course.id}
                                 className="col-12 col-md-6 col-xl-3"
                             >
                                 <InfoCard
                                     accent
-                                    title={course.title}
+                                    title={course.name}
                                     text={course.description}
                                 >
 
                                     <span className="chip chip-info">
                                         {course.duration}
                                     </span>
+                                    {course.price && (
+                                        <span className="chip chip-success ms-1">
+                                            {course.price}
+                                        </span>
+                                    )}
 
                                     <div className="mt-3">
                                         <a
                                             href={getWhatsAppLink(
-                                                `Hi UDevs! I would like to know the price and details of the ${course.title} course.`
+                                                `Hi UDevs! I would like to know the price and details of the ${course.name} course.`
                                             )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="btn btn-whatsapp btn-sm"
                                         >
-                                            Ask price on WhatsApp
+                                            {course.price ? 'Ask on WhatsApp' : 'Ask price on WhatsApp'}
                                         </a>
                                     </div>
 
