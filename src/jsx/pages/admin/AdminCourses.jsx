@@ -6,11 +6,16 @@ import Swal from 'sweetalert2';
 import { toast } from 'react-toastify';
 
 import { createCourse, deleteCourse, getCourses, updateCourse } from '../../../services/CourseService';
+import { WHATSAPP_DISPLAY, whatsappLink } from '../../../constants/contact';
 import { FormField, InfoBand, UploadBox } from '../../components/common';
+import SelectField from '../../components/AdminCatalog/SelectField';
 import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
 
-const WHATSAPP_NUMBER = '923249351851';
-const WHATSAPP_DISPLAY = '03249351851';
+const MODE_OPTIONS = ['Physical + Online', 'Physical', 'Online'].map((mode) => ({ value: mode, label: mode }));
+const STATUS_OPTIONS = [
+    { value: 'active', label: 'Active (visible on website)' },
+    { value: 'pending', label: 'Pending' },
+];
 
 const emptyCourse = {
     code: '',
@@ -86,10 +91,9 @@ const AdminCourses = () => {
 
     usePageHeader({
         title: 'Courses',
-        subtitle: 'Add or edit courses shown on the website. Price is optional; when empty the website shows the WhatsApp button.',
         actions: (
             <button type="button" className="btn btn-gradient btn-sm" onClick={openAdd}>
-                <i className="fa-solid fa-plus me-1" /> Add course
+                <i className="fa-solid fa-plus me-1" aria-hidden="true" /> Add course
             </button>
         ),
     });
@@ -121,7 +125,6 @@ const AdminCourses = () => {
             text: `${course.name} will be removed.`,
             showCancelButton: true,
             confirmButtonText: 'Delete',
-            confirmButtonColor: '#E5566D',
         });
         if (!result.isConfirmed) return;
         try {
@@ -156,37 +159,20 @@ const AdminCourses = () => {
                 <div className="row g-3 mb-4">
                     {courses.map((course) => (
                         <div key={course.id} className="col-12 col-sm-6 col-xl-3 d-flex">
-                            <article className="card card-accent w-100 d-flex flex-column" style={{ height: '100%', marginBottom: 0 }}>
+                            <article className="card card-accent admin-course-card h-100 mb-0 w-100 d-flex flex-column">
+                                {course.image ? (
+                                    <img src={course.image} alt={course.name} className="card-img-top" />
+                                ) : (
+                                    <div className="panel-gradient" aria-hidden="true" />
+                                )}
                                 <div className="card-body d-flex flex-column flex-grow-1">
-                                    <div
-                                        className="mb-3"
-                                        style={{
-                                            height: 108,
-                                            borderRadius: 10,
-                                            overflow: 'hidden',
-                                            opacity: 0.9,
-                                            background: 'linear-gradient(135deg, #272966 0%, #27658C 55%, #21A9BF 100%)',
-                                        }}
-                                    >
-                                        {course.image && (
-                                            <img
-                                                src={course.image}
-                                                alt={course.name}
-                                                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                                            />
-                                        )}
-                                    </div>
-                                    <h3 className="mb-1" style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--navy)' }}>
-                                        {course.name}
-                                    </h3>
-                                    <p className="text-muted mb-2" style={{ fontSize: 12 }}>
-                                        {course.description}
-                                    </p>
-                                    <div className="d-flex flex-wrap gap-1 mb-2">
+                                    <h3 className="mb-2">{course.name}</h3>
+                                    <p className="text-caption text-muted mb-3">{course.description}</p>
+                                    <div className="d-flex flex-column align-items-start gap-1 mb-3">
                                         <span className="chip chip-info">{course.duration}</span>
                                         <span className="chip chip-info">{course.mode}</span>
                                     </div>
-                                    <p className="mb-2" style={{ fontSize: 12 }}>
+                                    <p className="text-caption mb-3">
                                         <span className="text-muted">Price: </span>
                                         <strong>{course.price || 'Ask on WhatsApp'}</strong>
                                     </p>
@@ -195,12 +181,24 @@ const AdminCourses = () => {
                                             {course.status === 'active' ? 'Visible on website' : 'Pending'}
                                         </span>
                                     </div>
-                                    <div className="d-flex gap-2 mt-auto pt-1">
-                                        <button type="button" className="btn btn-primary btn-sm" onClick={() => openEdit(course)}>
-                                            Edit
+                                    <div className="d-inline-flex gap-1 mt-auto pt-1">
+                                        <button
+                                            type="button"
+                                            className="udevs-icon-btn is-primary"
+                                            title="Edit"
+                                            aria-label={`Edit ${course.name}`}
+                                            onClick={() => openEdit(course)}
+                                        >
+                                            <i className="fa-solid fa-pen" aria-hidden="true" />
                                         </button>
-                                        <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => handleDelete(course)}>
-                                            Delete
+                                        <button
+                                            type="button"
+                                            className="udevs-icon-btn is-danger"
+                                            title="Delete"
+                                            aria-label={`Delete ${course.name}`}
+                                            onClick={() => handleDelete(course)}
+                                        >
+                                            <i className="fa-regular fa-trash-can" aria-hidden="true" />
                                         </button>
                                     </div>
                                 </div>
@@ -216,11 +214,11 @@ const AdminCourses = () => {
             >
                 <a
                     className="btn btn-whatsapp"
-                    href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Hello, I would like to know more about UDevs courses.')}`}
+                    href={whatsappLink('Hello, I would like to know more about UDevs courses.')}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                 >
-                    <i className="fa-brands fa-whatsapp me-2" />
+                    <i className="fa-brands fa-whatsapp me-2" aria-hidden="true" />
                     {WHATSAPP_DISPLAY}
                 </a>
             </InfoBand>
@@ -237,21 +235,21 @@ const AdminCourses = () => {
                                 <FormField name="name" label="Course name" placeholder="e.g. Full Stack Web Development" />
                                 <FormField name="description" label="Description" placeholder="Short course description" />
                                 <FormField name="duration" label="Duration" placeholder="e.g. 3 months" />
-                                <FormField name="mode" label="Mode" as="select">
-                                    <option value="Physical + Online">Physical + Online</option>
-                                    <option value="Physical">Physical</option>
-                                    <option value="Online">Online</option>
-                                </FormField>
+                                <SelectField name="mode" label="Mode" options={MODE_OPTIONS} />
                                 <FormField name="price" label="Price (optional)" placeholder="Leave empty for WhatsApp inquiry" />
-                                <FormField name="status" label="Status" as="select">
-                                    <option value="active">Active (visible on website)</option>
-                                    <option value="pending">Pending</option>
-                                </FormField>
+                                <SelectField name="status" label="Status" options={STATUS_OPTIONS} />
                                 <div className="mb-3">
                                     <span className="field-label d-block mb-1">Course image (optional)</span>
                                     <UploadBox label="Upload course image" file={imageFile} onChange={setImageFile} accept="image/*" />
                                     {(values.image || imageFile) && (
-                                        <button type="button" className="btn btn-outline-primary btn-sm mt-2" onClick={() => { setImageFile(null); setFieldValue('image', ''); }}>
+                                        <button
+                                            type="button"
+                                            className="btn btn-outline-primary btn-sm mt-2"
+                                            onClick={() => {
+                                                setImageFile(null);
+                                                setFieldValue('image', '');
+                                            }}
+                                        >
                                             Remove image
                                         </button>
                                     )}

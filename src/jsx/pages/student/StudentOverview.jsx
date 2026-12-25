@@ -1,20 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSelector } from 'react-redux';
 import { InfoBand, InfoCard, RingCard, DataTable, StatusChip } from '../../components/common';
 import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
+import { useCurrentUser } from '../../layouts/nav/useCurrentUser';
+import { WHATSAPP_DISPLAY, whatsappLink } from '../../../constants/contact';
 import { getStudentOverview } from '../../../services/StudentService';
 
-// TODO: use the same selector the header uses for the logged-in user
-const selectCurrentUser = (state) => state.auth?.user;
-
 const StudentOverview = () => {
-    const user = useSelector(selectCurrentUser);
-    const firstName = (user?.name || user?.fullName || '').split(' ')[0];
+    const { firstName } = useCurrentUser();
     usePageHeader({ title: firstName ? `Hi, ${firstName}` : 'Hi' }, [firstName]);
 
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
         let ignore = false;
@@ -31,7 +29,13 @@ const StudentOverview = () => {
         return () => {
             ignore = true;
         };
-    }, []);
+    }, [attempt]);
+
+    const handleRetry = () => {
+        setError(null);
+        setLoading(true);
+        setAttempt((n) => n + 1);
+    };
 
     // Attendance % is worked out from the counts
     const attendancePercent = useMemo(() => {
@@ -48,11 +52,26 @@ const StudentOverview = () => {
     ];
 
     if (error) {
-        return <p className="text-danger">Could not load your dashboard. Please try again.</p>;
+        return (
+            <div className="card">
+                <div className="card-body text-center">
+                    <p className="text-danger">Could not load your dashboard. Please try again.</p>
+                    <button type="button" className="btn btn-outline-primary btn-sm" onClick={handleRetry}>
+                        Try again
+                    </button>
+                </div>
+            </div>
+        );
     }
 
     if (loading || !data) {
-        return <p className="text-caption">Loading...</p>;
+        return (
+            <div className="card">
+                <div className="card-body">
+                    <p className="text-caption mb-0">Loading your dashboard...</p>
+                </div>
+            </div>
+        );
     }
 
     const { nextClass, course, attendance, records } = data;
@@ -64,15 +83,21 @@ const StudentOverview = () => {
                     title={`Next class · ${nextClass.when}`}
                     text={`${nextClass.course} · ${nextClass.batch} · ${nextClass.mode}`}
                 >
-                    <button type="button" className="btn btn-gradient">
-                        Join class
-                    </button>
+                    {nextClass.joinUrl ? (
+                        <a className="btn btn-gradient" href={nextClass.joinUrl} target="_blank" rel="noreferrer">
+                            Join class
+                        </a>
+                    ) : (
+                        <button type="button" className="btn btn-gradient" disabled>
+                            Join class
+                        </button>
+                    )}
                 </InfoBand>
             </div>
 
             <div className="row">
                 <div className="col-lg-4 mb-4">
-                    <InfoCard title="My course" text={course.name}>
+                    <InfoCard accent title="My course" text={course.name}>
                         <div className="d-flex gap-2">
                             <StatusChip status={course.status} />
                             <span className="chip chip-info">{course.days}</span>
@@ -88,13 +113,8 @@ const StudentOverview = () => {
                 </div>
                 <div className="col-lg-4 mb-4">
                     <InfoCard title="Need help?" text="Ask about fees or timings.">
-                        <a
-                            className="btn btn-whatsapp btn-sm"
-                            href="https://wa.me/923249351851"
-                            target="_blank"
-                            rel="noreferrer"
-                        >
-                            <i className="fa-brands fa-whatsapp me-2"></i>WhatsApp 03249351851
+                        <a className="btn btn-whatsapp btn-sm" href={whatsappLink()} target="_blank" rel="noreferrer">
+                            <i className="fa-brands fa-whatsapp me-2"></i>WhatsApp {WHATSAPP_DISPLAY}
                         </a>
                     </InfoCard>
                 </div>
