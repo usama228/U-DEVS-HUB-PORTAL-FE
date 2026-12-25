@@ -6,7 +6,7 @@ import Swal from 'sweetalert2';
 
 import { deleteUser, getUsers, updateUserStatus } from '../../../services/UserService';
 import { getCourses } from '../../../services/CourseService';
-import { Avatar, DataTable, ProfileCard, SelectInput, StatusMenu } from '../../components/common';
+import { Avatar, DataTable, ProfileCard, RoleChip, SelectInput, StatusMenu } from '../../components/common';
 import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
 import { ROUTES, editUserPath } from '../../routes/paths';
 
@@ -37,15 +37,6 @@ const BASE_FILTERS = [
 ];
 
 const NO_FILTERS = { role: '', status: '', course: '' };
-
-const ROLE_CHIP = {
-    student: 'chip-info',
-    instructor: 'chip-success',
-    hr: 'chip-warning',
-    admin: 'chip-danger',
-};
-
-const RoleChip = ({ role }) => <span className={`chip ${ROLE_CHIP[role] || 'chip-muted'}`}>{role || '—'}</span>;
 
 const formatDate = (date) => {
     const d = new Date(date);

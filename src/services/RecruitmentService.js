@@ -7,16 +7,21 @@
  * - USE_MOCK = true returns mock data with a short delay.
  * - When backend is ready, set USE_MOCK = false.
  *
- * Candidate: { id, name, position, status (a RECRUITMENT_STAGES key), appliedOn 'YYYY-MM-DD',
- *             hiredOn 'YYYY-MM-DD' (only when status is 'hired') }
+ * Candidate: { id, name, position, status (a RECRUITMENT_STAGES key), email, phone, notes,
+ *             documentName (the uploaded CV), appliedOn 'YYYY-MM-DD', hiredOn 'YYYY-MM-DD' (only when status is 'hired') }
+ *
+ * Admin and HR both use these (same recruitment page). Every change is written to the
+ * activity log: by the backend for real, by logMockActivity while USE_MOCK is on.
  */
 
+import { RECRUITMENT_STAGES } from '../constants/recruitment';
+import { logMockActivity } from './ActivityLogService';
 import axiosInstance from './AxiosInstance';
 
 const USE_MOCK = true;
 
 // ---------- Mock data ----------
-const MOCK_CANDIDATES = [
+let mockCandidates = [
     {
         id: 1,
         name: 'Sana Rehman',
@@ -79,15 +84,58 @@ const MOCK_CANDIDATES = [
 const delay = (ms = 500) =>
     new Promise((resolve) => setTimeout(resolve, ms));
 
+// 'YYYY-MM-DD' of today
+const today = () => new Date().toISOString().slice(0, 10);
+
+const stageLabel = (key) => RECRUITMENT_STAGES.find((stage) => stage.key === key)?.label || key;
+
 // ---------- API functions ----------
 
 /** GET all recruitment candidates */
 export async function getRecruitmentCandidates() {
     if (USE_MOCK) {
         await delay();
-        return [...MOCK_CANDIDATES];
+        return [...mockCandidates];
     }
 
     const { data } = await axiosInstance.get('/recruitment/candidates');
+    return data;
+}
+
+/**
+ * POST a new candidate. `candidate` = { name, position, status, email, phone, notes }.
+ * `by` is the logged-in user's name, used only by the mock log (the backend reads it from the token).
+ */
+export async function createCandidate(candidate, by) {
+    if (USE_MOCK) {
+        await delay();
+        const created = {
+            ...candidate,
+            id: Date.now(),
+            appliedOn: today(),
+            ...(candidate.status === 'hired' ? { hiredOn: today() } : {}),
+        };
+        mockCandidates = [created, ...mockCandidates];
+        logMockActivity(by, `Added candidate ${created.name}`);
+        return created;
+    }
+
+    const { data } = await axiosInstance.post('/recruitment/candidates', candidate);
+    return data;
+}
+
+/** PATCH a candidate's stage (the board's "move stage"). Returns the updated candidate. */
+export async function updateCandidateStage(id, status, by) {
+    if (USE_MOCK) {
+        await delay(300);
+        const current = mockCandidates.find((c) => c.id === id);
+        if (!current) throw new Error('Candidate not found');
+        const updated = { ...current, status, hiredOn: status === 'hired' ? today() : undefined };
+        mockCandidates = mockCandidates.map((c) => (c.id === id ? updated : c));
+        logMockActivity(by, `Moved ${updated.name} to ${stageLabel(status)}`);
+        return updated;
+    }
+
+    const { data } = await axiosInstance.patch(`/recruitment/candidates/${id}`, { status });
     return data;
 }
