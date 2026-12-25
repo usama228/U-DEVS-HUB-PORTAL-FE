@@ -9,10 +9,12 @@ import { getUsers } from '../../../services/UserService';
 import { getCourses } from '../../../services/CourseService';
 import { createClass, deleteClass, getClasses, updateClass } from '../../../services/ClassService';
 import { WEEK_DAYS, formatTimeRange, toMinutes } from '../../../constants/schedule';
-import { DataTable, FormField, Timetable } from '../../components/common';
+import { DataTable, DatePickerInput, FormField, Timetable } from '../../components/common';
+import SelectField from '../../components/AdminCatalog/SelectField';
 import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
 
 const MODE_OPTIONS = ['Physical + Online', 'Physical', 'Online'];
+const MODE_SELECT_OPTIONS = MODE_OPTIONS.map((mode) => ({ value: mode, label: mode }));
 
 const emptyClass = {
     code: '',
@@ -76,7 +78,7 @@ const AdminClasses = () => {
         subtitle: 'Create classes, assign instructors and set the weekly timing. Students see this as their timetable.',
         actions: (
             <button type="button" className="btn btn-gradient btn-sm" onClick={openAdd}>
-                <i className="fa-solid fa-plus me-1" /> Add class
+                <i className="fa-solid fa-plus me-1" aria-hidden="true" /> Add class
             </button>
         ),
     });
@@ -102,11 +104,15 @@ const AdminClasses = () => {
         loadClasses();
     }, [loadClasses]);
 
-    const courseOptions = useMemo(() => courses.map((c) => c.name), [courses]);
+    const courseOptions = useMemo(() => courses.map((c) => ({ value: c.name, label: c.name })), [courses]);
 
     // Keep an instructor who is on a class but no longer in the users list
     const instructorOptions = useMemo(
-        () => [...new Set([...instructors, ...classes.map((c) => c.instructor)])],
+        () =>
+            [...new Set([...instructors, ...classes.map((c) => c.instructor)])].map((name) => ({
+                value: name,
+                label: name,
+            })),
         [instructors, classes]
     );
 
@@ -149,7 +155,6 @@ const AdminClasses = () => {
             text: `${item.code} (${item.course}) will be removed.`,
             showCancelButton: true,
             confirmButtonText: 'Delete',
-            confirmButtonColor: '#E5566D',
         });
         if (!result.isConfirmed) return;
         try {
@@ -171,15 +176,27 @@ const AdminClasses = () => {
         { key: 'mode', title: 'Mode' },
         {
             key: 'actions',
-            title: '',
+            title: 'Actions',
             className: 'text-end',
             render: (c) => (
-                <div className="d-flex gap-2 justify-content-end">
-                    <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => openEdit(c)}>
-                        Edit
+                <div className="d-inline-flex gap-1">
+                    <button
+                        type="button"
+                        className="udevs-icon-btn is-primary"
+                        title="Edit"
+                        aria-label={`Edit ${c.code}`}
+                        onClick={() => openEdit(c)}
+                    >
+                        <i className="fa-solid fa-pen" aria-hidden="true" />
                     </button>
-                    <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => handleDelete(c)}>
-                        Delete
+                    <button
+                        type="button"
+                        className="udevs-icon-btn is-danger"
+                        title="Delete"
+                        aria-label={`Delete ${c.code}`}
+                        onClick={() => handleDelete(c)}
+                    >
+                        <i className="fa-regular fa-trash-can" aria-hidden="true" />
                     </button>
                 </div>
             ),
@@ -189,7 +206,7 @@ const AdminClasses = () => {
     return (
         <>
             {error ? (
-                <div className="card shadow-sm rounded-3">
+                <div className="card">
                     <div className="card-body text-center py-4">
                         <p className="mb-3">Classes could not be loaded. Please try again.</p>
                         <button type="button" className="btn btn-primary btn-sm" onClick={loadClasses}>
@@ -199,13 +216,13 @@ const AdminClasses = () => {
                 </div>
             ) : (
                 <>
-                    <div className="card card-accent mb-4 shadow-sm rounded-3">
+                    <div className="card card-accent mb-4">
                         <div className="card-body p-2">
                             <Timetable classes={classes} loading={loading} />
                         </div>
                     </div>
 
-                    <div className="card card-accent shadow-sm rounded-3">
+                    <div className="card card-accent">
                         <div className="card-body p-2">
                             <DataTable columns={columns} rows={classes} loading={loading} pageSize={10} emptyText="No classes yet." />
                         </div>
@@ -223,22 +240,22 @@ const AdminClasses = () => {
                     onSubmit={handleSave}
                     enableReinitialize
                 >
-                    {({ isSubmitting, values, setFieldValue }) => (
+                    {({ errors, isSubmitting, setFieldTouched, setFieldValue, touched, values }) => (
                         <Form>
                             <Modal.Body>
                                 <FormField name="code" label="Class code" placeholder="e.g. FS-01" />
-                                <FormField name="course" label="Course" as="select">
-                                    <option value="">Choose a course</option>
-                                    {courseOptions.map((course) => (
-                                        <option key={course} value={course}>{course}</option>
-                                    ))}
-                                </FormField>
-                                <FormField name="instructor" label="Instructor" as="select">
-                                    <option value="">Choose an instructor</option>
-                                    {instructorOptions.map((instructor) => (
-                                        <option key={instructor} value={instructor}>{instructor}</option>
-                                    ))}
-                                </FormField>
+                                <SelectField
+                                    name="course"
+                                    label="Course"
+                                    placeholder="Choose a course"
+                                    options={courseOptions}
+                                />
+                                <SelectField
+                                    name="instructor"
+                                    label="Instructor"
+                                    placeholder="Choose an instructor"
+                                    options={instructorOptions}
+                                />
                                 <div className="field-box mb-3">
                                     <span className="field-label">Days</span>
                                     <div className="d-flex flex-wrap gap-3 pt-2">
@@ -268,12 +285,21 @@ const AdminClasses = () => {
                                         <FormField name="endTime" label="End time" type="time" />
                                     </div>
                                 </div>
-                                <FormField name="startDate" label="Start date" type="date" />
-                                <FormField name="mode" label="Mode" as="select">
-                                    {MODE_OPTIONS.map((mode) => (
-                                        <option key={mode} value={mode}>{mode}</option>
-                                    ))}
-                                </FormField>
+                                <div className="mb-3">
+                                    <DatePickerInput
+                                        label="Start date"
+                                        name="startDate"
+                                        value={values.startDate}
+                                        onChange={(value) => {
+                                            setFieldValue('startDate', value);
+                                            setFieldTouched('startDate', true, false);
+                                        }}
+                                    />
+                                    {touched.startDate && errors.startDate && (
+                                        <small className="text-danger">{errors.startDate}</small>
+                                    )}
+                                </div>
+                                <SelectField name="mode" label="Mode" options={MODE_SELECT_OPTIONS} />
                             </Modal.Body>
                             <Modal.Footer>
                                 <button type="button" className="btn btn-outline-primary" onClick={closeForm}>
