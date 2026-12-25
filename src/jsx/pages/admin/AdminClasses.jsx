@@ -1,65 +1,62 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import { Formik, Form } from 'formik';
 import * as Yup from 'yup';
 import Swal from 'sweetalert2';
 import { toast } from 'react-toastify';
 
-import { DataTable, StatusChip, FormField, FilterTabs } from '../../components/common';
+import { getUsers } from '../../../services/UserService';
+import { getCourses } from '../../../services/CourseService';
+import { createClass, deleteClass, getClasses, updateClass } from '../../../services/ClassService';
+import { WEEK_DAYS, formatTimeRange, toMinutes } from '../../../constants/schedule';
+import { DataTable, DatePickerInput, FormField, Timetable } from '../../components/common';
+import SelectField from '../../components/AdminCatalog/SelectField';
 import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
-import { ROUTES } from '../../routes/paths';
 
-// Static data until the classes API is ready.
-const INITIAL_CLASSES = [
-    { id: 1, name: 'FS-01', course: 'Full Stack Web Development', instructor: 'Ahmed Khan', schedule: 'Mon, Wed, Fri - 5:00 PM to 7:00 PM', students: 18, status: 'active' },
-    { id: 2, name: 'GD-01', course: 'Graphics Designer', instructor: 'Sara Ali', schedule: 'Tue, Thu - 3:00 PM to 5:00 PM', students: 12, status: 'active' },
-    { id: 3, name: 'DM-01', course: 'Digital Marketing', instructor: 'Usman Raza', schedule: 'Sat, Sun - 11:00 AM to 1:00 PM', students: 15, status: 'active' },
-    { id: 4, name: 'FS-02', course: 'Full Stack Web Development', instructor: 'Ahmed Khan', schedule: 'Tue, Thu - 6:00 PM to 8:00 PM', students: 10, status: 'pending' },
-];
-
-const COURSE_OPTIONS = [
-    'Full Stack Web Development',
-    'Graphics Designer',
-    'Digital Marketing',
-    'Python Programming',
-];
-
-const STATUS_TABS = [
-    { value: 'all', label: 'All' },
-    { value: 'active', label: 'Active' },
-    { value: 'pending', label: 'Pending' },
-];
+const MODE_OPTIONS = ['Physical + Online', 'Physical', 'Online'];
+const MODE_SELECT_OPTIONS = MODE_OPTIONS.map((mode) => ({ value: mode, label: mode }));
 
 const emptyClass = {
-    name: '',
-    course: COURSE_OPTIONS[0],
+    code: '',
+    course: '',
     instructor: '',
-    schedule: '',
-    students: '',
-    status: 'active',
+    days: ['Mon'],
+    startTime: '10:00',
+    endTime: '12:00',
+    startDate: '',
+    mode: MODE_OPTIONS[0],
 };
 
+const formatDate = (value) =>
+    value ? new Date(`${value}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
+
 const classSchema = Yup.object({
-    name: Yup.string().trim().required('Class name is required'),
+    code: Yup.string().trim().required('Class code is required'),
     course: Yup.string().trim().required('Course is required'),
-    instructor: Yup.string().trim().required('Instructor name is required'),
-    schedule: Yup.string().trim().required('Schedule is required'),
-    students: Yup.number()
-        .typeError('Students must be a number')
-        .min(0, 'Students cannot be negative')
-        .required('Number of students is required'),
-    status: Yup.string().oneOf(['active', 'pending']).required('Status is required'),
+    instructor: Yup.string().trim().required('Instructor is required'),
+    days: Yup.array().min(1, 'Choose at least one day').required('Days are required'),
+    startTime: Yup.string().required('Start time is required'),
+    endTime: Yup.string()
+        .required('End time is required')
+        .test('after-start', 'End time must be after start time', function (value) {
+            const { startTime } = this.parent;
+            return !startTime || !value || toMinutes(value) > toMinutes(startTime);
+        }),
+    startDate: Yup.string().required('Start date is required'),
+    mode: Yup.string().trim().required('Mode is required'),
 });
+
+const overlaps = (aStart, aEnd, bStart, bEnd) =>
+    toMinutes(aStart) < toMinutes(bEnd) && toMinutes(bStart) < toMinutes(aEnd);
 
 const AdminClasses = () => {
     const [classes, setClasses] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
-    const [search, setSearch] = useState('');
-    const [statusTab, setStatusTab] = useState('all');
     const [showForm, setShowForm] = useState(false);
     const [editingClass, setEditingClass] = useState(null);
+    const [courses, setCourses] = useState([]);
+    const [instructors, setInstructors] = useState([]);
 
     const openAdd = () => {
         setEditingClass(null);
@@ -78,20 +75,22 @@ const AdminClasses = () => {
 
     usePageHeader({
         title: 'Classes',
-        subtitle: 'Manage class batches, schedules and instructors',
         actions: (
             <button type="button" className="btn btn-gradient btn-sm" onClick={openAdd}>
-                <i className="fa-solid fa-plus me-1" /> Add class
+                <i className="fa-solid fa-plus me-1" aria-hidden="true" /> Add class
             </button>
         ),
     });
 
-    const loadClasses = useCallback(() => {
+    // Classes, courses and instructors all come from their services
+    const loadClasses = useCallback(async () => {
         setLoading(true);
         setError(false);
         try {
-            // Static data for now. Replace with a service call when the API is ready.
-            setClasses(INITIAL_CLASSES);
+            const [classList, courseList, users] = await Promise.all([getClasses(), getCourses(), getUsers()]);
+            setClasses(classList);
+            setCourses(courseList);
+            setInstructors(users.filter((u) => u.role === 'instructor').map((u) => u.name).filter(Boolean));
         } catch {
             setError(true);
             toast.error('Could not load classes');
@@ -104,36 +103,41 @@ const AdminClasses = () => {
         loadClasses();
     }, [loadClasses]);
 
-    const filteredClasses = useMemo(() => {
-        const q = search.trim().toLowerCase();
-        return classes
-            .filter((c) => statusTab === 'all' || c.status === statusTab)
-            .filter((c) => {
-                if (!q) return true;
-                return `${c.name} ${c.course} ${c.instructor} ${c.schedule}`.toLowerCase().includes(q);
-            });
-    }, [classes, search, statusTab]);
+    const courseOptions = useMemo(() => courses.map((c) => ({ value: c.name, label: c.name })), [courses]);
 
-    const statusTabs = useMemo(
+    // Keep an instructor who is on a class but no longer in the users list
+    const instructorOptions = useMemo(
         () =>
-            STATUS_TABS.map((tab) => ({
-                ...tab,
-                count: tab.value === 'all' ? classes.length : classes.filter((c) => c.status === tab.value).length,
+            [...new Set([...instructors, ...classes.map((c) => c.instructor)])].map((name) => ({
+                value: name,
+                label: name,
             })),
-        [classes]
+        [instructors, classes]
     );
 
+    const findInstructorConflict = (candidate) =>
+        classes.find(
+            (existing) =>
+                (!editingClass || existing.id !== editingClass.id) &&
+                existing.instructor === candidate.instructor &&
+                candidate.days.some((day) => existing.days.includes(day)) &&
+                overlaps(candidate.startTime, candidate.endTime, existing.startTime, existing.endTime)
+        );
+
     const handleSave = async (values, { resetForm }) => {
+        const conflict = findInstructorConflict(values);
+        if (conflict) {
+            toast.error(`${values.instructor} is already assigned to ${conflict.code} at an overlapping time`);
+            return;
+        }
         try {
-            const normalized = { ...values, students: Number(values.students) };
             if (editingClass) {
-                setClasses((list) =>
-                    list.map((c) => (c.id === editingClass.id ? { ...c, ...normalized } : c))
-                );
+                const updated = await updateClass(editingClass.id, values);
+                setClasses((current) => current.map((c) => (c.id === updated.id ? updated : c)));
                 toast.success('Class updated');
             } else {
-                const created = { ...normalized, id: Date.now() };
-                setClasses((list) => [created, ...list]);
+                const created = await createClass(values);
+                setClasses((current) => [...current, created]);
                 toast.success('Class added');
             }
             resetForm();
@@ -147,46 +151,53 @@ const AdminClasses = () => {
         const result = await Swal.fire({
             icon: 'warning',
             title: 'Delete class?',
-            text: `${item.name} (${item.course}) will be removed.`,
+            text: `${item.code} (${item.course}) will be removed.`,
             showCancelButton: true,
             confirmButtonText: 'Delete',
-            confirmButtonColor: '#E5566D',
         });
         if (!result.isConfirmed) return;
-        setClasses((list) => list.filter((c) => c.id !== item.id));
-        toast.success(`${item.name} deleted`);
+        try {
+            await deleteClass(item.id);
+            setClasses((current) => current.filter((c) => c.id !== item.id));
+            toast.success(`${item.code} deleted`);
+        } catch {
+            toast.error('Could not delete class');
+        }
     };
 
+    const ink = (value) => <span className="text-black">{value}</span>;
+
     const columns = [
-        {
-            key: 'name',
-            title: 'Class',
-            render: (c) => (
-                <div>
-                    <strong className="d-block">{c.name}</strong>
-                    <small className="text-caption">{c.course}</small>
-                </div>
-            ),
-        },
-        { key: 'instructor', title: 'Instructor' },
-        { key: 'schedule', title: 'Schedule' },
-        { key: 'students', title: 'Students' },
-        {
-            key: 'status',
-            title: 'Status',
-            render: (c) => <StatusChip status={c.status} />,
-        },
+        { key: 'code', title: 'Class', render: (c) => ink(c.code) },
+        { key: 'course', title: 'Course', render: (c) => ink(c.course) },
+        { key: 'instructor', title: 'Instructor', render: (c) => ink(c.instructor) },
+        { key: 'days', title: 'Days', render: (c) => ink(c.days.join(' ')) },
+        { key: 'time', title: 'Time', render: (c) => ink(formatTimeRange(c.startTime, c.endTime)) },
+        { key: 'startDate', title: 'Starts', render: (c) => ink(formatDate(c.startDate)) },
+        { key: 'mode', title: 'Mode', render: (c) => ink(c.mode) },
         {
             key: 'actions',
-            title: '',
+            title: 'Actions',
             className: 'text-end',
             render: (c) => (
-                <div className="d-flex gap-2 justify-content-end">
-                    <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => openEdit(c)}>
-                        Edit
+                <div className="d-inline-flex gap-1">
+                    <button
+                        type="button"
+                        className="udevs-icon-btn is-primary"
+                        title="Edit"
+                        aria-label={`Edit ${c.code}`}
+                        onClick={() => openEdit(c)}
+                    >
+                        <i className="fa-solid fa-pen" aria-hidden="true" />
                     </button>
-                    <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => handleDelete(c)}>
-                        Delete
+                    <button
+                        type="button"
+                        className="udevs-icon-btn is-danger"
+                        title="Delete"
+                        aria-label={`Delete ${c.code}`}
+                        onClick={() => handleDelete(c)}
+                    >
+                        <i className="fa-regular fa-trash-can" aria-hidden="true" />
                     </button>
                 </div>
             ),
@@ -195,49 +206,30 @@ const AdminClasses = () => {
 
     return (
         <>
-            <div className="row">
-                <div className="col-12">
-                    <div className="card">
-                        <div className="card-header border-0 d-flex flex-wrap gap-2 justify-content-between align-items-center">
-                            <div className="d-flex flex-column gap-2">
-                                <h3 className="mb-0">All classes</h3>
-                                <FilterTabs tabs={statusTabs} value={statusTab} onChange={setStatusTab} />
-                            </div>
-                            <div className="d-flex gap-2 align-items-center">
-                                <input
-                                    type="search"
-                                    className="form-control"
-                                    placeholder="Search class, course or instructor"
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                    style={{ maxWidth: 280 }}
-                                />
-                                <Link to={ROUTES.ADMIN_COURSES} className="btn btn-outline-primary btn-sm text-nowrap">
-                                    View courses
-                                </Link>
-                            </div>
-                        </div>
-                        <div className="card-body pt-0">
-                            {error ? (
-                                <div className="text-center py-4">
-                                    <p className="mb-3">Classes could not be loaded. Please try again.</p>
-                                    <button type="button" className="btn btn-primary btn-sm" onClick={loadClasses}>
-                                        Try again
-                                    </button>
-                                </div>
-                            ) : (
-                                <DataTable
-                                    columns={columns}
-                                    rows={filteredClasses}
-                                    loading={loading}
-                                    pageSize={10}
-                                    emptyText="No classes yet."
-                                />
-                            )}
-                        </div>
+            {error ? (
+                <div className="card">
+                    <div className="card-body text-center py-4">
+                        <p className="mb-3">Classes could not be loaded. Please try again.</p>
+                        <button type="button" className="btn btn-primary btn-sm" onClick={loadClasses}>
+                            Try again
+                        </button>
                     </div>
                 </div>
-            </div>
+            ) : (
+                <>
+                    <div className="card card-accent mb-4">
+                        <div className="card-body p-2">
+                            <Timetable classes={classes} loading={loading} />
+                        </div>
+                    </div>
+
+                    <div className="card card-accent">
+                        <div className="card-body p-2">
+                            <DataTable columns={columns} rows={classes} loading={loading} pageSize={10} emptyText="No classes yet." />
+                        </div>
+                    </div>
+                </>
+            )}
 
             <Modal show={showForm} onHide={closeForm} centered>
                 <Modal.Header closeButton>
@@ -249,22 +241,66 @@ const AdminClasses = () => {
                     onSubmit={handleSave}
                     enableReinitialize
                 >
-                    {({ isSubmitting }) => (
+                    {({ errors, isSubmitting, setFieldTouched, setFieldValue, touched, values }) => (
                         <Form>
                             <Modal.Body>
-                                <FormField name="name" label="Class name" placeholder="e.g. FS-01" />
-                                <FormField name="course" label="Course" as="select">
-                                    {COURSE_OPTIONS.map((course) => (
-                                        <option key={course} value={course}>{course}</option>
-                                    ))}
-                                </FormField>
-                                <FormField name="instructor" label="Instructor" placeholder="Instructor name" />
-                                <FormField name="schedule" label="Schedule" placeholder="e.g. Mon, Wed, Fri - 5:00 PM to 7:00 PM" />
-                                <FormField name="students" label="Students" type="number" placeholder="0" />
-                                <FormField name="status" label="Status" as="select">
-                                    <option value="active">Active</option>
-                                    <option value="pending">Pending</option>
-                                </FormField>
+                                <FormField name="code" label="Class code" placeholder="e.g. FS-01" />
+                                <SelectField
+                                    name="course"
+                                    label="Course"
+                                    placeholder="Choose a course"
+                                    options={courseOptions}
+                                />
+                                <SelectField
+                                    name="instructor"
+                                    label="Instructor"
+                                    placeholder="Choose an instructor"
+                                    options={instructorOptions}
+                                />
+                                <div className="field-box mb-3">
+                                    <span className="field-label">Days</span>
+                                    <div className="d-flex flex-wrap gap-3 pt-2">
+                                        {WEEK_DAYS.map((day) => (
+                                            <label key={day} className="mb-0">
+                                                <input
+                                                    type="checkbox"
+                                                    className="me-1"
+                                                    checked={values.days.includes(day)}
+                                                    onChange={() => {
+                                                        const next = values.days.includes(day)
+                                                            ? values.days.filter((d) => d !== day)
+                                                            : [...values.days, day];
+                                                        setFieldValue('days', next);
+                                                    }}
+                                                />
+                                                {day}
+                                            </label>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div className="row">
+                                    <div className="col-sm-6">
+                                        <FormField name="startTime" label="Start time" type="time" />
+                                    </div>
+                                    <div className="col-sm-6">
+                                        <FormField name="endTime" label="End time" type="time" />
+                                    </div>
+                                </div>
+                                <div className="mb-3">
+                                    <DatePickerInput
+                                        label="Start date"
+                                        name="startDate"
+                                        value={values.startDate}
+                                        onChange={(value) => {
+                                            setFieldValue('startDate', value);
+                                            setFieldTouched('startDate', true, false);
+                                        }}
+                                    />
+                                    {touched.startDate && errors.startDate && (
+                                        <small className="text-danger">{errors.startDate}</small>
+                                    )}
+                                </div>
+                                <SelectField name="mode" label="Mode" options={MODE_SELECT_OPTIONS} />
                             </Modal.Body>
                             <Modal.Footer>
                                 <button type="button" className="btn btn-outline-primary" onClick={closeForm}>
