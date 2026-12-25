@@ -237,6 +237,12 @@
 	@include media-breakpoint-up(lg) {
 		min-height: calc(100vh - 305px);
 	}
+
+	// A card is being dragged over this column
+	&.is-drop-target {
+		outline: 2px dashed $cyan;
+		outline-offset: -2px;
+	}
 }
 
 .recruitment-candidate-card {
@@ -256,6 +262,10 @@
 		color: $muted;
 		font-size: 13px;
 		margin-bottom: 0;
+	}
+
+	&[draggable='true'] {
+		cursor: grab;
 	}
 }
 

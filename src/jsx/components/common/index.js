@@ -10,6 +10,7 @@ export { default as StatusChip } from './StatusChip';
 export { default as StatusMenu } from './StatusMenu';
 export { default as FilterTabs } from './FilterTabs';
 export { default as Avatar } from './Avatar';
+export { default as RoleChip } from './RoleChip';
 export { default as Timetable } from './Timetable';
 
 // Cards

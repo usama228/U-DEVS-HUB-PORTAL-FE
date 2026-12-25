@@ -61,6 +61,9 @@ src/
 | Admin classes | `/admin/classes` | `pages/admin/AdminClasses.jsx` | Taiba |
 | Admin enrollments | `/admin/enrollments` | `pages/admin/AdminEnrollments.jsx` | Affaq |
 | Admin attendance | `/admin/attendance` | `pages/admin/AdminAttendance.jsx` | Asiya |
+| Recruitment (admin + HR) | `/admin/recruitment`, `/hr/recruitment` | `components/Recruitment/RecruitmentPage.jsx` | Ayesha |
+| Add candidate (admin + HR) | `/admin/recruitment/add`, `/hr/recruitment/add` | `components/Recruitment/AddCandidatePage.jsx` | Ayesha |
+| HR people | `/hr/people` | `pages/hr/HrPeople.jsx` | Ayesha |
 
 All other screens (HR, instructor, student, customer services/courses, admin recruitment, activity log,
 admin services, AI Assistant, profile) also have placeholder files and are not assigned yet.
@@ -336,6 +339,8 @@ Add `card-accent` next to `card` to get the ocean top border.
 | `StatusChip` | `status`: approved, active, present → green; pending, late → amber; interview → blue; rejected, absent → red | `<StatusChip status="pending" />` |
 | `FilterTabs` | `tabs` [{value, label, count}], `value`, `onChange` | `<FilterTabs tabs={tabs} value={tab} onChange={setTab} />` |
 | `Avatar` | `name`, `size="sm"` (optional). Shows initials | `<Avatar name="Ayesha Aslam" size="sm" />` |
+| `RoleChip` | `role`: student blue, instructor green, hr amber, admin red | `<RoleChip role={user.role} />` |
+| `RecruitmentBoard` | `candidates`, `loading`, `onMoveStage(candidate, stageKey)` (optional). One column per stage; with `onMoveStage` cards can be dragged to another column or moved with the stage chip on the card | `<RecruitmentBoard candidates={list} onMoveStage={moveStage} />` |
 | `Timetable` | `classes` (from ClassService), `loading`, `emptyText`. Weekly grid, Mon–Sat, one coloured `.class-pill` per class | `<Timetable classes={classes} loading={loading} />` |
 
 ```jsx
@@ -423,6 +428,10 @@ import { WHATSAPP_DISPLAY, whatsappLink } from '../../../constants/contact';
 - Show a weekly schedule with the shared `Timetable` component, not a table of your own. Pill colours (FS green, GD ocean, EC cyan, AI navy) are in `.class-pill` in `_udevs-kit.scss`; a new course code needs one `&.is-xx` line there.
 
 **Recruitment stages:** the board columns and the status filter both use `RECRUITMENT_STAGES` from `src/constants/recruitment.js`. Add or rename a stage only there.
+
+**Recruitment pages (admin and HR):** there is ONE board page, `components/Recruitment/RecruitmentPage.jsx` (board, stat cards, filters, move stage), and ONE form page, `components/Recruitment/AddCandidatePage.jsx` (its own route, like Add user). The page files in `pages/admin/` and `pages/hr/` (`AdminRecruitment`, `HrRecruitment`, `AdminAddCandidate`, `HrAddCandidate`) only render them with that portal's links, so change the pages there, never in the route files. Candidates come from `RecruitmentService` (`getRecruitmentCandidates`, `createCandidate`, `updateCandidateStage`); every change is written to the activity log.
+
+**One page for two portals:** when two roles see the same screen with the same actions, build it once in `components/<Folder>/` and render it from each portal's page file (as Recruitment does). When the actions differ, keep separate pages and share the parts: Admin → Users (add, edit, delete, status) and HR → People (view only) both use `DataTable`, `Avatar` and `RoleChip`.
 
 **WhatsApp number:** always import it from `src/constants/contact.js`:
 - `whatsappLink(message)` builds the wa.me link (the message is optional and pre-filled in the chat)

@@ -27,6 +27,7 @@ import Error500 from "./pages/Error500";
 // admin
 import AdminOverview from "./pages/admin/AdminOverview";
 import AdminActivityLog from "./pages/admin/AdminActivityLog";
+import AdminAddCandidate from "./pages/admin/AdminAddCandidate";
 import AdminAddUser from "./pages/admin/AdminAddUser";
 import AdminAiAssistant from "./pages/admin/AdminAiAssistant";
 import AdminAttendance from "./pages/admin/AdminAttendance";
@@ -40,6 +41,7 @@ import AdminUsers from "./pages/admin/AdminUsers";
 // hr
 import HrOverview from "./pages/hr/HrOverview";
 import HrActivityLog from "./pages/hr/HrActivityLog";
+import HrAddCandidate from "./pages/hr/HrAddCandidate";
 import HrAiAssistant from "./pages/hr/HrAiAssistant";
 import HrPeople from "./pages/hr/HrPeople";
 import HrRecruitment from "./pages/hr/HrRecruitment";
@@ -82,6 +84,7 @@ const ROLE_ROUTES = {
     { path: ROUTES.ADMIN_COURSES, element: <AdminCourses /> },
     { path: ROUTES.ADMIN_ENROLLMENTS, element: <AdminEnrollments /> },
     { path: ROUTES.ADMIN_RECRUITMENT, element: <AdminRecruitment /> },
+    { path: ROUTES.ADMIN_RECRUITMENT_ADD, element: <AdminAddCandidate /> },
     { path: ROUTES.ADMIN_SERVICES, element: <AdminServices /> },
     { path: ROUTES.ADMIN_SETTINGS, element: <AdminSettings /> },
     { path: ROUTES.ADMIN_USERS, element: <AdminUsers /> },
@@ -92,6 +95,7 @@ const ROLE_ROUTES = {
     { path: ROUTES.HR_AI_ASSISTANT, element: <HrAiAssistant /> },
     { path: ROUTES.HR_PEOPLE, element: <HrPeople /> },
     { path: ROUTES.HR_RECRUITMENT, element: <HrRecruitment /> },
+    { path: ROUTES.HR_RECRUITMENT_ADD, element: <HrAddCandidate /> },
   ],
   instructor: [
     { path: ROUTES.INSTRUCTOR_OVERVIEW, element: <InstructorOverview /> },
