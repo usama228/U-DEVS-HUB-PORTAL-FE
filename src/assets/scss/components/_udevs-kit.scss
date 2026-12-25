@@ -308,3 +308,28 @@
     }
   }
 }
+// ---------- Timetable class blocks ----------
+.class-pill {
+  display: block;
+  padding: 0.4rem 0.75rem;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.class-pill-ocean {
+  background: $ocean;
+}
+
+.class-pill-cyan {
+  background: $cyan;
+}
+
+.class-pill-navy {
+  background: $navy;
+}
+
+.class-pill-green {
+  background: $success;
+}
