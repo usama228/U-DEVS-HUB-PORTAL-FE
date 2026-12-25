@@ -13,6 +13,7 @@ const StudentClassTimings = () => {
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
         let ignore = false;
@@ -29,14 +30,35 @@ const StudentClassTimings = () => {
         return () => {
             ignore = true;
         };
-    }, []);
+    }, [attempt]);
+
+    const handleRetry = () => {
+        setError(null);
+        setLoading(true);
+        setAttempt((n) => n + 1);
+    };
 
     if (error) {
-        return <p className="text-danger">Could not load class timings. Please try again.</p>;
+        return (
+            <div className="card">
+                <div className="card-body text-center">
+                    <p className="text-danger">Could not load class timings. Please try again.</p>
+                    <button type="button" className="btn btn-outline-primary btn-sm" onClick={handleRetry}>
+                        Try again
+                    </button>
+                </div>
+            </div>
+        );
     }
 
     if (loading || !data) {
-        return <p className="text-caption">Loading...</p>;
+        return (
+            <div className="card">
+                <div className="card-body">
+                    <p className="text-caption mb-0">Loading class timings...</p>
+                </div>
+            </div>
+        );
     }
 
     const my = data.classes.find((item) => item.code === data.myClassCode);
@@ -45,7 +67,7 @@ const StudentClassTimings = () => {
         <>
             <div className="card mb-4">
                 <div className="card-body">
-                    <Timetable classes={data.classes} />
+                    <Timetable classes={data.classes} block timeHeader="" />
                 </div>
             </div>
 

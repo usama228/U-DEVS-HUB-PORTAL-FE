@@ -9,13 +9,24 @@ import { WEEK_DAYS, formatTimeRange, toMinutes } from '../../../constants/schedu
  *
  * Usage:
  *   <Timetable classes={classes} loading={loading} />
+ *   <Timetable classes={classes} block timeHeader="" />   (student design)
  *   classes come from ClassService: { id, code, course, instructor, days, startTime, endTime }
+ *
+ * Props:
+ *   block       pills fill the whole day column (full-width blocks)
+ *   timeHeader  text of the first header cell (default "Time")
  *
  * Pill colour follows the class code prefix (FS, GD, EC, AI); see .class-pill in _udevs-kit.scss.
  */
 const pillClass = (code = '') => `class-pill is-${code.split('-')[0].toLowerCase()}`;
 
-const Timetable = ({ classes = [], loading = false, emptyText = 'No classes scheduled yet.' }) => {
+const Timetable = ({
+    classes = [],
+    loading = false,
+    emptyText = 'No classes scheduled yet.',
+    block = false,
+    timeHeader = 'Time',
+}) => {
     // Group classes by their exact time, earliest first
     const rows = useMemo(() => {
         const byTime = new Map();
@@ -32,10 +43,10 @@ const Timetable = ({ classes = [], loading = false, emptyText = 'No classes sche
 
     return (
         <div className="table-responsive">
-            <table className="table udevs-timetable align-middle mb-0">
+            <table className={`table udevs-timetable align-middle mb-0${block ? ' udevs-timetable--block' : ''}`}>
                 <thead>
                     <tr>
-                        <th scope="col">Time</th>
+                        <th scope="col">{timeHeader}</th>
                         {WEEK_DAYS.map((day) => (
                             <th key={day} scope="col">{day}</th>
                         ))}
