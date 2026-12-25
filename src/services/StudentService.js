@@ -27,3 +27,29 @@ export async function getStudentOverview() {
     const { data } = await axiosInstance.get('/student/overview');
     return data;
 }
+const MOCK_CLASS_TIMINGS = {
+    classes: [
+        { id: 1, batch: 'GD-01', days: ['Mon', 'Wed', 'Fri'], time: '10:00 to 12:00', start: 10 },
+        { id: 2, batch: 'EC-01', days: ['Mon', 'Wed'], time: '2:00 to 4:00', start: 14 },
+        { id: 3, batch: 'AI-01', days: ['Tue', 'Thu'], time: '2:00 to 4:00', start: 14 },
+        { id: 4, batch: 'FS-01', days: ['Mon', 'Wed', 'Fri'], time: '5:00 to 7:00', start: 17 },
+        { id: 5, batch: 'FS-02', days: ['Sat'], time: '5:00 to 7:00', start: 17 },
+    ],
+    myClass: {
+        batch: 'FS-01',
+        instructor: 'Sir Ahmed',
+        days: 'Mon Wed Fri',
+        time: '5:00 to 7:00 PM',
+        starts: 'Starts 3 Nov',
+        mode: 'Physical + Online',
+    },
+};
+
+export async function getClassTimings() {
+    if (USE_MOCK) {
+        return MOCK_CLASS_TIMINGS;
+    }
+    // TODO: confirm the real endpoint with Ashas
+    const { data } = await axiosInstance.get('/student/class-timings');
+    return data;
+}
