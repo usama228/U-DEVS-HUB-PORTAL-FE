@@ -258,6 +258,31 @@
   }
 }
 
+// Admin -> Courses: inset media and tall cards that reach the footer on desktop.
+.admin-course-card {
+  > .panel-gradient,
+  > .card-img-top {
+    margin: 16px 16px 0;
+    border-radius: 14px;
+  }
+
+  > .card-img-top {
+    width: calc(100% - 32px);
+    height: 120px;
+    object-fit: cover;
+  }
+
+  @include media-breakpoint-up(xl) {
+    min-height: clamp(430px, calc(100vh - 360px), 720px);
+
+    > .panel-gradient,
+    > .card-img-top {
+      height: clamp(105px, calc(25vh - 90px), 180px);
+      min-height: 0;
+    }
+  }
+}
+
 .panel-dashed {
   border-radius: $radius-panel;
   background: $ice;

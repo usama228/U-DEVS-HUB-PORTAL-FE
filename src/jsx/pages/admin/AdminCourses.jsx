@@ -91,7 +91,6 @@ const AdminCourses = () => {
 
     usePageHeader({
         title: 'Courses',
-        subtitle: 'Add or edit courses shown on the website. Price is optional; when empty the website shows the WhatsApp button.',
         actions: (
             <button type="button" className="btn btn-gradient btn-sm" onClick={openAdd}>
                 <i className="fa-solid fa-plus me-1" aria-hidden="true" /> Add course
@@ -160,20 +159,20 @@ const AdminCourses = () => {
                 <div className="row g-3 mb-4">
                     {courses.map((course) => (
                         <div key={course.id} className="col-12 col-sm-6 col-xl-3 d-flex">
-                            <article className="card card-accent h-100 mb-0 w-100 d-flex flex-column">
+                            <article className="card card-accent admin-course-card h-100 mb-0 w-100 d-flex flex-column">
                                 {course.image ? (
                                     <img src={course.image} alt={course.name} className="card-img-top" />
                                 ) : (
                                     <div className="panel-gradient" aria-hidden="true" />
                                 )}
                                 <div className="card-body d-flex flex-column flex-grow-1">
-                                    <h3 className="mb-1">{course.name}</h3>
-                                    <p className="text-caption text-muted mb-2">{course.description}</p>
-                                    <div className="d-flex flex-wrap gap-1 mb-2">
+                                    <h3 className="mb-2">{course.name}</h3>
+                                    <p className="text-caption text-muted mb-3">{course.description}</p>
+                                    <div className="d-flex flex-column align-items-start gap-1 mb-3">
                                         <span className="chip chip-info">{course.duration}</span>
                                         <span className="chip chip-info">{course.mode}</span>
                                     </div>
-                                    <p className="text-caption mb-2">
+                                    <p className="text-caption mb-3">
                                         <span className="text-muted">Price: </span>
                                         <strong>{course.price || 'Ask on WhatsApp'}</strong>
                                     </p>

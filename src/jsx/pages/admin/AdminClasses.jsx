@@ -74,8 +74,7 @@ const AdminClasses = () => {
     };
 
     usePageHeader({
-        title: 'Classes and timings',
-        subtitle: 'Create classes, assign instructors and set the weekly timing. Students see this as their timetable.',
+        title: 'Classes',
         actions: (
             <button type="button" className="btn btn-gradient btn-sm" onClick={openAdd}>
                 <i className="fa-solid fa-plus me-1" aria-hidden="true" /> Add class
@@ -166,14 +165,16 @@ const AdminClasses = () => {
         }
     };
 
+    const ink = (value) => <span className="text-black">{value}</span>;
+
     const columns = [
-        { key: 'code', title: 'Class' },
-        { key: 'course', title: 'Course' },
-        { key: 'instructor', title: 'Instructor' },
-        { key: 'days', title: 'Days', render: (c) => c.days.join(' ') },
-        { key: 'time', title: 'Time', render: (c) => formatTimeRange(c.startTime, c.endTime) },
-        { key: 'startDate', title: 'Starts', render: (c) => formatDate(c.startDate) },
-        { key: 'mode', title: 'Mode' },
+        { key: 'code', title: 'Class', render: (c) => ink(c.code) },
+        { key: 'course', title: 'Course', render: (c) => ink(c.course) },
+        { key: 'instructor', title: 'Instructor', render: (c) => ink(c.instructor) },
+        { key: 'days', title: 'Days', render: (c) => ink(c.days.join(' ')) },
+        { key: 'time', title: 'Time', render: (c) => ink(formatTimeRange(c.startTime, c.endTime)) },
+        { key: 'startDate', title: 'Starts', render: (c) => ink(formatDate(c.startDate)) },
+        { key: 'mode', title: 'Mode', render: (c) => ink(c.mode) },
         {
             key: 'actions',
             title: 'Actions',
