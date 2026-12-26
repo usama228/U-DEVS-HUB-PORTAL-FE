@@ -15,6 +15,9 @@ const USE_MOCK = true;
 // The class the demo student is enrolled in
 const MOCK_MY_CLASS_CODE = 'FS-01';
 
+// Placeholder link for "Join class" until the real class links exist
+const MOCK_JOIN_URL = 'https://meet.google.com';
+
 const MOCK_ATTENDANCE = {
     attendance: { present: 31, late: 2, absent: 3 },
     records: [
@@ -36,12 +39,13 @@ export async function getStudentOverview() {
                 course: myClass.course,
                 batch: myClass.code,
                 mode: myClass.mode,
+                joinUrl: myClass.joinUrl || MOCK_JOIN_URL,
             },
             course: { name: myClass.course, status: 'approved', days: myClass.days.join(' ') },
             ...MOCK_ATTENDANCE,
         };
     }
-    // TODO: confirm the real endpoint with Ashas
+    // Real endpoint, used once USE_MOCK is false
     const { data } = await axiosInstance.get('/student/overview');
     return data;
 }
@@ -52,7 +56,7 @@ export async function getClassTimings() {
         const classes = await getClasses();
         return { classes, myClassCode: MOCK_MY_CLASS_CODE };
     }
-    // TODO: confirm the real endpoint with Ashas
+    // Real endpoint, used once USE_MOCK is false
     const { data } = await axiosInstance.get('/student/class-timings');
     return data;
 }
