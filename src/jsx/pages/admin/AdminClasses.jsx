@@ -10,11 +10,9 @@ import { getCourses } from '../../../services/CourseService';
 import { createClass, deleteClass, getClasses, updateClass } from '../../../services/ClassService';
 import { WEEK_DAYS, formatTimeRange, toMinutes } from '../../../constants/schedule';
 import { DataTable, DatePickerInput, FormField, Timetable } from '../../components/common';
-import SelectField from '../../components/AdminCatalog/SelectField';
 import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
 
 const MODE_OPTIONS = ['Physical + Online', 'Physical', 'Online'];
-const MODE_SELECT_OPTIONS = MODE_OPTIONS.map((mode) => ({ value: mode, label: mode }));
 
 const emptyClass = {
     code: '',
@@ -165,16 +163,14 @@ const AdminClasses = () => {
         }
     };
 
-    const ink = (value) => <span className="text-black">{value}</span>;
-
     const columns = [
-        { key: 'code', title: 'Class', render: (c) => ink(c.code) },
-        { key: 'course', title: 'Course', render: (c) => ink(c.course) },
-        { key: 'instructor', title: 'Instructor', render: (c) => ink(c.instructor) },
-        { key: 'days', title: 'Days', render: (c) => ink(c.days.join(' ')) },
-        { key: 'time', title: 'Time', render: (c) => ink(formatTimeRange(c.startTime, c.endTime)) },
-        { key: 'startDate', title: 'Starts', render: (c) => ink(formatDate(c.startDate)) },
-        { key: 'mode', title: 'Mode', render: (c) => ink(c.mode) },
+        { key: 'code', title: 'Class' },
+        { key: 'course', title: 'Course' },
+        { key: 'instructor', title: 'Instructor' },
+        { key: 'days', title: 'Days', render: (c) => c.days.join(' ') },
+        { key: 'time', title: 'Time', render: (c) => formatTimeRange(c.startTime, c.endTime) },
+        { key: 'startDate', title: 'Starts', render: (c) => formatDate(c.startDate) },
+        { key: 'mode', title: 'Mode' },
         {
             key: 'actions',
             title: 'Actions',
@@ -244,21 +240,24 @@ const AdminClasses = () => {
                     {({ errors, isSubmitting, setFieldTouched, setFieldValue, touched, values }) => (
                         <Form>
                             <Modal.Body>
-                                <FormField name="code" label="Class code" placeholder="e.g. FS-01" />
-                                <SelectField
-                                    name="course"
-                                    label="Course"
-                                    placeholder="Choose a course"
-                                    options={courseOptions}
-                                />
-                                <SelectField
-                                    name="instructor"
-                                    label="Instructor"
-                                    placeholder="Choose an instructor"
-                                    options={instructorOptions}
-                                />
+                                <FormField required name="code" label="Class code" placeholder="e.g. FS-01" />
+                                <FormField required name="course" label="Course" as="select">
+                                    <option value="">Choose a course</option>
+                                    {courseOptions.map((option) => (
+                                        <option key={option.value} value={option.value}>{option.label}</option>
+                                    ))}
+                                </FormField>
+                                <FormField required name="instructor" label="Instructor" as="select">
+                                    <option value="">Choose an instructor</option>
+                                    {instructorOptions.map((option) => (
+                                        <option key={option.value} value={option.value}>{option.label}</option>
+                                    ))}
+                                </FormField>
                                 <div className="field-box mb-3">
-                                    <span className="field-label">Days</span>
+                                    <span className="field-label">
+                                        Days
+                                        <span className="field-required" aria-hidden="true"> *</span>
+                                    </span>
                                     <div className="d-flex flex-wrap gap-3 pt-2">
                                         {WEEK_DAYS.map((day) => (
                                             <label key={day} className="mb-0">
@@ -280,10 +279,10 @@ const AdminClasses = () => {
                                 </div>
                                 <div className="row">
                                     <div className="col-sm-6">
-                                        <FormField name="startTime" label="Start time" type="time" />
+                                        <FormField required name="startTime" label="Start time" type="time" />
                                     </div>
                                     <div className="col-sm-6">
-                                        <FormField name="endTime" label="End time" type="time" />
+                                        <FormField required name="endTime" label="End time" type="time" />
                                     </div>
                                 </div>
                                 <div className="mb-3">
@@ -300,7 +299,11 @@ const AdminClasses = () => {
                                         <small className="text-danger">{errors.startDate}</small>
                                     )}
                                 </div>
-                                <SelectField name="mode" label="Mode" options={MODE_SELECT_OPTIONS} />
+                                <FormField required name="mode" label="Mode" as="select">
+                                    {MODE_OPTIONS.map((mode) => (
+                                        <option key={mode} value={mode}>{mode}</option>
+                                    ))}
+                                </FormField>
                             </Modal.Body>
                             <Modal.Footer>
                                 <button type="button" className="btn btn-outline-primary" onClick={closeForm}>
