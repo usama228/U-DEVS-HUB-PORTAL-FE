@@ -1,12 +1,12 @@
-
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
 import { getInstructorOverview } from '../../../services/InstructorDashboardService';
-import { DataTable, StatCard } from '../../components/common';
+import { DataTable, InfoBand, StatCard } from '../../components/common';
 import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
 import { useCurrentUser } from '../../layouts/nav/useCurrentUser';
+import { ROUTES } from '../../routes/paths';
 
 const STAT_ITEMS = [
     { key: 'myClasses', label: 'My classes' },
@@ -16,8 +16,7 @@ const STAT_ITEMS = [
 ];
 
 const InstructorOverview = () => {
-    const { firstName } = useCurrentUser();
-    const navigate = useNavigate();
+    const { name, firstName } = useCurrentUser();
 
     const [overview, setOverview] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -30,7 +29,7 @@ const InstructorOverview = () => {
         setLoadError(false);
 
         try {
-            const data = await getInstructorOverview();
+            const data = await getInstructorOverview(name);
             setOverview(data);
         } catch {
             setLoadError(true);
@@ -38,7 +37,7 @@ const InstructorOverview = () => {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [name]);
 
     useEffect(() => {
         loadOverview();
@@ -61,6 +60,7 @@ const InstructorOverview = () => {
         {
             key: 'students',
             title: 'Students',
+            render: () => '—',
         },
     ];
 
@@ -75,7 +75,7 @@ const InstructorOverview = () => {
 
                     <button
                         type="button"
-                        className="btn btn-primary btn-sm"
+                        className="btn btn-gradient btn-sm"
                         onClick={loadOverview}
                     >
                         Try again
@@ -87,7 +87,6 @@ const InstructorOverview = () => {
 
     return (
         <>
-            {/* Instructor statistics */}
             <div className="row g-3 mb-3">
                 {STAT_ITEMS.map((item) => (
                     <div
@@ -103,55 +102,39 @@ const InstructorOverview = () => {
                 ))}
             </div>
 
-          
-{/* Today's class */}
-{loading ? (
-    <div className="info-band mb-3">
-        <div className="placeholder-glow">
-            <span className="placeholder col-5" />
-            <br />
-            <span className="placeholder col-7 mt-2" />
-        </div>
-    </div>
-) : overview?.todayClass ? (
-    <div className="info-band mb-3">
-        <div>
-            <h3 className="fw-bold mb-1">
-                Today · {overview.todayClass.className}
-            </h3>
+            {loading ? (
+                <div className="info-band mb-3">
+                    <div className="placeholder-glow">
+                        <span className="placeholder col-5" />
+                        <br />
+                        <span className="placeholder col-7 mt-2" />
+                    </div>
+                </div>
+            ) : overview?.todayClass ? (
+                <div className="mb-3">
+                    <InfoBand
+                        title={`Today · ${overview.todayClass.classCode} ${overview.todayClass.className}`}
+                        text={`${overview.todayClass.time}${overview.todayClass.mode ? ` · ${overview.todayClass.mode}` : ''}`}
+                    >
+                        <Link
+                            className="btn btn-gradient px-4 py-2"
+                            to={ROUTES.INSTRUCTOR_ATTENDANCE}
+                        >
+                            Mark attendance
+                        </Link>
+                    </InfoBand>
+                </div>
+            ) : (
+                <div className="mb-3">
+                    <InfoBand
+                        title="Today's class"
+                        text="No class scheduled for today."
+                    />
+                </div>
+            )}
 
-            <p className="text-muted">
-                {overview.todayClass.time}
-                {' · '}
-                {overview.todayClass.mode}
-                {' · '}
-                {overview.todayClass.students} students
-            </p>
-        </div>
-
-      
-<button
-    type="button"
-    className="btn btn-gradient px-4 py-2"
-    onClick={() => navigate('/instructor/attendance')}
->
-    Mark attendance
-</button>
-
-    </div>
-) : (
-    <div className="info-band mb-3">
-        <p className="text-muted">
-            No class scheduled for today.
-        </p>
-    </div>
-)}
-
-
-            {/* My classes table */}
-            <div className="card border rounded-4 mb-0">
+            <div className="card mb-0">
                 <div className="card-body p-3">
-
                     <DataTable
                         columns={classColumns}
                         rows={overview?.classes || []}
@@ -159,7 +142,6 @@ const InstructorOverview = () => {
                         pageSize={5}
                         emptyText="No classes assigned yet."
                     />
-
                 </div>
             </div>
         </>

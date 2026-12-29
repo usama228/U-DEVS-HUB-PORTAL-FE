@@ -8,10 +8,9 @@ import { toast } from 'react-toastify';
 import { createCourse, deleteCourse, getCourses, updateCourse } from '../../../services/CourseService';
 import { WHATSAPP_DISPLAY, whatsappLink } from '../../../constants/contact';
 import { FormField, InfoBand, UploadBox } from '../../components/common';
-import SelectField from '../../components/AdminCatalog/SelectField';
 import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
 
-const MODE_OPTIONS = ['Physical + Online', 'Physical', 'Online'].map((mode) => ({ value: mode, label: mode }));
+const MODE_OPTIONS = ['Physical + Online', 'Physical', 'Online'];
 const STATUS_OPTIONS = [
     { value: 'active', label: 'Active (visible on website)' },
     { value: 'pending', label: 'Pending' },
@@ -159,12 +158,14 @@ const AdminCourses = () => {
                 <div className="row g-3 mb-4">
                     {courses.map((course) => (
                         <div key={course.id} className="col-12 col-sm-6 col-xl-3 d-flex">
-                            <article className="card card-accent admin-course-card h-100 mb-0 w-100 d-flex flex-column">
-                                {course.image ? (
-                                    <img src={course.image} alt={course.name} className="card-img-top" />
-                                ) : (
-                                    <div className="panel-gradient" aria-hidden="true" />
-                                )}
+                            <article className="card card-accent h-100 mb-0 w-100 d-flex flex-column">
+                                <div className="card-media">
+                                    {course.image ? (
+                                        <img src={course.image} alt={course.name} className="card-img-top" />
+                                    ) : (
+                                        <div className="panel-gradient" aria-hidden="true" />
+                                    )}
+                                </div>
                                 <div className="card-body d-flex flex-column flex-grow-1">
                                     <h3 className="mb-2">{course.name}</h3>
                                     <p className="text-caption text-muted mb-3">{course.description}</p>
@@ -231,13 +232,21 @@ const AdminCourses = () => {
                     {({ isSubmitting, setFieldValue, values }) => (
                         <Form>
                             <Modal.Body>
-                                <FormField name="code" label="Course code" placeholder="e.g. FS (classes become FS-01, FS-02)" />
-                                <FormField name="name" label="Course name" placeholder="e.g. Full Stack Web Development" />
-                                <FormField name="description" label="Description" placeholder="Short course description" />
-                                <FormField name="duration" label="Duration" placeholder="e.g. 3 months" />
-                                <SelectField name="mode" label="Mode" options={MODE_OPTIONS} />
+                                <FormField required name="code" label="Course code" placeholder="e.g. FS (classes become FS-01, FS-02)" />
+                                <FormField required name="name" label="Course name" placeholder="e.g. Full Stack Web Development" />
+                                <FormField required name="description" label="Description" placeholder="Short course description" />
+                                <FormField required name="duration" label="Duration" placeholder="e.g. 3 months" />
+                                <FormField required name="mode" label="Mode" as="select">
+                                    {MODE_OPTIONS.map((mode) => (
+                                        <option key={mode} value={mode}>{mode}</option>
+                                    ))}
+                                </FormField>
                                 <FormField name="price" label="Price (optional)" placeholder="Leave empty for WhatsApp inquiry" />
-                                <SelectField name="status" label="Status" options={STATUS_OPTIONS} />
+                                <FormField required name="status" label="Status" as="select">
+                                    {STATUS_OPTIONS.map((option) => (
+                                        <option key={option.value} value={option.value}>{option.label}</option>
+                                    ))}
+                                </FormField>
                                 <div className="mb-3">
                                     <span className="field-label d-block mb-1">Course image (optional)</span>
                                     <UploadBox label="Upload course image" file={imageFile} onChange={setImageFile} accept="image/*" />
