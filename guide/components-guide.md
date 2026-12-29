@@ -341,7 +341,7 @@ Add `card-accent` next to `card` to get the ocean top border.
 | `Avatar` | `name`, `size="sm"` (optional). Shows initials | `<Avatar name="Ayesha Aslam" size="sm" />` |
 | `RoleChip` | `role`: student blue, instructor green, hr amber, admin red | `<RoleChip role={user.role} />` |
 | `RecruitmentBoard` | `candidates`, `loading`, `onMoveStage(candidate, stageKey)` (optional). One column per stage; with `onMoveStage` cards can be dragged to another column or moved with the stage chip on the card | `<RecruitmentBoard candidates={list} onMoveStage={moveStage} />` |
-| `Timetable` | `classes` (from ClassService), `loading`, `emptyText`, `block` (pills fill the day column, student design), `timeHeader` (first header cell, default "Time"). Weekly grid, Mon–Sat, one coloured `.class-pill` per class | `<Timetable classes={classes} loading={loading} />` · student: `<Timetable classes={classes} block timeHeader="" />` |
+| `Timetable` | `classes` (from ClassService), `loading`, `emptyText`, `block` (pills fill the day column; the design uses it on admin, instructor and student), `timeHeader` (first header cell, default "Time"). Weekly grid, Mon–Sat, one coloured `.class-pill` per class | `<Timetable classes={classes} loading={loading} block timeHeader="" />` |
 
 ```jsx
 const columns = [

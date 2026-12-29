@@ -3,11 +3,12 @@ import { formatTimeRange } from '../constants/schedule';
 
 const TODAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-export const getInstructorOverview = async (instructorName) => {
-    const classes = await getInstructorClasses(instructorName);
+export const getInstructorOverview = async () => {
+    const classes = await getInstructorClasses();
     const today = TODAY_NAMES[new Date().getDay()];
     const todayClasses = classes.filter((item) => item.days.includes(today));
 
+    // TODO(backend): student count and average attendance come from the API; shown as '—' until then.
     return {
         stats: {
             myClasses: classes.length,

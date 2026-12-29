@@ -238,13 +238,12 @@
         }
     }
     tbody  tr td {
-        color: $black;
+        // color: $l-ctd;
         // line-height: 2.5rem;
         vertical-align: middle;
 		white-space: nowrap;
         border-color: $border;
         @at-root [data-theme-version="dark"] & {
-            color: $d-ctl;
           /*   border-color: $d-border; */
         }
     }
