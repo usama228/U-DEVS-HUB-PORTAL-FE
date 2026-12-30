@@ -27,6 +27,14 @@ const MOCK_ATTENDANCE = {
     ],
 };
 
+const MOCK_ATTENDANCE_EXCEPTIONS = {
+    5: 'late',
+    9: 'absent',
+    14: 'late',
+    19: 'absent',
+    26: 'late',
+};
+
 // Courses a student can browse and enroll in
 const MOCK_COURSES = [
     { id: 1, name: 'Full Stack Web Development', description: 'HTML5, CSS3, React, Node, MongoDB' },
@@ -55,6 +63,22 @@ export async function getStudentOverview() {
     }
     // Real endpoint, used once USE_MOCK is false
     const { data } = await axiosInstance.get('/student/overview');
+    return data;
+}
+
+/** Monthly calendar, summary counts and recent records for the student's attendance page */
+export async function getStudentAttendance() {
+    if (USE_MOCK) {
+        return {
+            ...MOCK_ATTENDANCE,
+            calendar: Array.from({ length: 29 }, (_, index) => {
+                const day = index + 1;
+                return { day, status: MOCK_ATTENDANCE_EXCEPTIONS[day] || 'present' };
+            }),
+        };
+    }
+
+    const { data } = await axiosInstance.get('/student/attendance');
     return data;
 }
 

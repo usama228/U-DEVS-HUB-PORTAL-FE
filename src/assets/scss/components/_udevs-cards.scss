@@ -127,6 +127,233 @@
 	}
 }
 
+// ---------- Student attendance page ----------
+.student-attendance {
+	&__overview {
+		align-items: stretch;
+	}
+
+	&__calendar-card {
+		min-height: 215px;
+		padding: 14px 15px;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+	}
+
+	&__ring {
+		width: 90px;
+		height: 90px;
+	}
+
+	&__calendar {
+		display: grid;
+		grid-template-columns: repeat(7, 36px);
+		gap: 5px;
+	}
+
+	&__day {
+		height: 32px;
+		border: 1px solid transparent;
+		border-radius: 8px;
+		display: grid;
+		place-items: center;
+		font-size: 10px;
+		line-height: 1;
+
+		&.is-present {
+			background: #dff5ec;
+			border-color: #b7e9d8;
+			color: #157a58;
+		}
+
+		&.is-late {
+			background: #fdf0d8;
+			border-color: #f6d794;
+			color: #a86c0a;
+		}
+
+		&.is-absent {
+			background: #fbe1e6;
+			border-color: #f3c6cf;
+			color: #b52f46;
+		}
+	}
+
+	&__summary {
+		display: flex;
+		gap: 18px;
+
+		.stat-card {
+			min-width: 0;
+			flex: 1 1 0;
+			padding: 12px;
+			border-radius: 12px;
+
+			.stat-value {
+				font-size: 24px;
+				line-height: 28px;
+			}
+
+			.stat-label {
+				font-size: 11px;
+				line-height: 16px;
+			}
+		}
+	}
+
+	&__legend {
+		margin: 10px 0 0;
+		color: $muted;
+		font-size: 13px;
+		line-height: 18px;
+	}
+
+	&__records {
+		.card-body {
+			padding: 6px;
+		}
+
+		.table {
+			th,
+			td {
+				padding: 7px 8px;
+				font-size: 11px;
+				line-height: 16px;
+			}
+
+			thead th {
+				padding-top: 9px;
+				padding-bottom: 9px;
+				font-size: 11px;
+			}
+
+			th:first-child,
+			td:first-child {
+				width: 29%;
+			}
+
+			th:nth-child(2),
+			td:nth-child(2) {
+				width: 27%;
+			}
+		}
+	}
+}
+
+// ---------- Student profile page ----------
+.student-profile {
+	display: grid;
+	grid-template-columns: minmax(250px, 0.398fr) minmax(0, 1fr);
+	gap: 22px;
+
+	&__identity,
+	&__details {
+		min-height: 410px;
+	}
+
+	&__identity {
+		text-align: center;
+
+		.card-body {
+			padding: 18px 16px;
+		}
+
+		.student-profile__avatar {
+			width: 109px;
+			height: 109px;
+			margin-bottom: 14px;
+		}
+
+		h2 {
+			margin: 0 0 2px;
+			color: $navy;
+			font-size: 18px;
+			line-height: 24px;
+			font-weight: 800;
+		}
+
+		p {
+			margin: 0 0 16px;
+			color: $muted;
+			font-size: 14px;
+			line-height: 20px;
+		}
+	}
+
+	&__details {
+		.card-body {
+			padding: 18px;
+		}
+
+		h2 {
+			margin: 0 0 8px;
+			color: $navy;
+			font-size: 17px;
+			line-height: 24px;
+			font-weight: 800;
+		}
+	}
+
+	&__fields {
+		margin: 0;
+	}
+
+	&__field {
+		min-height: 37px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		border-bottom: 1px solid $line;
+		font-size: 14px;
+		line-height: 20px;
+
+		dt {
+			margin: 0;
+			color: $muted;
+			font-weight: 400;
+		}
+
+		dd {
+			margin: 0;
+			color: $navy;
+			font-weight: 600;
+			text-align: right;
+			overflow-wrap: anywhere;
+		}
+
+		a {
+			color: inherit;
+		}
+	}
+
+	&__documents-heading {
+		margin-top: 17px !important;
+		margin-bottom: 10px !important;
+	}
+
+	&__documents {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 22px;
+	}
+
+	&__document {
+		min-height: 102px;
+		display: grid;
+		place-items: center;
+		border: 1.5px dashed $cyan;
+		border-radius: 12px;
+		background: $ice;
+		color: $ocean;
+		font-size: 13px;
+		line-height: 18px;
+	}
+}
+
 // ---------- Bar chart ----------
 .bar-chart {
 	display: flex;
@@ -223,6 +450,63 @@
 		background: $dark-card;
 		border-color: $d-border;
 		color: $d-ctl;
+	}
+
+	.student-attendance__ring .ring-inner {
+		background: $dark-card;
+	}
+}
+
+@include media-breakpoint-down(lg) {
+	.student-attendance__calendar-card {
+		justify-content: center;
+	}
+}
+
+@include media-breakpoint-down(sm) {
+	.student-attendance {
+		&__calendar-card {
+			padding: 12px;
+			gap: 10px;
+		}
+
+		&__ring {
+			width: 72px;
+			height: 72px;
+
+			.ring-inner {
+				width: 56px;
+				height: 56px;
+			}
+		}
+
+		&__calendar {
+			grid-template-columns: repeat(7, minmax(0, 1fr));
+			flex: 1 1 auto;
+			gap: 4px;
+		}
+
+		&__day {
+			height: 30px;
+		}
+
+		&__summary {
+			gap: 10px;
+		}
+	}
+}
+
+@include media-breakpoint-down(md) {
+	.student-profile {
+		grid-template-columns: minmax(0, 1fr);
+
+		&__identity {
+			min-height: 0;
+		}
+
+		&__details {
+			min-height: 0;
+		}
 	}
 }
 
