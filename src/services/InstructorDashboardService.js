@@ -1,63 +1,34 @@
+import { getInstructorClasses } from './InstructorClassesService';
+import { formatTimeRange } from '../constants/schedule';
 
-/**
- * InstructorDashboardService
- *
- * All instructor overview API calls live here.
- * Pages never call APIs directly.
- * USE_MOCK can be changed when backend is ready.
- */
+const TODAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-const USE_MOCK = true;
+export const getInstructorOverview = async (instructorName) => {
+    const classes = await getInstructorClasses(instructorName);
+    const today = TODAY_NAMES[new Date().getDay()];
+    const todayClasses = classes.filter((item) => item.days.includes(today));
 
-const MOCK_OVERVIEW = {
-    stats: {
-        myClasses: 3,
-        students: 46,
-        todayClasses: '1 class',
-        avgAttendance: '88%',
-    },
-
-    todayClass: {
-        className: 'FS-01 Full Stack',
-        time: '5:00 to 7:00 PM',
-        mode: 'Physical + Online',
-        students: 18,
-    },
-
-    classes: [
-        {
-            id: 1,
-            classCode: 'FS-01',
-            days: ['Mon', 'Wed', 'Fri'],
-            time: '5:00 to 7:00 PM',
-            students: 18,
+    return {
+        stats: {
+            myClasses: classes.length,
+            students: '—',
+            todayClasses: todayClasses.length,
+            avgAttendance: '—',
         },
-        {
-            id: 2,
-            classCode: 'FS-02',
-            days: ['Sat'],
-            time: '5:00 to 7:00 PM',
-            students: 16,
-        },
-        {
-            id: 3,
-            classCode: 'FS-03',
-            days: ['Tue', 'Thu'],
-            time: '10:00 to 12:00',
-            students: 12,
-        },
-    ],
-};
-
-const delay = (ms) =>
-    new Promise((resolve) => setTimeout(resolve, ms));
-
-export const getInstructorOverview = async () => {
-    if (USE_MOCK) {
-        await delay(400);
-        return MOCK_OVERVIEW;
-    }
-
-    // Replace with the actual backend API when available.
-    throw new Error('Instructor overview API is not configured');
+        todayClass: todayClasses[0]
+            ? {
+                  id: todayClasses[0].id,
+                  classCode: todayClasses[0].code,
+                  className: todayClasses[0].course,
+                  time: formatTimeRange(todayClasses[0].startTime, todayClasses[0].endTime),
+                  mode: todayClasses[0].mode,
+              }
+            : null,
+        classes: classes.map((item) => ({
+            id: item.id,
+            classCode: item.code,
+            days: item.days,
+            time: formatTimeRange(item.startTime, item.endTime),
+        })),
+    };
 };
