@@ -16,7 +16,7 @@ const STAT_ITEMS = [
 ];
 
 const InstructorOverview = () => {
-    const { name, firstName } = useCurrentUser();
+    const { firstName } = useCurrentUser();
 
     const [overview, setOverview] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -29,7 +29,7 @@ const InstructorOverview = () => {
         setLoadError(false);
 
         try {
-            const data = await getInstructorOverview(name);
+            const data = await getInstructorOverview();
             setOverview(data);
         } catch {
             setLoadError(true);
@@ -37,7 +37,7 @@ const InstructorOverview = () => {
         } finally {
             setLoading(false);
         }
-    }, [name]);
+    }, []);
 
     useEffect(() => {
         loadOverview();

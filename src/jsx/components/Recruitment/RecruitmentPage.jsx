@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
 import { DatePickerInput, RecruitmentBoard, SelectInput, StatCard } from '../common';
-import { RECRUITMENT_STAGES } from '../../../constants/recruitment';
+import { RECRUITMENT_STAGES, getRecruitmentStats } from '../../../constants/recruitment';
 import { getRecruitmentCandidates, updateCandidateStage } from '../../../services/RecruitmentService';
 import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
 import { useCurrentUser } from '../../layouts/nav/useCurrentUser';
@@ -24,28 +24,6 @@ const stageLabel = (key) => RECRUITMENT_STAGES.find((stage) => stage.key === key
 
 // Empty value means "no filter"
 const NO_FILTERS = { status: '', from: '', to: '' };
-
-// 'YYYY-MM' of today, to match against 'YYYY-MM-DD' dates
-const thisMonth = () => {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-};
-
-// Pipeline totals for the stat cards (always all candidates, not the filtered view)
-const getStats = (candidates) => {
-    const month = thisMonth();
-    const countStatus = (status) => candidates.filter((c) => c.status === status).length;
-    return [
-        { key: 'total', label: 'Total candidates', value: candidates.length },
-        { key: 'interview', label: 'In interview', value: countStatus('interview') },
-        { key: 'offered', label: 'Offers pending', value: countStatus('offered') },
-        {
-            key: 'hired',
-            label: 'Hired this month',
-            value: candidates.filter((c) => c.status === 'hired' && c.hiredOn?.startsWith(month)).length,
-        },
-    ];
-};
 
 const RecruitmentPage = ({ addPath }) => {
     const { name: currentUserName } = useCurrentUser();
@@ -92,7 +70,7 @@ const RecruitmentPage = ({ addPath }) => {
         };
     }, [retryCount]);
 
-    const stats = useMemo(() => getStats(candidates), [candidates]);
+    const stats = useMemo(() => getRecruitmentStats(candidates), [candidates]);
 
     const activeFilterCount = Object.values(filters).filter(Boolean).length;
 

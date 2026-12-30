@@ -43,7 +43,7 @@ const StudentClassTimings = () => {
             <div className="card">
                 <div className="card-body text-center">
                     <p className="text-danger">Could not load class timings. Please try again.</p>
-                    <button type="button" className="btn btn-outline-primary btn-sm" onClick={handleRetry}>
+                    <button type="button" className="btn btn-gradient btn-sm" onClick={handleRetry}>
                         Try again
                     </button>
                 </div>

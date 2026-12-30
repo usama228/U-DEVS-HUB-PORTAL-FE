@@ -269,30 +269,28 @@
 	}
 }
 
-// ---------- Student timetable (full-width class blocks) ----------
-// Used by <Timetable block /> on Student -> Class timings.
-// Admin and instructor timetables don't set `block`, so they are not affected.
-.udevs-timetable--block {
-    th[scope="row"] {
-        width: 14%;
-        white-space: nowrap;
-    }
+/* Instructor My Classes - Screenshot Matching */
 
-    td {
-        padding: 0.5rem 0.25rem;
-    }
+.instructor-schedule-table {
 
-    .class-pill {
-        display: block;
-        width: 100%;
-        padding: 0.55rem 0.75rem;
-        border-radius: 10px;
-        text-align: left;
-        font-size: 0.75rem;
+    /* Day names: Mon, Tue, Wed... */
+    .schedule-day-heading {
+        color: $navy;
         font-weight: 700;
     }
 
-    .class-pill + .class-pill {
-        margin-top: 0.375rem;
+    /* Class timings */
+    .schedule-time {
+        color: $navy;
+        font-weight: 700;
+    }
+
+    /* Full colored class cards */
+    .schedule-class-chip {
+        border-radius: 8px;
+        color: $white;
+        font-weight: 600;
+        padding: 6px 9px;
+        min-height: 27px;
     }
 }

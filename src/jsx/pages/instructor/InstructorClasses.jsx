@@ -4,10 +4,8 @@ import { toast } from 'react-toastify';
 import { getInstructorClasses } from '../../../services/InstructorClassesService';
 import { Timetable } from '../../components/common';
 import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
-import { useCurrentUser } from '../../layouts/nav/useCurrentUser';
 
 const InstructorClasses = () => {
-    const { name } = useCurrentUser();
     const [classes, setClasses] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
@@ -22,7 +20,7 @@ const InstructorClasses = () => {
         setError(false);
 
         try {
-            const data = await getInstructorClasses(name);
+            const data = await getInstructorClasses();
             setClasses(data);
         } catch {
             setError(true);
@@ -30,7 +28,7 @@ const InstructorClasses = () => {
         } finally {
             setLoading(false);
         }
-    }, [name]);
+    }, []);
 
     useEffect(() => {
         loadClasses();
@@ -59,6 +57,8 @@ const InstructorClasses = () => {
                                 classes={classes}
                                 loading={loading}
                                 emptyText="No classes assigned yet."
+                                block
+                                timeHeader=""
                             />
                         )}
                     </div>
