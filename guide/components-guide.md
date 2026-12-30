@@ -63,6 +63,7 @@ src/
 | Admin attendance | `/admin/attendance` | `pages/admin/AdminAttendance.jsx` | Asiya |
 | Recruitment (admin + HR) | `/admin/recruitment`, `/hr/recruitment` | `components/Recruitment/RecruitmentPage.jsx` | Ayesha |
 | Add candidate (admin + HR) | `/admin/recruitment/add`, `/hr/recruitment/add` | `components/Recruitment/AddCandidatePage.jsx` | Ayesha |
+| HR overview | `/hr/overview` | `pages/hr/HrOverview.jsx` | Ayesha |
 | HR people | `/hr/people` | `pages/hr/HrPeople.jsx` | Ayesha |
 
 All other screens (HR, instructor, student, customer services/courses, admin recruitment, activity log,
@@ -341,7 +342,7 @@ Add `card-accent` next to `card` to get the ocean top border.
 | `Avatar` | `name`, `size="sm"` (optional). Shows initials | `<Avatar name="Ayesha Aslam" size="sm" />` |
 | `RoleChip` | `role`: student blue, instructor green, hr amber, admin red | `<RoleChip role={user.role} />` |
 | `RecruitmentBoard` | `candidates`, `loading`, `onMoveStage(candidate, stageKey)` (optional). One column per stage; with `onMoveStage` cards can be dragged to another column or moved with the stage chip on the card | `<RecruitmentBoard candidates={list} onMoveStage={moveStage} />` |
-| `Timetable` | `classes` (from ClassService), `loading`, `emptyText`. Weekly grid, Mon–Sat, one coloured `.class-pill` per class | `<Timetable classes={classes} loading={loading} />` |
+| `Timetable` | `classes` (from ClassService), `loading`, `emptyText`, `block` (pills fill the day column; the design uses it on admin, instructor and student), `timeHeader` (first header cell, default "Time"). Weekly grid, Mon–Sat, one coloured `.class-pill` per class | `<Timetable classes={classes} loading={loading} block timeHeader="" />` |
 
 ```jsx
 const columns = [
@@ -427,7 +428,7 @@ import { WHATSAPP_DISPLAY, whatsappLink } from '../../../constants/contact';
 - Class times are 24-hour `'HH:MM'`. Show them with `formatTimeRange(start, end)` from `src/constants/schedule.js` ("5:00 PM to 7:00 PM"); `WEEK_DAYS` is there too.
 - Show a weekly schedule with the shared `Timetable` component, not a table of your own. Pill colours (FS green, GD ocean, EC cyan, AI navy) are in `.class-pill` in `_udevs-kit.scss`; a new course code needs one `&.is-xx` line there.
 
-**Recruitment stages:** the board columns and the status filter both use `RECRUITMENT_STAGES` from `src/constants/recruitment.js`. Add or rename a stage only there.
+**Recruitment stages:** the board columns and the status filter both use `RECRUITMENT_STAGES` from `src/constants/recruitment.js`. Add or rename a stage only there. The four recruitment stat cards (Recruitment page and HR Overview) come from `getRecruitmentStats(candidates)` in the same file, so both pages always show the same numbers.
 
 **Recruitment pages (admin and HR):** there is ONE board page, `components/Recruitment/RecruitmentPage.jsx` (board, stat cards, filters, move stage), and ONE form page, `components/Recruitment/AddCandidatePage.jsx` (its own route, like Add user). The page files in `pages/admin/` and `pages/hr/` (`AdminRecruitment`, `HrRecruitment`, `AdminAddCandidate`, `HrAddCandidate`) only render them with that portal's links, so change the pages there, never in the route files. Candidates come from `RecruitmentService` (`getRecruitmentCandidates`, `createCandidate`, `updateCandidateStage`); every change is written to the activity log.
 

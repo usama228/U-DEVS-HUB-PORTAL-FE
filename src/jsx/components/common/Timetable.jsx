@@ -9,7 +9,7 @@ import { WEEK_DAYS, formatTimeRange, toMinutes } from '../../../constants/schedu
  *
  * Usage:
  *   <Timetable classes={classes} loading={loading} />
- *   <Timetable classes={classes} block timeHeader="" />   (student design)
+ *   <Timetable classes={classes} block timeHeader="" />   (design: admin, instructor, student)
  *   classes come from ClassService: { id, code, course, instructor, days, startTime, endTime }
  *
  * Props:

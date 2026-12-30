@@ -141,7 +141,7 @@ const AdminCourses = () => {
                 <div className="card">
                     <div className="card-body text-center py-4">
                         <p className="mb-3">Courses could not be loaded. Please try again.</p>
-                        <button type="button" className="btn btn-primary btn-sm" onClick={loadCourses}>
+                        <button type="button" className="btn btn-gradient btn-sm" onClick={loadCourses}>
                             Try again
                         </button>
                     </div>

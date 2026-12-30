@@ -206,7 +206,7 @@ const AdminClasses = () => {
                 <div className="card">
                     <div className="card-body text-center py-4">
                         <p className="mb-3">Classes could not be loaded. Please try again.</p>
-                        <button type="button" className="btn btn-primary btn-sm" onClick={loadClasses}>
+                        <button type="button" className="btn btn-gradient btn-sm" onClick={loadClasses}>
                             Try again
                         </button>
                     </div>
@@ -215,7 +215,7 @@ const AdminClasses = () => {
                 <>
                     <div className="card card-accent mb-4">
                         <div className="card-body p-2">
-                            <Timetable classes={classes} loading={loading} />
+                            <Timetable classes={classes} loading={loading} block timeHeader="" />
                         </div>
                     </div>
 
