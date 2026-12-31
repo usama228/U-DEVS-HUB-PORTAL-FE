@@ -211,7 +211,7 @@ const AdminCourses = () => {
 
             <InfoBand
                 title="WhatsApp inquiries"
-                text={`Every course button opens a chat with ${WHATSAPP_DISPLAY} and a pre-filled message.`}
+                text="Contact our WhatsApp for more info about pricing and service plans."
             >
                 <a
                     className="btn btn-whatsapp"
