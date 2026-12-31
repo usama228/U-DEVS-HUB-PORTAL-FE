@@ -26,7 +26,12 @@ let mockCourses = [
     { id: 2, code: 'AI', name: 'AI Content Creation', description: 'AI tools and Facebook monetization', duration: '3 months', mode: 'Physical + Online', price: '', status: 'active', image: '' },
     { id: 3, code: 'EC', name: 'Ecommerce', description: 'Etsy and Shopify store setup', duration: '3 months', mode: 'Physical + Online', price: '', status: 'active', image: '' },
     { id: 4, code: 'GD', name: 'Graphics Designer', description: 'Photoshop and Illustrator', duration: '3 months', mode: 'Physical + Online', price: '', status: 'active', image: '' },
+    { id: 5, code: 'UX', name: 'UI/UX Design', description: 'Figma, wireframing, prototyping and user interface design', duration: '3 months', mode: 'Physical + Online', price: '', status: 'active', image: '' },
+    { id: 6, code: 'DM', name: 'Digital Marketing', description: 'Social media marketing, paid advertising and brand development', duration: '3 months', mode: 'Physical + Online', price: '', status: 'active', image: '' },
+    { id: 7, code: 'VE', name: 'Video Editing', description: 'Adobe Premiere Pro, transitions and visual effects', duration: '3 months', mode: 'Physical + Online', price: '', status: 'active', image: '' },
+    { id: 8, code: 'PY', name: 'Python Programming', description: 'Python fundamentals, automation and application development', duration: '3 months', mode: 'Physical + Online', price: '', status: 'active', image: '' },
 ];
+
 const delay = (ms = 300) => new Promise((resolve) => setTimeout(resolve, ms));
 // ----------------------------------------------------------------------
 
