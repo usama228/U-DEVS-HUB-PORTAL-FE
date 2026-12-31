@@ -26,14 +26,6 @@ const MOCK_ATTENDANCE = {
         { id: 3, date: '24 Oct', class: MOCK_MY_CLASS_CODE, status: 'absent' },
     ],
 };
-
-// Courses a student can browse and enroll in
-const MOCK_COURSES = [
-    { id: 1, name: 'Full Stack Web Development', description: 'HTML5, CSS3, React, Node, MongoDB' },
-    { id: 2, name: 'AI Content Creation', description: 'AI tools and Facebook monetization' },
-    { id: 3, name: 'Ecommerce', description: 'Etsy and Shopify store setup' },
-    { id: 4, name: 'Graphics Designer', description: 'Photoshop and Illustrator' },
-];
 // ----------------------------------------------------------------------
 
 /** Student dashboard: next class, course, attendance summary and recent records */
@@ -66,25 +58,5 @@ export async function getClassTimings() {
     }
     // Real endpoint, used once USE_MOCK is false
     const { data } = await axiosInstance.get('/student/class-timings');
-    return data;
-}
-
-/** Courses a student can browse and enroll in */
-export async function getStudentCourses() {
-    if (USE_MOCK) {
-        return MOCK_COURSES;
-    }
-    // Real endpoint, used once USE_MOCK is false
-    const { data } = await axiosInstance.get('/student/courses');
-    return data;
-}
-
-/** Sends an enrollment request for a course */
-export async function requestEnrollment(courseId) {
-    if (USE_MOCK) {
-        return { courseId, status: 'pending' };
-    }
-    // Real endpoint, used once USE_MOCK is false
-    const { data } = await axiosInstance.post('/student/enrollments', { courseId });
     return data;
 }

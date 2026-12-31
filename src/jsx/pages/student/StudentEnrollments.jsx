@@ -1,19 +1,10 @@
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { DataTable } from '../../components/common';
+import { DataTable, StatusChip } from '../../components/common';
 import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
+import { useCurrentUser } from '../../layouts/nav/useCurrentUser';
 import { ROUTES } from '../../routes/paths';
-
-// Static data until the API is ready (matches the design)
-const ENROLLMENTS = [
-    { id: 1, course: 'Full Stack Web Development', className: 'FS-01', status: 'approved' },
-    { id: 2, course: 'Graphics Designer', className: '', status: 'pending' },
-];
-
-const STATUS_CHIP = {
-    approved: 'chip chip-success',
-    pending: 'chip chip-warning',
-    rejected: 'chip chip-danger',
-};
+import { getEnrollmentData } from '../../../services/EnrollmentService';
 
 const StudentEnrollments = () => {
     usePageHeader({
@@ -25,31 +16,74 @@ const StudentEnrollments = () => {
         ),
     });
 
+    const { name } = useCurrentUser();
+    const [enrollments, setEnrollments] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [attempt, setAttempt] = useState(0);
+
+    useEffect(() => {
+        let ignore = false;
+        getEnrollmentData()
+            .then((result) => {
+                if (!ignore) setEnrollments(result.enrollments);
+            })
+            .catch((err) => {
+                if (!ignore) setError(err.message);
+            })
+            .finally(() => {
+                if (!ignore) setLoading(false);
+            });
+        return () => {
+            ignore = true;
+        };
+    }, [attempt]);
+
+    const handleRetry = () => {
+        setError(null);
+        setLoading(true);
+        setAttempt((n) => n + 1);
+    };
+
+    // Only this student's rows (the real API will return just these)
+    const myEnrollments = useMemo(
+        () => enrollments.filter((item) => item.student === name),
+        [enrollments, name]
+    );
+
     const columns = [
         { key: 'course', title: 'Course' },
         {
-            key: 'className',
+            key: 'classCode',
             title: 'Class',
-            render: (row) => row.className || <span className="text-muted">Not assigned yet</span>,
+            render: (row) => row.classCode || <span className="text-caption">Not assigned yet</span>,
         },
-        {
-            key: 'status',
-            title: 'Status',
-            render: (row) => <span className={STATUS_CHIP[row.status]}>{row.status}</span>,
-        },
+        { key: 'status', title: 'Status', render: (row) => <StatusChip status={row.status} /> },
     ];
+
+    if (error) {
+        return (
+            <div className="card">
+                <div className="card-body text-center">
+                    <p className="text-danger">Could not load your enrollments. Please try again.</p>
+                    <button type="button" className="btn btn-outline-primary btn-sm" onClick={handleRetry}>
+                        Try again
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="card">
             <div className="card-body">
-                <div className="table-responsive">
-                    <DataTable
-                        columns={columns}
-                        rows={ENROLLMENTS}
-                        pageSize={10}
-                        emptyText="You have not enrolled in any course yet."
-                    />
-                </div>
+                <DataTable
+                    columns={columns}
+                    rows={myEnrollments}
+                    loading={loading}
+                    pageSize={10}
+                    emptyText="You have not enrolled in any course yet."
+                />
             </div>
         </div>
     );
