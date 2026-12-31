@@ -10,90 +10,19 @@ import logoWordmark from '../../../assets/images/udevs-wordmark.png';
 import hostingerPartner from '../../../assets/images/hostinger-partner.jpeg';
 
 
-// ================= DUMMY COURSES =================
-
-// Change to false when actual courses are available from Admin.
-const SHOW_DUMMY_COURSES = true;
-
-const dummyCourses = [
-    {
-        id: 'dummy-1',
-        name: 'UI/UX Design',
-        description:
-            'Learn user interface design, wireframing, prototyping and professional Figma workflows.',
-        duration: '3 Months',
-        isDummy: true,
-    },
-    {
-        id: 'dummy-2',
-        name: 'Digital Marketing',
-        description:
-            'Master social media marketing, paid advertising and digital brand development.',
-        duration: '3 Months',
-        isDummy: true,
-    },
-    {
-        id: 'dummy-3',
-        name: 'Video Editing',
-        description:
-            'Create professional videos using Adobe Premiere Pro, transitions and visual effects.',
-        duration: '3 Months',
-        isDummy: true,
-    },
-    {
-        id: 'dummy-4',
-        name: 'Python Programming',
-        description:
-            'Learn Python fundamentals, problem solving, automation and application development.',
-        duration: '3 Months',
-        isDummy: true,
-    },
-    {
-        id: 'dummy-5',
-        name: 'WordPress Development',
-        description:
-            'Build responsive business websites using WordPress, Elementor and professional themes.',
-        duration: '3 Months',
-        isDummy: true,
-    },
-    {
-        id: 'dummy-6',
-        name: 'Data Analytics',
-        description:
-            'Learn data analysis, visualization and interactive dashboard creation using Power BI.',
-        duration: '3 Months',
-        isDummy: true,
-    },
-    {
-        id: 'dummy-7',
-        name: 'Mobile App Development',
-        description:
-            'Build modern mobile applications using React Native and practical development tools.',
-        duration: '3 Months',
-        isDummy: true,
-    },
-    {
-        id: 'dummy-8',
-        name: 'Search Engine Optimization',
-        description:
-            'Learn keyword research, on-page optimization and strategies to improve search rankings.',
-        duration: '3 Months',
-        isDummy: true,
-    },
-];
-
-
 const Landing = () => {
 
     // ================= COURSE STATES =================
 
     const [courses, setCourses] = useState([]);
     const [coursesLoading, setCoursesLoading] = useState(true);
+    const [coursesError, setCoursesError] = useState(false);
 
 
     // ================= FETCH COURSES =================
 
-    // Courses are managed through Admin -> Courses.
+    // All courses come directly from CourseService.
+    // Only active courses are displayed on the landing page.
 
     useEffect(() => {
         let isActive = true;
@@ -107,6 +36,7 @@ const Landing = () => {
             .catch(() => {
                 if (isActive) {
                     setCourses([]);
+                    setCoursesError(true);
                 }
             })
             .finally(() => {
@@ -119,36 +49,6 @@ const Landing = () => {
             isActive = false;
         };
     }, []);
-
-
-    // ================= DISPLAY COURSES =================
-
-    // Prevent duplicate course names.
-
-    const normalizeName = (name) =>
-        String(name ?? '')
-            .toLowerCase()
-            .replace(/[^a-z0-9]/g, '');
-
-    const existingCourseNames = new Set(
-        courses.map((course) => normalizeName(course.name))
-    );
-
-    const availableDummyCourses = dummyCourses.filter(
-        (course) =>
-            !existingCourseNames.has(normalizeName(course.name))
-    );
-
-    // Fill remaining positions to display eight courses.
-
-    const remainingCourses = Math.max(0, 8 - courses.length);
-
-    const displayCourses = [
-        ...courses,
-        ...(SHOW_DUMMY_COURSES && !coursesLoading
-            ? availableDummyCourses.slice(0, remainingCourses)
-            : []),
-    ];
 
 
     // ================= SCROLL TO COURSES =================
@@ -358,27 +258,38 @@ const Landing = () => {
                     {/* Loading State */}
 
                     {coursesLoading && (
-                        <p className="text-caption">
+                        <p className="text-caption" role="status">
                             Loading courses...
+                        </p>
+                    )}
+
+
+                    {/* Error State */}
+
+                    {!coursesLoading && coursesError && (
+                        <p className="text-caption" role="alert">
+                            Unable to load courses. Please try again later.
                         </p>
                     )}
 
 
                     {/* Empty State */}
 
-                    {!coursesLoading && displayCourses.length === 0 && (
-                        <p className="text-caption">
-                            Courses will be listed here soon.
-                            Ask us on WhatsApp for details.
-                        </p>
-                    )}
+                    {!coursesLoading &&
+                        !coursesError &&
+                        courses.length === 0 && (
+                            <p className="text-caption">
+                                Courses will be listed here soon.
+                                Ask us on WhatsApp for details.
+                            </p>
+                        )}
 
 
-                    {/* Course Cards */}
+                    {/* Dynamic Course Cards */}
 
                     <div className="row g-4">
 
-                        {displayCourses.map((course) => (
+                        {courses.map((course) => (
 
                             <div
                                 key={course.id}
@@ -407,30 +318,19 @@ const Landing = () => {
                                     )}
 
 
-                                    {/* Dummy Course Indicator */}
-
-                                    {course.isDummy && (
-                                        <span className="chip chip-info ms-1">
-                                            Sample
-                                        </span>
-                                    )}
-
-
                                     {/* WhatsApp Button */}
 
                                     <div className="mt-3">
 
                                         <a
                                             href={getWhatsAppLink(
-                                                course.isDummy
-                                                    ? `Hi UDevs! Do you offer a course in ${course.name}?`
-                                                    : `Hi UDevs! I would like to know the price and details of the ${course.name} course.`
+                                                `Hi UDevs! I would like to know the price and details of the ${course.name} course.`
                                             )}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="btn btn-whatsapp btn-sm"
                                         >
-                                            {course.isDummy || course.price
+                                            {course.price
                                                 ? 'Ask on WhatsApp'
                                                 : 'Ask price on WhatsApp'}
                                         </a>
@@ -462,7 +362,7 @@ const Landing = () => {
                                    text-center"
                     >
 
-                        {/* Partner Heading with Dividers */}
+                        {/* Partner Heading */}
 
                         <div
                             className="d-flex align-items-center
