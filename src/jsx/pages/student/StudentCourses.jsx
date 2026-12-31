@@ -86,15 +86,20 @@ const StudentCourses = () => {
     }
 
     return (
-        <div className="row">
+        <div className="row g-3 mb-4">
             {courses.map((course) => (
-                <div key={course.id} className="col-xl-3 col-md-6 mb-4">
-                    <div className="card card-accent h-100">
-                        <div className="card-body">
-                            {/* CHECK: copy this banner element from AdminCourses.jsx so it matches exactly */}
-                            <div className="card-media mb-3"></div>
-                            <h3>{course.name}</h3>
-                            <p className="text-caption">{course.description}</p>
+                <div key={course.id} className="col-12 col-sm-6 col-xl-3 d-flex">
+                    <article className="card card-accent h-100 mb-0 w-100 d-flex flex-column">
+                        <div className="card-media">
+                            {course.image ? (
+                                <img src={course.image} alt={course.name} className="card-img-top" />
+                            ) : (
+                                <div className="panel-gradient" aria-hidden="true" />
+                            )}
+                        </div>
+                        <div className="card-body d-flex flex-column flex-grow-1">
+                            <h3 className="mb-2">{course.name}</h3>
+                            <p className="text-caption flex-grow-1">{course.description}</p>
                             <button
                                 type="button"
                                 className="btn btn-gradient btn-sm w-100 mb-2"
@@ -112,7 +117,7 @@ const StudentCourses = () => {
                                 Ask price on WhatsApp
                             </a>
                         </div>
-                    </div>
+                    </article>
                 </div>
             ))}
         </div>
