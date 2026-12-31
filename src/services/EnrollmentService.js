@@ -8,6 +8,8 @@ const USE_MOCK = true;
 const delay = (ms = 300) => new Promise((resolve) => setTimeout(resolve, ms));
 
 let mockEnrollments = [
+    { id: 101, student: 'Demo Student', phone: '', course: 'Full Stack Web Development', classCode: 'FS-01', status: 'approved' },
+    { id: 102, student: 'Demo Student', phone: '', course: 'Graphics Designer', classCode: '', status: 'pending' },
     { id: 1, student: 'Ayesha Khan', phone: '0324 9351851', course: 'Full Stack Web Development', classCode: 'FS-01', status: 'pending' },
     { id: 2, student: 'Ali Raza', phone: '0333 7654321', course: 'Graphics Designer', classCode: 'GD-01', status: 'pending' },
     { id: 3, student: 'Hira Noor', phone: '0345 1112223', course: 'Ecommerce', classCode: 'EC-01', status: 'pending' },
