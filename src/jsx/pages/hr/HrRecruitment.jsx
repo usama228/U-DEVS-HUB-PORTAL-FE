@@ -1,13 +1,11 @@
-import ComingSoon from '../../components/common/ComingSoon';
+import RecruitmentPage from '../../components/Recruitment/RecruitmentPage';
+import { ROUTES } from '../../routes/paths';
 
 /**
  * HR → Recruitment  (/hr/recruitment)
- * Owner: not assigned yet
- *
- * PLACEHOLDER: replace everything in this file with the real page from the design pack
- * (udevs-hub-design.html). Keep the file name and the default export.
- * Do not edit src/jsx/index.jsx or roleMenus.js: this page is already connected.
+ * Same page as Admin → Recruitment: board, Add candidate and move stage.
+ * Change the page in components/Recruitment/RecruitmentPage.jsx, not here.
  */
-const HrRecruitment = () => <ComingSoon title="Recruitment" />;
+const HrRecruitment = () => <RecruitmentPage addPath={ROUTES.HR_RECRUITMENT_ADD} />;
 
 export default HrRecruitment;

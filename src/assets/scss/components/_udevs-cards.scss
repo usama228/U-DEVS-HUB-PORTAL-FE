@@ -257,6 +257,12 @@
 	@include media-breakpoint-up(lg) {
 		min-height: calc(100vh - 305px);
 	}
+
+	// A card is being dragged over this column
+	&.is-drop-target {
+		outline: 2px dashed $cyan;
+		outline-offset: -2px;
+	}
 }
 
 .recruitment-candidate-card {
@@ -277,4 +283,34 @@
 		font-size: 13px;
 		margin-bottom: 0;
 	}
+
+	&[draggable='true'] {
+		cursor: grab;
+	}
+}
+
+/* Instructor My Classes - Screenshot Matching */
+
+.instructor-schedule-table {
+
+    /* Day names: Mon, Tue, Wed... */
+    .schedule-day-heading {
+        color: $navy;
+        font-weight: 700;
+    }
+
+    /* Class timings */
+    .schedule-time {
+        color: $navy;
+        font-weight: 700;
+    }
+
+    /* Full colored class cards */
+    .schedule-class-chip {
+        border-radius: 8px;
+        color: $white;
+        font-weight: 600;
+        padding: 6px 9px;
+        min-height: 27px;
+    }
 }

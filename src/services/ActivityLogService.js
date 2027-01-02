@@ -13,7 +13,7 @@ import axiosInstance from './AxiosInstance';
 const USE_MOCK = true;
 
 // ---------- Mock data ----------
-const MOCK_ACTIVITY_LOGS = [
+let mockActivityLogs = [
     {
         id: 1,
         by: 'UDevs HR',
@@ -55,9 +55,18 @@ const delay = (ms = 500) =>
 export async function getActivityLogs() {
     if (USE_MOCK) {
         await delay();
-        return [...MOCK_ACTIVITY_LOGS];
+        return [...mockActivityLogs];
     }
 
     const { data } = await axiosInstance.get('/activity-log');
     return data;
+}
+
+/**
+ * MOCK ONLY: add an entry to the mock log, so a saved change shows in Activity log.
+ * Other services call this in their USE_MOCK branch. With the real API the backend
+ * writes the log itself when a change is saved; pages never call this.
+ */
+export function logMockActivity(by, action) {
+    mockActivityLogs = [{ id: Date.now(), by, action, when: 'Just now' }, ...mockActivityLogs];
 }

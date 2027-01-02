@@ -33,7 +33,7 @@ export async function getAdminOverview() {
                 { id: 2, name: 'UDevs HR', email: 'hr@udevs.company' },
                 { id: 3, name: 'UDevs Admin', email: 'admin@udevs.company' },
             ],
-            todayClass: { code: 'FS-01', course: 'Full Stack', time: '5:00 to 7:00 PM', mode: 'Physical + Online', students: 18 },
+            todayClass: { code: 'FS-01', course: 'Full Stack Web Development', time: '5:00 PM to 7:00 PM', mode: 'Physical + Online', students: 18 },
             attendance: { percent: 86, present: 31, absent: 3 },
         };
     }

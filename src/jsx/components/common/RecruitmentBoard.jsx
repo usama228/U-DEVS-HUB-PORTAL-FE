@@ -1,6 +1,46 @@
-import { RECRUITMENT_STAGES } from '../../../constants/recruitment';
+import { useState } from 'react';
 
-const RecruitmentBoard = ({ candidates = [], loading = false }) => {
+import { RECRUITMENT_STAGES } from '../../../constants/recruitment';
+import StatusMenu from './StatusMenu';
+
+const STAGE_KEYS = RECRUITMENT_STAGES.map((stage) => stage.key);
+
+/**
+ * Recruitment board: one column per stage (RECRUITMENT_STAGES), one card per candidate.
+ *
+ * Pass `onMoveStage(candidate, stageKey)` to let users move candidates:
+ * drag a card to another column, or pick the stage from the chip on the card
+ * (the chip also works on phones, where dragging does not). It may return a Promise.
+ * Without `onMoveStage` the board is read-only.
+ *
+ * Usage:
+ *   <RecruitmentBoard candidates={candidates} loading={loading} onMoveStage={moveStage} />
+ */
+const RecruitmentBoard = ({ candidates = [], loading = false, onMoveStage }) => {
+    const [dropStage, setDropStage] = useState(null); // column under the dragged card
+
+    const canMove = Boolean(onMoveStage);
+
+    const handleDrop = (event, stageKey) => {
+        event.preventDefault();
+        setDropStage(null);
+        const id = event.dataTransfer.getData('text/plain');
+        const candidate = candidates.find((c) => String(c.id) === id);
+        if (candidate && candidate.status !== stageKey) onMoveStage(candidate, stageKey);
+    };
+
+    const dropProps = (stageKey) =>
+        canMove
+            ? {
+                  onDragOver: (event) => {
+                      event.preventDefault();
+                      setDropStage(stageKey);
+                  },
+                  onDragLeave: () => setDropStage(null),
+                  onDrop: (event) => handleDrop(event, stageKey),
+              }
+            : {};
+
     return (
         <div className="row g-3">
             {RECRUITMENT_STAGES.map((stage) => {
@@ -13,7 +53,10 @@ const RecruitmentBoard = ({ candidates = [], loading = false }) => {
                         className="col-12 col-sm-6 col-lg"
                         key={stage.key}
                     >
-                        <div className="recruitment-stage-column h-100">
+                        <div
+                            className={`recruitment-stage-column h-100 ${dropStage === stage.key ? 'is-drop-target' : ''}`}
+                            {...dropProps(stage.key)}
+                        >
                             <div className="d-flex align-items-center gap-1 mb-3">
                                 <h6 className="mb-0">
                                     {stage.label}
@@ -37,6 +80,10 @@ const RecruitmentBoard = ({ candidates = [], loading = false }) => {
                                         <div
                                             className="recruitment-candidate-card"
                                             key={candidate.id}
+                                            draggable={canMove}
+                                            onDragStart={(event) =>
+                                                event.dataTransfer.setData('text/plain', String(candidate.id))
+                                            }
                                         >
                                             <h6>
                                                 {candidate.name}
@@ -45,6 +92,16 @@ const RecruitmentBoard = ({ candidates = [], loading = false }) => {
                                             <p>
                                                 {candidate.position}
                                             </p>
+
+                                            {canMove && (
+                                                <div className="mt-2">
+                                                    <StatusMenu
+                                                        status={candidate.status}
+                                                        options={STAGE_KEYS}
+                                                        onChange={(stageKey) => onMoveStage(candidate, stageKey)}
+                                                    />
+                                                </div>
+                                            )}
                                         </div>
                                     ))
                                 ) : (

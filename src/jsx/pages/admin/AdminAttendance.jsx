@@ -1,6 +1,6 @@
 /**
  * Admin → Attendance
- * Opens on today's attendance for the first class.
+ * Opens on today's attendance for the first class (classes come from ClassService).
  *
  * Toolbar: [class] [Select date] [Filters: Daily / Weekly / Monthly] [reset]
  *   Daily   - mark Present / Late / Absent on each row, then "Save attendance"
@@ -27,15 +27,8 @@ import {
     getAttendanceReport,
     saveAttendance,
 } from '../../../services/AttendanceService';
+import { getClasses } from '../../../services/ClassService';
 import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
-
-const CLASS_OPTIONS = [
-    { value: 'FS-01', label: 'FS-01 Full Stack' },
-    { value: 'GD-02', label: 'GD-02 Graphics Designer' },
-    { value: 'EC-01', label: 'EC-01 Ecommerce' },
-    { value: 'AI-01', label: 'AI-01 AI Content' },
-];
-const DEFAULT_CLASS = CLASS_OPTIONS[0].value;
 
 const VIEWS = [
     { value: 'daily', label: 'Daily' },
@@ -111,6 +104,7 @@ const toStatusMap = (rows) => Object.fromEntries(rows.map((student) => [student.
 const AdminAttendance = () => {
     // What the fields show ('' = placeholder); the page falls back to the defaults
     const [classCode, setClassCode] = useState('');
+    const [classOptions, setClassOptions] = useState([]); // [{ value: 'FS-01', label: 'FS-01 Full Stack Web Development' }]
     const [date, setDate] = useState('');
     const [view, setView] = useState('daily');
 
@@ -123,14 +117,34 @@ const AdminAttendance = () => {
     const [loadError, setLoadError] = useState(false);
     const [retryCount, setRetryCount] = useState(0);
 
-    const activeClass = classCode || DEFAULT_CLASS;
+    const activeClass = classCode || classOptions[0]?.value || '';
     const activeDate = date || todayValue();
     const isDaily = view === 'daily';
     const range = useMemo(() => getRange(view, activeDate), [view, activeDate]);
     const isDirty = isDaily && students.some((student) => savedStatus[student.id] !== student.status);
 
+    // Class list for the picker
+    useEffect(() => {
+        let isActive = true;
+        getClasses()
+            .then((classes) => {
+                if (!isActive) return;
+                setClassOptions(classes.map((item) => ({ value: item.code, label: `${item.code} ${item.course}` })));
+            })
+            .catch(() => {
+                if (!isActive) return;
+                setLoadError(true);
+                setLoading(false);
+                toast.error('Could not load classes');
+            });
+        return () => {
+            isActive = false;
+        };
+    }, [retryCount]);
+
     // Load the daily list or the report whenever class, date or view changes
     useEffect(() => {
+        if (!activeClass) return undefined; // wait for the class list
         let isActive = true;
         setLoading(true);
         setLoadError(false);
@@ -328,7 +342,7 @@ const AdminAttendance = () => {
 
     const columnsByView = { daily: dailyColumns, weekly: weeklyColumns, monthly: monthlyColumns };
     const viewLabel = VIEWS.find((item) => item.value === view).label;
-    const classLabel = CLASS_OPTIONS.find((item) => item.value === activeClass).label;
+    const classLabel = classOptions.find((item) => item.value === activeClass)?.label || activeClass;
 
     return (
         <>
@@ -352,7 +366,7 @@ const AdminAttendance = () => {
                     label="Select class"
                     name="classCode"
                     value={classCode}
-                    options={CLASS_OPTIONS}
+                    options={classOptions}
                     onChange={handleClassChange}
                     disabled={saving}
                 />

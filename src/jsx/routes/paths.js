@@ -28,6 +28,7 @@ export const ROUTES = {
     ADMIN_ENROLLMENTS: '/admin/enrollments',
     ADMIN_ATTENDANCE: '/admin/attendance',
     ADMIN_RECRUITMENT: '/admin/recruitment',
+    ADMIN_RECRUITMENT_ADD: '/admin/recruitment/add',
     ADMIN_ACTIVITY_LOG: '/admin/activity-log',
     ADMIN_SERVICES: '/admin/services',
     ADMIN_AI_ASSISTANT: '/admin/ai-assistant',
@@ -36,6 +37,7 @@ export const ROUTES = {
     // HR
     HR_OVERVIEW: '/hr/overview',
     HR_RECRUITMENT: '/hr/recruitment',
+    HR_RECRUITMENT_ADD: '/hr/recruitment/add',
     HR_PEOPLE: '/hr/people',
     HR_ACTIVITY_LOG: '/hr/activity-log',
     HR_AI_ASSISTANT: '/hr/ai-assistant',

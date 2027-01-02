@@ -9,15 +9,16 @@ import {
     getEnrollmentData,
     updateEnrollment,
 } from '../../../services/EnrollmentService';
-import { CLASS_OPTIONS, COURSE_OPTIONS } from '../../../services/adminCatalog';
+import { getCourses } from '../../../services/CourseService';
+import { getClasses } from '../../../services/ClassService';
 import { Avatar, DataTable, FilterTabs, FormField, StatusChip } from '../../components/common';
 import { usePageHeader } from '../../layouts/nav/PageHeaderContext';
 
 const ENROLLMENT_FORM_INITIAL_VALUES = {
     student: '',
     phone: '',
-    course: 'Full Stack',
-    classCode: 'FS-01',
+    course: '',
+    classCode: '',
 };
 
 const enrollmentSchema = Yup.object({
@@ -35,14 +36,19 @@ const AdminEnrollments = () => {
     const [loadError, setLoadError] = useState(false);
     const [savingId, setSavingId] = useState(null);
     const [showEnrollModal, setShowEnrollModal] = useState(false);
+    const [courses, setCourses] = useState([]);
+    const [classes, setClasses] = useState([]);
 
     const loadEnrollments = useCallback(async () => {
         setLoading(true);
         setLoadError(false);
         try {
-            const data = await getEnrollmentData();
+            // Course and class lists come from their services, not from this page
+            const [data, courseList, classList] = await Promise.all([getEnrollmentData(), getCourses(), getClasses()]);
             setEnrollments(data.enrollments);
             setCounts(data.counts);
+            setCourses(courseList);
+            setClasses(classList);
         } catch {
             setLoadError(true);
             toast.error('Could not load enrollments');
@@ -80,6 +86,9 @@ const AdminEnrollments = () => {
             : enrollments.filter((enrollment) => enrollment.status === statusFilter),
         [enrollments, statusFilter],
     );
+
+    // Only classes that belong to the chosen course
+    const classesFor = (course) => classes.filter((item) => item.course === course);
 
     const changeEnrollment = async (enrollment, changes) => {
         setSavingId(enrollment.id);
@@ -127,8 +136,8 @@ const AdminEnrollments = () => {
                     disabled={savingId === enrollment.id}
                     onChange={(event) => changeEnrollment(enrollment, { classCode: event.target.value })}
                 >
-                    {CLASS_OPTIONS.map((classCode) => (
-                        <option key={classCode} value={classCode}>{classCode}</option>
+                    {classesFor(enrollment.course).map((item) => (
+                        <option key={item.id} value={item.code}>{item.code}</option>
                     ))}
                 </select>
             ),
@@ -201,7 +210,13 @@ const AdminEnrollments = () => {
                 <Formik
                     initialValues={ENROLLMENT_FORM_INITIAL_VALUES}
                     validationSchema={enrollmentSchema}
-                    onSubmit={async (values, { resetForm, setSubmitting }) => {
+                    onSubmit={async (values, { resetForm, setSubmitting, setFieldError }) => {
+                        // The course may have changed after a class was picked
+                        if (!classesFor(values.course).some((item) => item.code === values.classCode)) {
+                            setFieldError('classCode', 'Choose a class for this course');
+                            setSubmitting(false);
+                            return;
+                        }
                         try {
                             const created = await createEnrollment(values);
                             setEnrollments((current) => [created, ...current]);
@@ -221,19 +236,21 @@ const AdminEnrollments = () => {
                         }
                     }}
                 >
-                    {({ isSubmitting }) => (
+                    {({ isSubmitting, values }) => (
                         <Form>
                             <Modal.Body>
                                 <FormField name="student" label="Student name" placeholder="Student name" />
                                 <FormField name="phone" label="Phone number" placeholder="Phone number" />
                                 <FormField name="course" label="Course" as="select">
-                                    {COURSE_OPTIONS.map((course) => (
-                                        <option key={course} value={course}>{course}</option>
+                                    <option value="">Choose a course</option>
+                                    {courses.map((course) => (
+                                        <option key={course.id} value={course.name}>{course.name}</option>
                                     ))}
                                 </FormField>
-                                <FormField name="classCode" label="Assign class" as="select">
-                                    {CLASS_OPTIONS.map((classCode) => (
-                                        <option key={classCode} value={classCode}>{classCode}</option>
+                                <FormField name="classCode" label="Assign class" as="select" disabled={!values.course}>
+                                    <option value="">{values.course ? 'Choose a class' : 'Choose a course first'}</option>
+                                    {classesFor(values.course).map((item) => (
+                                        <option key={item.id} value={item.code}>{item.code}</option>
                                     ))}
                                 </FormField>
                             </Modal.Body>

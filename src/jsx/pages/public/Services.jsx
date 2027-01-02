@@ -1,7 +1,8 @@
 // cspell:words udevs wordmark udevspvtltd
 import { Link } from "react-router-dom";
 import { ROUTES } from "../../routes/paths";
-import { whatsappLink as getWhatsAppLink } from "../../../constants/contact";
+import { InfoBand } from "../../components/common";
+import { WHATSAPP_DISPLAY, whatsappLink as getWhatsAppLink } from "../../../constants/contact";
 
 import logoMark from "../../../assets/images/udevs-mark.png";
 import logoWordmark from "../../../assets/images/udevs-wordmark.png";
@@ -128,6 +129,23 @@ function Services() {
                 </div>
               </article>
             ))}
+          </div>
+
+          <div className="mt-4">
+            <InfoBand
+              title="WhatsApp inquiries"
+              text="Contact our WhatsApp for more info about pricing and service plans."
+            >
+              <a
+                href={getWhatsAppLink("Hello UDevs, I would like to know more about your pricing and service plans.")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-whatsapp"
+              >
+                <i className="fa-brands fa-whatsapp me-2" aria-hidden="true" />
+                {WHATSAPP_DISPLAY}
+              </a>
+            </InfoBand>
           </div>
         </section>
 
