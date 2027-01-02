@@ -45,9 +45,10 @@ let mockUsers = [
     { id: 2, name: 'Sir Ahmed', email: 'ahmed@mail.com', role: 'instructor', course: 'Full Stack Web Development', status: 'active', phone: '0301 1234567', guardian: '', cnic: '35201-xxxxx-1', linkedin: 'https://linkedin.com/in/ahmed', createdAt: '2026-10-12' },
     { id: 3, name: 'Ali Raza', email: 'ali@mail.com', role: 'student', course: 'Graphics Designer', status: 'active', phone: '0333 7654321', guardian: '0321 5550000', cnic: '35202-xxxxx-4', linkedin: 'https://linkedin.com/in/ali', createdAt: '2026-10-18' },
     { id: 4, name: 'Hira Noor', email: 'hira@mail.com', role: 'student', course: 'Ecommerce', status: 'active', phone: '0345 1112223', guardian: '0300 4445556', cnic: '35202-xxxxx-7', linkedin: 'https://linkedin.com/in/hira', createdAt: '2026-10-15' },
+    { id: 9, name: 'Affaq', email: 'affaq@mail.com', role: 'instructor', course: 'Full Stack Web Development', status: 'active', phone: '0300 0000000', guardian: '', cnic: '35202-xxxxx-3', linkedin: 'https://linkedin.com/in/affaq', createdAt: '2026-10-10' },
 
     // Generated users to reach the totals above
-    ...makeMany(100, 8, 'instructor'), // 1 + 8 = 9 instructors
+    ...makeMany(100, 7, 'instructor'), // 2 + 7 = 9 instructors
     ...makeMany(200, 126, 'student'), // 3 + 126 = 129 students
     { id: 5, name: 'Sara Malik', email: 'sara@mail.com', role: 'hr', course: '—', status: 'active', phone: '0312 5558899', guardian: '', cnic: '35202-xxxxx-2', linkedin: 'https://linkedin.com/in/sara', createdAt: '2026-10-02' },
 

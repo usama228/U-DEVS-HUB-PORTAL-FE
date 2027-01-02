@@ -70,6 +70,26 @@
 	justify-content: center;
 }
 
+// ---------- Profile summary (Student → Profile): large avatar, name, role, status ----------
+.profile-summary {
+	text-align: center;
+
+	.avatar.udevs-avatar {
+		width: 96px;
+		height: 96px;
+		font-size: 30px;
+		margin-bottom: 12px;
+	}
+
+	h3 {
+		margin: 0;
+	}
+
+	p {
+		margin: 0 0 10px;
+	}
+}
+
 // ---------- Info band ----------
 .info-band {
 	background: $ice;

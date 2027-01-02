@@ -1,13 +1,7 @@
-import ComingSoon from '../../components/common/ComingSoon';
+import { ROLES } from '../../layouts/nav/roleMenus';
+import StudentProfile from '../student/StudentProfile';
 
-/**
- * Instructor → Profile  (/instructor/profile)
- * Owner: not assigned yet
- *
- * PLACEHOLDER: replace everything in this file with the real page from the design pack
- * (udevs-hub-design.html). Keep the file name and the default export.
- * Do not edit src/jsx/index.jsx or roleMenus.js: this page is already connected.
- */
-const InstructorProfile = () => <ComingSoon title="Profile" />;
+/** Instructor → Profile  (/instructor/profile): same design as Student → Profile */
+const InstructorProfile = () => <StudentProfile role={ROLES.INSTRUCTOR} />;
 
 export default InstructorProfile;

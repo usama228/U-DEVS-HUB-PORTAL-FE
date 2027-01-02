@@ -48,7 +48,6 @@ import HrRecruitment from "./pages/hr/HrRecruitment";
 // instructor
 import InstructorOverview from "./pages/instructor/InstructorOverview";
 import InstructorAiAssistant from "./pages/instructor/InstructorAiAssistant";
-import InstructorAttendance from "./pages/instructor/InstructorAttendance";
 import InstructorClasses from "./pages/instructor/InstructorClasses";
 import InstructorProfile from "./pages/instructor/InstructorProfile";
 import InstructorStudents from "./pages/instructor/InstructorStudents";
@@ -100,7 +99,7 @@ const ROLE_ROUTES = {
   instructor: [
     { path: ROUTES.INSTRUCTOR_OVERVIEW, element: <InstructorOverview /> },
     { path: ROUTES.INSTRUCTOR_AI_ASSISTANT, element: <InstructorAiAssistant /> },
-    { path: ROUTES.INSTRUCTOR_ATTENDANCE, element: <InstructorAttendance /> },
+    { path: ROUTES.INSTRUCTOR_ATTENDANCE, element: <AdminAttendance /> }, // same page as admin
     { path: ROUTES.INSTRUCTOR_CLASSES, element: <InstructorClasses /> },
     { path: ROUTES.INSTRUCTOR_PROFILE, element: <InstructorProfile /> },
     { path: ROUTES.INSTRUCTOR_STUDENTS, element: <InstructorStudents /> },
